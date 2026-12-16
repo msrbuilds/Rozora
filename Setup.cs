@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
@@ -106,21 +106,5 @@ partial class Clock {
         Center(screen);
         if(Enabled("Spotify")) Player();
         if(Enabled("Outlook") && opt.outlook) Outlook(false);
-    }
-    // Collapse empty slots without changing the size of text or controls.
-    void Widget(Card card,int originalTop,int height,ref int top,Action draw){
-        if(!Enabled(card.ToString())) return;
-        BeginCard(card);
-        int start=face.Children.Count,fill=cardLayer.Children.Count;
-        draw();
-        for(int i=start;i<face.Children.Count;i++){
-            var child=face.Children[i];
-            Canvas.SetTop(child,Canvas.GetTop(child)+top-originalTop);
-        }
-        for(int i=fill;i<cardLayer.Children.Count;i++){
-            var child=cardLayer.Children[i];
-            Canvas.SetTop(child,Canvas.GetTop(child)+top-originalTop);
-        }
-        top+=height+23;
     }
 }

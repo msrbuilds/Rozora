@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Linq;
 using System.Windows;
@@ -59,6 +59,145 @@ partial class Clock {
         File.WriteAllText(Path.Combine(root,"restart.ok"),args[1]);
         return 0;
     }
+    void VerifySettings(string dist){
+        var dashboard=(Canvas)((Viewbox)foregroundLayer).Child;
+        Press(dashboard.Children.OfType<Button>().Single(b=>System.Windows.Automation.AutomationProperties.GetName(b)=="Dashboard settings"));
+        Require(settingsWindow!=null && widgetSwitches.Count==11,"Gear opens all widget switches");
+        for(int i=0;i<categories.Length;i++){
+            Press(categories[i]);
+            Require(settingsPage==i,"Sidebar navigation");
+            settingsWindow.UpdateLayout();
+            var body=(DockPanel)settingsWindow.Content;
+            var bmp=new RenderTargetBitmap((int)body.ActualWidth,(int)body.ActualHeight,96,96,System.Windows.Media.PixelFormats.Pbgra32);
+            var visual=new System.Windows.Media.DrawingVisual();
+            using(var ctx=visual.RenderOpen()){
+                var rect=new Rect(0,0,bmp.PixelWidth,bmp.PixelHeight);
+                ctx.DrawRectangle(settingsWindow.Background,null,rect);
+                ctx.DrawRectangle(new System.Windows.Media.VisualBrush(body),null,rect);
+            }
+            bmp.Render(visual);
+            var png=new PngBitmapEncoder();
+            png.Frames.Add(BitmapFrame.Create(bmp));
+            using(var output=File.Create(Path.Combine(dist,"panel"+i+".png")))png.Save(output);
+        }
+        OpenSettings();
+        var group=settingsBody.Children.OfType<Border>().First();
+        var row=(DockPanel)((StackPanel)group.Child).Children[0];
+        var toggle=(System.Windows.Controls.Primitives.ToggleButton)row.Children[0];
+        toggle.IsChecked=false;
+        toggle.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Require(!Enabled("Clock") && HasCenter,"Switch only hides clock");
+        foreach(Card c in AppearanceCards()){
+            var menu=ContextFor(c);
+            var entries=menu.Items.OfType<MenuItem>().ToArray();
+            Require(!entries.Any(x=>Equals(x.Header,"Start with Windows")),"Card menu scope");
+            if(c!=Card.Spotify) continue;
+            var panel=entries.Select(x=>x.Header).OfType<StackPanel>().Single();
+            panel.Children.OfType<Slider>().Single().Value=42;
+            Require(CardAlpha(c)==.42 && CardAlpha(Card.Activity)==opt.cardOpacity,"Opacity scope");
+            Require(json.Deserialize<Options>(File.ReadAllText(settings)).cardOpacities["Spotify"]==.42,"Persistent opacity");
+            entries.Single(x=>Equals(x.Header,"Use shared opacity")).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+            Require(CardAlpha(c)==opt.cardOpacity,"Opacity reset");
+            entries.Single(x=>Equals(x.Header,"Hide this card")).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+            Require(!Enabled("Spotify") && cardLayer.Children.Count==8,"Hide card");
+        }
+        var show=ContextFor(null).Items.OfType<MenuItem>().Single(x=>Equals(x.Header,"Show widget"));
+        show.Items.OfType<MenuItem>().Single(x=>Equals(x.Header,"Spotify player")).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        Require(Enabled("Spotify") && cardLayer.Children.Count==9,"Restore card");
+        Require(SetWidgets(CardWidgets(Card.Clock),false) && !HasCenter,"Hide center");
+        Require(SetWidgets(widgetIds.Where(id=>id!="Spotify").ToArray(),false),"Only Spotify");
+        Require(!widgetSwitches[Array.IndexOf(widgetIds,"Spotify")].IsEnabled,"Protect last switch");
+        Require(!SetWidgets(widgetIds,false),"Prevent empty dashboard");
+        SetWidgets(widgetIds,true);
+        settingsWindow.Close();
+    }
+    void RenderBoard(string path){
+        var view=(FrameworkElement)Content;
+        view.Measure(new Size(Width,Height));view.Arrange(new Rect(0,0,Width,Height));view.UpdateLayout();
+        var image=new RenderTargetBitmap((int)Width,(int)Height,96,96,System.Windows.Media.PixelFormats.Pbgra32);
+        image.Render(view);
+        var png=new PngBitmapEncoder();
+        png.Frames.Add(BitmapFrame.Create(image));
+        using(var stream=File.Create(path))png.Save(stream);
+    }
+    void VerifyLayouts(string dist){
+        Preview(dist);
+        Width=1280;Height=720;
+        weather=new Reading{temperature_2m=24,apparent_temperature=25,relative_humidity_2m=61,is_day=1};
+        observed=Now;
+        days=new Forecast{time=Enumerable.Range(0,7).Select(i=>Now.AddDays(i).ToString("yyyy-MM-dd")).ToArray(),
+            weather_code=new[]{0,1,2,3,61,2,0},temperature_2m_max=Enumerable.Repeat(26d,7).ToArray(),
+            temperature_2m_min=Enumerable.Repeat(18d,7).ToArray()};
+        prayerDay=Now.Date;
+        times=Array.ConvertAll(new[]{330,720,925,1020,1110},m=>prayerDay.AddMinutes(m));
+        var widths=new[]{25,50,25};
+        SetWidth(widths,0,90);
+        Require(widths.SequenceEqual(new[]{70,15,15}),"Column width limits");
+        for(int i=0;i<splits.Length;i++){
+            Preset(i);
+            if(i==2 || i==5) RenderBoard(Path.Combine(dist,"preset"+i+".png"));
+            Require(cardLayer.Children.Count==9,"All cards in preset");
+            var panels=cardLayer.Children.OfType<Border>().ToArray();
+            foreach(var b in panels){
+                var r=BoundsOf(b);
+                Require(r.X>=0 && r.Right<=2520 && r.Bottom<=cardLayer.Height,"Within columns");
+                Require(!panels.Any(obj=>obj!=b&&Overlap(r,BoundsOf(obj))),"Column overlap");
+            }
+            StartEdit();
+            Require(draft.Count==11 && draft.All(p=>Fits(draft,p.Key,p.Value)),"Seed "+i);
+            FinishEdit(false);
+            Require(!opt.freeform,"Cancel freeform");
+        }
+        Preset(0);
+        RenderBoard(Path.Combine(dist,"classic.png"));
+        var menu=ContextFor(Card.Spotify);
+        menu.Measure(new Size(1000,1500));
+        int x=(int)Math.Ceiling(menu.DesiredSize.Width),y=(int)Math.Ceiling(menu.DesiredSize.Height);
+        menu.Arrange(new Rect(0,0,x,y));menu.UpdateLayout();
+        var shot=new RenderTargetBitmap(x*2,y*2,192,192,System.Windows.Media.PixelFormats.Pbgra32);
+        shot.Render(menu);
+        var encoder=new PngBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(shot));
+        using(var stream=File.Create(Path.Combine(dist,"card-menu.png")))encoder.Save(stream);
+        var board=(Canvas)((Viewbox)foregroundLayer).Child;
+        Press(board.Children.OfType<Button>().Single(b=>System.Windows.Automation.AutomationProperties.GetName(b)=="Edit dashboard"));
+        Require(Editing && cardLayer.Children.Count==11,"Edit button");
+        RenderBoard(Path.Combine(dist,"editor.png"));
+        foreach(Card card in Enum.GetValues(typeof(Card))){
+            var before=draft[card];
+            var resized=SnapRect(before,-36,-24,1,1,false);
+            Require(DropCard(card,resized,false),"Resize "+card);
+            UndoEdit();
+            Require(draft[card]==before,"Undo "+card);
+        }
+        var original=draft[Card.Spotify];
+        var other=draft[Card.Claude];
+        Require(!DropCard(Card.Spotify,other,false),"Reject overlapping resize");
+        var wide=draft[Card.Clock];
+        var edge=SnapRect(wide,2500,0,0,0,false);
+        Require(DropCard(Card.Clock,edge,true,new Point(other.Left+5,other.Top+5)) && draft[Card.Clock]==other,"Pointer swap");
+        UndoEdit();
+        Require(DropCard(Card.Spotify,other,true) && draft[Card.Claude]==original,"Swap");
+        UndoEdit();
+        Require(draft[Card.Spotify]==original,"Undo swap");
+        var small=SnapRect(original,-90,-50,1,1,true);
+        Require(DropCard(Card.Spotify,small,false),"Resize");
+        FinishEdit(true);
+        var saved=json.Deserialize<Options>(File.ReadAllText(settings));
+        Require(saved.freeform && saved.positions.Count==11,"Persist freeform");
+        opt=saved;
+        StartEdit();Require(draft[Card.Spotify]==small,"Load size");
+        FinishEdit(false);
+        SetWidgets(new[]{"Clock"},false);
+        Require(cardLayer.Children.Count==10 && Enabled("Weather"),"Separate center widgets");
+        SetWidgets(new[]{"Clock"},true);
+        Height=960; Width=768;Draw(Now);
+        RenderBoard(Path.Combine(dist,"portrait.png"));
+        Width=1280;Height=720;Draw(Now);
+        RenderBoard(Path.Combine(dist,"custom.png"));
+        Preset(0);
+        Require(!opt.freeform && opt.positions.Count==11,"Keep custom layout");
+    }
     internal static void VerifyRelease(){
         var dist=AppDomain.CurrentDomain.BaseDirectory;
         var stage=Path.Combine(folder,"staged");
@@ -81,6 +220,8 @@ partial class Clock {
             }
             w.opt.hidden=null;w.Draw(Now);
             Require(w.cardLayer.Children.Count==9,"Legacy layout");
+            w.VerifySettings(dist);
+            w.VerifyLayouts(dist);
             Require(NewRelease(new Release{tag_name="v99.0.0"}) && !NewRelease(new Release{tag_name="v"+ReleaseVersion}) &&
                 !NewRelease(new Release{tag_name="v99.0.0",prerelease=true}),"Release selection");
             var bytes=File.ReadAllBytes(Path.Combine(dist,Package));

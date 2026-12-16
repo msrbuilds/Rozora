@@ -1,13 +1,13 @@
-﻿using System;
+using System;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using Forms=System.Windows.Forms;
 
 partial class Clock {
-    enum Card { Clock, Spotify, Activity, Outlook, Focus, Codex, Claude, Grok, Day }
+    enum Card { Clock, Spotify, Activity, Outlook, Focus, Codex, Claude, Grok, Day, Weather, Azan }
     static readonly string[] cardNames={"Clock, weather and Azan","Spotify","Screen time","Outlook",
-        "Focus timer","Codex","Claude","Grok Bot","Day progress"};
+        "Focus timer","Codex","Claude","Grok Bot","Day progress","Weather and forecast","Azan times"};
     FrameworkElement backdrop, cardFills, foregroundLayer;
     Canvas cardLayer;
     Card currentCard;
@@ -28,7 +28,7 @@ partial class Clock {
         if(opt.layout==3){
             // Estimate the visible color where a translucent card overlaps the dashboard.
             var bg=ColorOf(dashboardColor);
-            double a=opt.cardOpacity, b=(1-a)*opt.opacity;
+            double a=CardAlpha(card), b=(1-a)*opt.opacity;
             if(a+b==0) return opt.light;
             c=Color.FromRgb((byte)((a*c.R+b*bg.R)/(a+b)),(byte)((a*c.G+b*bg.G)/(a+b)),
                 (byte)((a*c.B+b*bg.B)/(a+b)));
@@ -41,7 +41,8 @@ partial class Clock {
     }
     void ApplyLayers(){
         if(backdrop!=null) backdrop.Opacity=opt.opacity;
-        cardFills.Opacity=opt.cardOpacity;
+        if(cardLayer==null) cardFills.Opacity=CardAlpha(Card.Clock);
+        else foreach(Border b in cardLayer.Children) b.Opacity=CardAlpha((Card)b.Tag);
         foregroundLayer.Opacity=opt.foregroundOpacity;
     }
     void Surface(int x,int y,int w,int h,Brush brush,int radius=26){
@@ -61,7 +62,7 @@ partial class Clock {
             cardLayer=new Canvas{Width=face.Width,Height=face.Height};
             cardFills=new Viewbox{Child=cardLayer,IsHitTestVisible=false};
             foregroundLayer=new Viewbox{Child=face};
-            if(HasCenter) Surface(630,179,1260,900,new LinearGradientBrush(ColorOf(opt.light?"#FCFEFF":"#121F34"),
+            if(HasCenter && !Freeform) Surface(630,179,1260,900,new LinearGradientBrush(ColorOf(opt.light?"#FCFEFF":"#121F34"),
                 ColorOf(opt.light?"#D6F2EF":"#103C45"),42),36);
             lightInkPalette=opt.light;
         }else{
@@ -88,7 +89,7 @@ partial class Clock {
             double value=slider.Value/100;
             change(value);
             caption.Text=title+"   "+value.ToString("0%");
-            if(opt.layout==3 && (opt.cardColors.Count>0 || opt.cardColor!=null) && minimum==0)
+            if(opt.layout==3 && minimum==0 && (opt.cardColors.Count>0 || opt.cardColor!=null))
                 Draw(Now);
             else ApplyLayers();
             Save();
@@ -100,14 +101,14 @@ partial class Clock {
         if(!card.HasValue) opt.cardColor=hex;
         else if(hex==null) opt.cardColors.Remove(card.Value.ToString());
         else opt.cardColors[card.Value.ToString()]=hex;
-        Draw(Now); Save();
+        Draw(Now); Save(); RefreshSettings();
     }
     class PickerOwner:Forms.IWin32Window { public IntPtr Handle {get;set;} }
     void PickColor(Card? card){
         using(var picker=new Forms.ColorDialog()){
             picker.FullOpen=true;
             picker.Color=System.Drawing.ColorTranslator.FromHtml((card.HasValue?FillFor(card.Value):opt.cardColor)??panelColor);
-            var owner=new PickerOwner{Handle=new System.Windows.Interop.WindowInteropHelper(this).Handle};
+            var owner=new PickerOwner{Handle=new System.Windows.Interop.WindowInteropHelper(settingsWindow??this).Handle};
             if(picker.ShowDialog(owner)==Forms.DialogResult.OK)
                 SetCardColor(card,String.Format("#{0:X2}{1:X2}{2:X2}",picker.Color.R,picker.Color.G,picker.Color.B));
         }
@@ -147,7 +148,7 @@ partial class Clock {
         var colors=new MenuItem{Header="Card background colors"};
         colors.Items.Add(ColorMenu(null,"Shared color"));
         colors.Items.Add(new Separator());
-        foreach(Card card in Enum.GetValues(typeof(Card))) colors.Items.Add(ColorMenu(card,cardNames[(int)card]));
+        foreach(Card card in AppearanceCards()) colors.Items.Add(ColorMenu(card,CardLabel(card)));
         menu.Items.Add(colors);
         menu.Items.Add(new Separator());
     }

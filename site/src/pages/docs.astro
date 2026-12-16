@@ -14,36 +14,57 @@ const sections = [
       ['City','Start with Lahore or type a city, select Search and choose a result. Check the region and local time. Set the prayer calculations, then select Next.'],
       ['Screen','Select a connected display by name and resolution. On a single screen, Rozora leaves the Windows taskbar accessible.'],
       ['Widgets','Select at least one widget. Screen time, Outlook and all three AI readers start off. Choose whether to check for updates daily, then select Open dashboard.'],
-      ['Change your choices','Select Setup and widgets… from the gear or tray menu. Back revisits a step. Cancel discards changes. Completing setup switches you to Dashboard.']
+      ['Change your choices','Select Settings → General → Run setup…. Back revisits a step. Cancel discards changes. Completing setup switches you to Dashboard.']
     ],
     images:[['docs/step0','1 · City and prayer settings'],['docs/step1','2 · Preferred screen'],['docs/step2','3 · Widgets and updates']]
   },
   {
-    id:'settings',title:'Settings menu',
-    text:'Select the gear in the top right, right-click the dashboard or right-click Rozora in the Windows system tray. With Rozora focused, press F10 or the Menu key.',
+    id:'settings',title:'Settings and widgets',
+    text:'Select the gear beside Edit or press F10 with Rozora focused. You can also open Settings from the system tray.',
     items:[
-      ['24-hour clock','Turn on for 14:30 or off for 2:30 PM. The selected city determines the time zone.'],
-      ['Light theme','Switch between light and dark colors. Custom card backgrounds stay in place, so check text contrast after switching.'],
-      ['Always on top','Keep Rozora above other windows. Turn this off if the dashboard covers your work.'],
-      ['Hide / Show','Press Esc, click the minus button or choose Hide. Click the tray icon to restore Rozora. Hiding keeps the app running.'],
-      ['Exit','Close Rozora completely. Open rozora.exe again to restart it.']
+      ['Widgets','Switch any of the 11 widgets on or off. Changes appear immediately. Keep at least one enabled. If you use a small clock, select Switch to Dashboard first.'],
+      ['Right-click a card','Open actions for that widget, such as Spotify playback. Change its opacity or background color, move or resize it in columns, or choose Hide this card. In columns the clock, weather and Azan share a card. Use Widgets to hide just one of them.'],
+      ['Right-click empty space','Adjust dashboard opacity, restore a hidden widget with Show widget, or open the layout, widget and appearance controls.'],
+      ['Hide or exit','Outside edit mode, press Esc to hide Rozora. Click its tray icon to restore it. Choose Exit from the tray menu to close it completely.']
     ],
-    images:[['docs/settings','Dashboard menu after right-clicking the clock']]
+    images:[['docs/panel0','Widgets in Settings'],['docs/card-menu','Spotify card menu in column mode']]
+  },
+  {
+    id:'layouts',title:'Layouts and columns',
+    text:'Open Settings → Layout. Choosing a preset or changing the column count replaces column assignments and sizes. Your colors, widget visibility and saved freeform arrangement stay intact.',
+    items:[
+      ['Six presets','Classic gives the clock half the screen, with 25% on each side. Mirrored swaps the side columns. Equal uses thirds. Two columns splits the screen 62/38, Stack uses one column and Four columns uses 20/40/20/20.'],
+      ['Column widths','Drag a slider to give one column more room. Other widths adjust to keep the total at 100%, with a minimum of 15% each.'],
+      ['Spacing and fit','Choose Tight, Regular or Wide. Turn off Fit columns to screen to allow larger cards and vertical scrolling.'],
+      ['Card placement and size','Scroll down to assign each card to a column and choose 50–100% in 10% steps. You can also right-click the card. Reset to Classic restores the default grid.']
+    ],
+    images:[['docs/panel6','Layout presets and width controls'],['docs/preset5','Four columns with all widgets enabled']]
+  },
+  {
+    id:'editor',title:'Edit the dashboard',
+    text:'Select Edit beside the gear. The clock, weather and Azan now have separate handles, so you can move and resize each independently.',
+    items:[
+      ['Move or swap','Drag inside a widget. Hold Alt to bypass grid snapping. Drop over another widget when the outline turns gold to exchange positions.'],
+      ['Resize','Drag an edge or corner. Red indicates an invalid placement. Release to return to the previous position. In a narrow card the forecast wraps into rows and prayer times switch to a list.'],
+      ['Save or discard','Undo reverses the last change. Cancel or Esc discards the draft. Done saves the arrangement for future launches.'],
+      ['Return to columns','Open Settings → Layout → Use columns. Select Restore freeform to return to your saved positions.']
+    ],
+    images:[['docs/editor','Edit mode with 11 resizable widgets and the Undo, Cancel and Done controls']]
   },
   {
     id:'displays',title:'Displays and startup',
-    text:'Use the tray menu if the dashboard is on an unavailable display or has become transparent.',
+    text:'Select Settings → Display for monitors and Always on top, or General for startup. Use the tray menu if the dashboard is on an unavailable display or has become transparent.',
     items:[
-      ['Move to screen','Pick a connected Windows display. The checkmark shows the saved screen. On a new multi-monitor setup, Rozora prefers DISPLAY2, then another secondary screen.'],
+      ['Move to screen','Pick a connected Windows display. Selected marks the saved screen. On a new multi-monitor setup, Rozora prefers DISPLAY2, then another secondary screen.'],
       ['Start with Windows','Launch at sign-in for your Windows account. After moving the app folder, turn startup off and on again from the new location.'],
       ['When a monitor is missing','Rozora waits in the tray until the display connects, even after 30 seconds. Click the tray icon and use Move to screen to switch sooner. A manually hidden dashboard stays hidden.'],
       ['Reset position','Recenter the current layout on its display. Drag any smaller clock to reposition it.']
     ],
-    images:[['docs/display','Move to screen · example with two monitors']]
+    images:[['docs/panel2','Display and window style'],['docs/panel4','General and startup options']]
   },
   {
     id:'clocks',title:'Dashboard and clocks',
-    text:'Choose Dashboard for all 11 optional widgets. The center column holds the clock, weather, prayer times and focus timer. Productivity cards sit on the left and AI usage and day progress on the right.',
+    text:'Choose Settings → Display → Window style → Dashboard for all 11 optional widgets. In Classic the center column holds the clock, weather, prayer times and focus timer. Productivity cards sit on the left and AI usage and day progress on the right.',
     items:[
       ['Panorama','A wide clock with weather alongside the time.'],
       ['Portrait','A tall card for a narrow strip of desktop space.'],
@@ -53,7 +74,7 @@ const sections = [
   },
   {
     id:'location',title:'City, weather and Azan',
-    text:'Click the city above the clock or choose Location and Azan settings… → Search. Select the correct city and check the time zone before choosing Apply location. The calendar, day progress and daily totals follow that city.',
+    text:'Click the city above the clock or choose Settings → Location → Change… → Search. Select the correct city and check the time zone before choosing Apply location. The calendar, day progress and daily totals follow that city.',
     items:[
       ['Clock and date','Windows applies daylight saving rules for the city’s time zone. Changing the city does not change the Windows system clock.'],
       ['Weather and forecast','Temperatures are in °C. The seven days include today. Highs appear on the left and lows on the right. Hover over an icon for conditions.'],
@@ -62,24 +83,24 @@ const sections = [
       ['Calculation method','Karachi is the default. Choose the method used by your local authority. Changing cities does not automatically select a different method.'],
       ['Asr calculation','Choose Hanafi (default) or Standard (Shafi, Maliki, Hanbali) independently of the calculation method.']
     ],
-    images:[['docs/city','Location and Azan settings']]
+    images:[['docs/panel3','Location, 24-hour clock and weather refresh'],['docs/city','City search and Azan calculations']]
   },
   {
     id:'appearance',title:'Opacity and card colors',
-    text:'Open the menu and drag a slider. Changes save immediately. For a translucent dashboard over an animated wallpaper, try 20% dashboard, 75% card and 100% foreground opacity.',
+    text:'Open Settings → Appearance to switch the light theme or drag a slider. Changes save immediately. For a translucent dashboard over an animated wallpaper, try 20% dashboard, 75% card and 100% foreground opacity.',
     items:[
       ['Dashboard opacity · 0–100%','Controls the surface behind all cards in Dashboard mode. At 0% the wallpaper is visible between cards.'],
       ['Card opacity · 0–100%','Adjust all card backgrounds together without dimming the text.'],
       ['Foreground opacity · 10–100%','Adjust text, icons, buttons, artwork and usage meters. If transparent areas stop receiving clicks, restore opacity from the tray.'],
       ['Card background colors','Choose Shared color for cards without overrides. Pick a preset or Custom color… for the Windows color picker. Theme default restores the shared theme color.'],
-      ['Individual cards','Right-click a card and choose its color, or select it from Card background colors. Clock, weather and Azan share one background. Use shared color removes an individual override.'],
+      ['Individual cards','Right-click a card and choose its color, or select it from Card background colors. Right-click to set an opacity override. Select Use shared opacity or click × in Appearance to reset it. Use shared color removes an individual override.'],
       ['Wallpaper Engine','If animation pauses when Rozora has focus, check the playback rule for rozora.exe in Wallpaper Engine.']
     ],
-    images:[['docs/settings','The three independent sliders'],['docs/cards','Shared and individual backgrounds'],['docs/palette','Presets and custom color']]
+    images:[['docs/panel1','Shared opacity and card colors'],['docs/palette','Presets and custom color']]
   },
   {
     id:'productivity',title:'Music and productivity',
-    text:'Enable these widgets in Setup and widgets… → Next → Next. Choose Open dashboard to save.',
+    text:'Enable these widgets in Settings → Widgets.',
     items:[
       ['Spotify player','Choose Open Spotify and play a track in the desktop app once. Use previous, play/pause and next to control that session. Artwork stays in memory.'],
       ['Screen time','Tracks active foreground use while enabled. Idle time is excluded after a minute. AI app time counts the Claude, Grok Bot and Codex desktop processes. Browser and terminal use cannot be assigned to individual services.'],
@@ -120,7 +141,7 @@ const sections = [
       ['Local files','Settings, weather and prayer caches, daily totals and optional Claude reports live in %LOCALAPPDATA%\\LahoreClock. The folder name is retained for compatibility.'],
       ['Online services','Open-Meteo receives city searches. Weather and prayer requests send the selected coordinates and time zone to Open-Meteo and AlAdhan. Outlook and GitHub connections depend on the options you enable.']
     ],
-    images:[['docs/settings','Update commands in the settings menu','updates']]
+    images:[['docs/panel5','Settings → Updates']]
   }
 ];
 ---
@@ -136,7 +157,7 @@ const sections = [
 <body id="top">
 <header class="wrap"><a href="/"><img src="/Logo.png" width="145" height="32" alt="Rozora"/></a><a class="btn small" href={download}><Download size={17}/>Download</a></header>
 <main>
-<div class="mast"><div class="wrap"><a href="/"><ArrowLeft size={16}/>Home</a><h1>Rozora <span>documentation</span></h1><p>Windows 11 · Version 1.0.0 · Screenshots show sample settings and data.</p></div></div>
+<div class="mast"><div class="wrap"><a href="/"><ArrowLeft size={16}/>Home</a><h1>Rozora <span>documentation</span></h1><p>Windows 11 · Version 1.1.0 · Screenshots show sample settings and data.</p></div></div>
 <div class="wrap manual">
 <aside>
 <label><Search size={18}/><input type="search" aria-label="Find a setting" placeholder="Find a setting"/></label>
@@ -146,7 +167,7 @@ const sections = [
 <p role="status" hidden>No matching settings. Try “screen”, “opacity” or “Claude”.</p>
 {sections.map(s=><section id={s.id}>
 <h2><a href={'#'+s.id}>{s.title}</a></h2><p>{s.text}</p>
-<div class:list={['gallery',{pair:s.images.length===1}]}>
+<div class:list={['gallery',{pair:s.images.length===1 && s.id!=='editor',duo:s.images.length===2}]}>
 <div>
 <dl>{s.items.map(([title,body])=><><dt>{title}</dt><dd>{body}</dd></>)}</dl>
 {s.id==='location' && <details><summary>All 23 calculation methods</summary><p>Karachi · ISNA · Muslim World League · Umm Al-Qura, Makkah · Egyptian General Authority · Gulf Region · Kuwait · Qatar · Singapore · France · Turkey (experimental) · Russia · Moonsighting Committee · Dubai (experimental) · Malaysia (JAKIM) · Tunisia · Algeria · Indonesia · Morocco · Lisbon · Jordan · Shia Ithna-Ashari, Qum · University of Tehran</p></details>}
@@ -156,7 +177,7 @@ const sections = [
 </figure>)}
 </div>
 {s.code && <pre><code>{s.code}</code></pre>}
-{s.id==='clocks' && <a href="/#layouts">Try all six clock previews →</a>}
+{s.id==='clocks' && <a href="/#clock-layouts">Try all six clock previews →</a>}
 </section>)}
 </div></div></main>
 <footer class="wrap"><a href="#top"><ArrowUp size={16}/>Back to top</a><a href={repo+'/issues'}>Report an issue</a><a href={repo}>GitHub</a></footer>

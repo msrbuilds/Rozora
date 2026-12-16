@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -56,15 +56,19 @@ partial class Clock {
         resets.Clear();
         var center=face;
         BuildLayers();
-        Put(center,630,179);
+        if(HasCenter && !Freeform){center.Tag=Card.Clock;Put(center,630,179);}
         var mark=new Image{Source=RozoraBrand.Artwork("rozora.svg"),Width=72,Height=72};
         var nameplate=new Image{Source=RozoraBrand.Artwork("wordmark.svg",ink),Width=192,Height=42};
         System.Windows.Automation.AutomationProperties.SetName(nameplate,Title);
         Put(mark,40,34);
         Put(nameplate,126,48);
-        if(Enabled("Codex")||Enabled("Claude")||Enabled("Grok")) Txt("AI USAGE",1922,41,335,60,28,muted,true);
-        ActionButton("\uE713",2344,41,60,60,Menu,null,"Dashboard settings",true);
+        if(!Freeform && ShowAIHeading()) Txt("AI USAGE",1922,41,210,60,28,muted,true);
+        if(Editing)EditBar();
+        else{
+        ActionButton("Edit",2170,41,154,60,StartEdit,null,"Edit dashboard");
+        ActionButton("\uE713",2344,41,60,60,OpenSettings,null,"Dashboard settings",true);
         ActionButton("\uE921",2418,41,60,60,()=>Hide(),null,"Hide to tray",true);
+        }
         var now=Now;
         string nextText="Today’s prayers complete";
         if(prayerDay!=now.Date) nextText=opt.city.ToString();
@@ -75,19 +79,26 @@ partial class Clock {
                 nextText=prayers[index]+" in "+(min>=60?min/60+"h ":"")+min%60+"m";
             }
         }
-        if(WantsPrayer) Label(nextText,630,41,1260,68,34,accent,true,true);
+        if(!Editing && WantsPrayer) Label(nextText,630,41,1260,68,34,accent,true,true);
         activeValue=aiValue=appValue=timerValue=null;
-        int left=137,right=137;
-        Widget(Card.Spotify,137,339,ref left,SpotifyCard);
-        Widget(Card.Activity,500,378,ref left,ActivityCard);
-        Widget(Card.Outlook,902,464,ref left,OutlookCard);
-        Widget(Card.Codex,137,315,ref right,()=>LimitsCard(137,"Codex",codex,codexAt,blue,"https://chatgpt.com/codex/settings/usage"));
-        Widget(Card.Claude,474,315,ref right,ClaudeCard);
-        Widget(Card.Grok,811,267,ref right,GrokCard);
-        Widget(Card.Day,1100,266,ref right,DayCard);
-        int focusTop=HasCenter?1100:560;
-        Widget(Card.Focus,1100,266,ref focusTop,FocusCard);
+        Widget(Card.Spotify,SpotifyCard);
+        Widget(Card.Activity,ActivityCard);
+        Widget(Card.Outlook,OutlookCard);
+        Widget(Card.Codex,()=>LimitsCard(137,"Codex",codex,codexAt,blue,"https://chatgpt.com/codex/settings/usage"));
+        Widget(Card.Claude,ClaudeCard);
+        Widget(Card.Grok,GrokCard);
+        Widget(Card.Day,DayCard);
+        Widget(Card.Focus,FocusCard);
         BeginCard(Card.Clock);
+        if(Freeform){
+            var boxes=draft??SavedBoxes();
+            FillMissing(boxes);
+            DrawSeparateCards(now,boxes);
+            ArrangeFree(boxes);
+        }
+        else ArrangeDashboard();
+        ApplyLayers();
+        if(Editing)foregroundLayer.Opacity=1;
         face=center;
         UpdateTimers();
     }
@@ -138,7 +149,7 @@ partial class Clock {
             ActionButton("↗",506,y+12,58,50,()=>OpenMail(msg.link),null,"Open in Outlook");
         }
         ActionButton(mailBusy?"Checking…":opt.outlook?(mailState.StartsWith("Could")?"Reconnect":"Refresh"):"Connect Outlook",74,1290,222,53,()=>Outlook(!opt.outlook || mailState.StartsWith("Could")),blue);
-        if(opt.outlook) ActionButton("Stop sync",312,1290,177,53,()=>{if(!mailBusy){opt.outlook=false;inbox=new Mail[0];mailState="Connect your Microsoft account";Save();Repaint();}});
+        if(opt.outlook) ActionButton("Stop sync",312,1290,177,53,StopMail);
         ActionButton("↗",508,1290,58,53,()=>Launch("ms-outlook:"),null,"Open Outlook");
     }
     void LimitsCard(int y,string name,Usage[] values,DateTime stamp,string color,string url){
@@ -168,13 +179,16 @@ partial class Clock {
         Txt(rest?"SHORT BREAK":"FOCUS TIMER",683,1134,500,42,23,accent,true);
         timerValue=Txt("",677,1170,430,123,88,ink,true);
         Txt(today.focus+" focus sessions today",685,1291,470,44,24,muted);
-        ActionButton(running?"Pause":"Start",1145,1191,193,78,()=>{
-            if(!running) end=DateTime.UtcNow.AddSeconds(remaining);
-            running=!running; Repaint();
-        },accent);
-        ActionButton("Reset",1355,1191,180,78,()=>{running=false; remaining=rest?300:1500; Repaint();});
-        ActionButton(rest?"25 min focus":"5 min break",1552,1191,279,78,()=>{running=false; rest=!rest; remaining=rest?300:1500; Repaint();});
+        ActionButton(running?"Pause":"Start",1145,1191,193,78,ToggleTimer,accent);
+        ActionButton("Reset",1355,1191,180,78,ResetTimer);
+        ActionButton(rest?"25 min focus":"5 min break",1552,1191,279,78,SwitchTimer);
     }
+    void ToggleTimer(){
+        if(!running) end=DateTime.UtcNow.AddSeconds(remaining);
+        running=!running; Repaint();
+    }
+    void ResetTimer(){running=false; remaining=rest?300:1500; Repaint();}
+    void SwitchTimer(){rest=!rest;ResetTimer();}
     void UpdateTimers(){
         TickResets();
         if(running){

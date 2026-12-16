@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -103,14 +103,15 @@ partial class Clock {
         Draw(now);
     }
 
-    void LocationDialog(){EditLocation(false);}
+    void LocationDialog(){if(EditLocation(false)) RefreshSettings();}
     bool EditLocation(bool setup){
         var dialog=new Window {Title="Rozora  ·  Location",Width=536,Height=600,
             MinWidth=440,MinHeight=480,MaxHeight=SystemParameters.WorkArea.Height,
             WindowStartupLocation=IsVisible?WindowStartupLocation.CenterOwner:WindowStartupLocation.CenterScreen,
             ShowInTaskbar=false,Background=Paint("#F3F7FB"),Foreground=Paint("#142335"),FontSize=15,
             Icon=this.Icon,Topmost=this.Topmost};
-        if(IsVisible) dialog.Owner=this;
+        if(settingsWindow!=null) dialog.Owner=settingsWindow;
+        else if(IsVisible) dialog.Owner=this;
         var stack=new StackPanel {Margin=new Thickness(26,20,26,20)};
         dialog.Content=new ScrollViewer{Content=stack,VerticalScrollBarVisibility=ScrollBarVisibility.Auto};
         var title=new TextBlock{Text="City and prayer settings",FontSize=24,FontWeight=FontWeights.SemiBold};

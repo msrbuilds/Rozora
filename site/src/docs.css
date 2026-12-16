@@ -36,8 +36,6 @@ figcaption{font-size:13px;color:#506675;line-height:1.5;margin-top:9px}
 :is(.mail,.usage) img{max-width:none;width:430.77%;position:absolute}
 .mail img{top:-220%;left:-4%}
 .usage img{top:-11.5%;right:-4%}
-.updates a{aspect-ratio:682/310}
-.updates img{position:absolute;top:-54%}
 pre{padding:22px;font-size:14px;line-height:1.65;background:#0c2136;color:#dbfaf6;border-radius:12px;overflow:auto}
 dialog{width:fit-content;max-width:96vw}
 dialog button{font-size:26px;width:44px;height:44px}
@@ -58,3 +56,6 @@ figure{width:100%;max-width:350px;margin:auto}
 figcaption{font-size:12px}
 .zoom svg{width:14px;height:14px}
 }
+.duo{grid-template-columns:repeat(2,minmax(0,1fr))}
+#editor .gallery{grid-template-columns:1fr}
+@media(max-width:600px){.duo{grid-template-columns:1fr}}

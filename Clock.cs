@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Globalization;
 using System.Net.Http;
@@ -25,6 +25,9 @@ partial class Clock : Window {
     static TimeZoneInfo zone = TimeZoneInfo.FindSystemTimeZoneById("Pakistan Standard Time");
     static DateTime Now { get { return TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow,zone); } }
     public class Options {
+        public bool freeform;
+        public System.Collections.Generic.Dictionary<string,double[]> positions=new System.Collections.Generic.Dictionary<string,double[]>();
+        public LayoutOptions dashboard=new LayoutOptions();
         public City city=Lahore();
         public string[] hidden;
         public bool autoUpdate=true;
@@ -33,6 +36,7 @@ partial class Clock : Window {
         public int layout;
         public double opacity=1, foregroundOpacity=1;
         public string cardColor;
+        public System.Collections.Generic.Dictionary<string,double> cardOpacities=new System.Collections.Generic.Dictionary<string,double>();
         public double cardOpacity=-1;
         public System.Collections.Generic.Dictionary<string,string> cardColors=new System.Collections.Generic.Dictionary<string,string>();
         public string monitor;
@@ -169,7 +173,7 @@ partial class Clock : Window {
     void CheckDisplay(){
         var screen=PreferredDisplay();
         if(screen==null){
-            if(IsVisible){ SetWaiting(true); Hide(); }
+            if(IsVisible){ if(Editing) FinishEdit(false); SetWaiting(true); Hide(); }
             return;
         }
         if(awaitingDisplay){
@@ -209,13 +213,18 @@ partial class Clock : Window {
         Left=opt.x<x || opt.x+Width>x+w ? x+(w-Width)/2 : opt.x;
         Top=opt.y<y || opt.y+Height>y+h ? y+(h-Height)/2 : opt.y;
         if(opt.layout==3){Left=x; Top=y; Width=w; Height=h;}
+        NormalizeAppearance();
+        Topmost=opt.pinned;
+        Draw(Now);
+    }
+    void NormalizeAppearance(){
         opt.opacity=Math.Max(0,Math.Min(1,opt.opacity));
+        if(opt.positions==null)opt.positions=new System.Collections.Generic.Dictionary<string,double[]>();
+        if(opt.cardOpacities==null) opt.cardOpacities=new System.Collections.Generic.Dictionary<string,double>();
         if(opt.cardColors==null) opt.cardColors=new System.Collections.Generic.Dictionary<string,string>();
         opt.cardOpacity=opt.cardOpacity<0?opt.opacity:Math.Min(1,opt.cardOpacity);
         opt.foregroundOpacity=Math.Max(.1,Math.Min(1,opt.foregroundOpacity));
         if(opt.cardColor!=null && !System.Text.RegularExpressions.Regex.IsMatch(opt.cardColor,"^#[0-9a-fA-F]{6}$")) opt.cardColor=null;
-        Topmost=opt.pinned;
-        Draw(Now);
     }
     Clock(bool test) {
         Title="Rozora";
@@ -226,6 +235,7 @@ partial class Clock : Window {
         if(test) return;
         try { opt=json.Deserialize<Options>(File.ReadAllText(settings)) ?? new Options(); } catch(Exception) {}
         using(var graphics=System.Drawing.Graphics.FromHwnd(IntPtr.Zero)) dpi=graphics.DpiX/96.0;
+        NormalizeAppearance();
         if(String.IsNullOrEmpty(opt.monitor) || opt.layout<0 || opt.layout>3) {
             opt.layout=3; opt.x=opt.y=-99999;
         }
@@ -237,8 +247,8 @@ partial class Clock : Window {
             placedArea=destination.WorkingArea;
             Save();
         } };
-        MouseRightButtonUp+=(s,e)=>Menu(CardAtPointer());
-        KeyDown+=(s,e)=>{ if(e.Key==Key.Escape) Hide(); if(e.Key==Key.Apps || e.Key==Key.F10) Menu(); };
+        MouseRightButtonUp+=(s,e)=>{e.Handled=true;ShowContext();};
+        KeyDown+=(s,e)=>{ if(Editing){if(e.Key==Key.Escape)FinishEdit(false);e.Handled=true;return;} if(e.Key==Key.Escape) Hide(); if(e.Key==Key.Apps || e.Key==Key.F10) OpenSettings(); };
         iconStream=typeof(Clock).Assembly.GetManifestResourceStream("Rozora.ico");
         trayIcon=new System.Drawing.Icon(iconStream,Forms.SystemInformation.SmallIconSize);
         tray=new Forms.NotifyIcon { Icon=trayIcon, Text=Title, Visible=true };
@@ -246,7 +256,7 @@ partial class Clock : Window {
             if(awaitingDisplay || e.Button==Forms.MouseButtons.Right) Menu();
             else { Show(); Activate(); }
         }));
-        Closed+=(s,e)=>{ timer.Stop(); if(boardStarted) StoreActivity(); tray.Dispose(); trayIcon.Dispose(); iconStream.Dispose(); };
+        Closed+=(s,e)=>{ if(settingsWindow!=null && settingsWindow.Owner==null) settingsWindow.Close(); timer.Stop(); if(boardStarted) StoreActivity(); tray.Dispose(); trayIcon.Dispose(); iconStream.Dispose(); };
         timer.Tick+=(s,e)=>{if(!boardStarted) CheckDisplay(); else Tick();};
         Loaded+=(s,e)=>{ if(boardStarted) return; boardStarted=true; Save(); InitBoard(); Tick(); };
     }
@@ -265,14 +275,16 @@ partial class Clock : Window {
         }
         if(StartsWithWindows()!=enabled) throw new IOException("Windows did not save the startup setting.");
     }
-    void Menu() { Menu(null); }
-    void Menu(Card? selected) {
+    void Menu() {
+        if(Editing){FinishEdit(false);}
+        if(settingsWindow!=null){OpenSettings(settingsPage);return;}
         ContextMenu m=new ContextMenu();
         Action<string,bool,Action> item=(label,check,action)=>{
             MenuItem i=new MenuItem { Header=label, IsChecked=check };
             i.Click+=(s,e)=>action();
             m.Items.Add(i);
         };
+        item("Settings…",false,()=>Dispatcher.BeginInvoke(new Action(OpenSettings)));
         if(awaitingDisplay) m.Items.Add(new MenuItem{Header=tray.Text,IsEnabled=false});
         else for(int n=3;n>=0;n--){
             int k=n;
@@ -297,7 +309,7 @@ partial class Clock : Window {
             return;
         }
         item("Location and Azan settings…",false,()=>Dispatcher.BeginInvoke(new Action(LocationDialog)));
-        AppearanceMenu(m,selected);
+        AppearanceMenu(m,null);
         item("24-hour clock",opt.military,()=>{opt.military=!opt.military; Draw(Now); Save();});
         item("Light theme",opt.light,()=>{opt.light=!opt.light; Draw(Now); Save();});
         item("Always on top",opt.pinned,()=>{Topmost=opt.pinned=!opt.pinned; Save();});
@@ -367,6 +379,8 @@ partial class Clock : Window {
         Put(new Viewbox {Width=size,Height=size,Child=art},x,y);
     }
     void Draw(DateTime now) {
+        if(dragging)return;
+        if(opt.layout!=3)boardScroll=null;
         last=now.ToString("yyyyMMddHHmm");
         face=new Canvas();
         if(opt.layout!=3) BuildLayers();
@@ -384,7 +398,7 @@ partial class Clock : Window {
             face.ToolTip=null;
             face.Width=1260; face.Height=900;
             Board();
-            if(!HasCenter) return;
+            if(Freeform || !HasCenter) return;
             var location=Label(cityHeading,0,25,1260,42,25,accent,true,true);
             location.Cursor=Cursors.Hand;
             location.ToolTip=opt.city+" · Change city and Azan settings";

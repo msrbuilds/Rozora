@@ -11,14 +11,21 @@ const features=[
  [Timer,'Focus & screen time','Run a 25-minute focus session, take a five-minute break and see how much active time you spend in AI apps.'],
  [AudioLines,'Music & priority mail','Control Spotify playback and see flagged or important unread messages from Outlook.'],
  [MoonStar,'Prayer times','Follow five daily prayers with the next one highlighted. Choose your calculation method and Asr convention.'],
- [PanelsTopLeft,'Personalized cards','Choose from 11 widgets, set individual card colors and adjust background, card and text opacity separately.']
+ [PanelsTopLeft,'Flexible layouts','Arrange 11 widgets across one to four columns or drag and resize each card in the dashboard editor.']
 ] as const;
+const tour=[
+ ['editor','Move and resize','Drag a widget to move it, drop it on another to swap places, or pull a corner to resize. Select Done to save.'],
+ ['panel6','Choose a layout','Start with one of six presets. Adjust column widths, spacing and card sizes to fit your screen.'],
+ ['panel0','Pick your widgets','Use the switches in Settings to show or hide widgets. Keep just the ones you need.'],
+ ['panel1','Adjust the colors','Right-click a card to set its color and opacity. Tune the background and text separately in Appearance.']
+];
 const faqs=[
+ ['Can I switch back to columns?', 'Yes. Open Settings → Layout and select Use columns. Restore freeform brings back your saved arrangement.'],
  ['How do I install Rozora?', 'Download the Windows 11 x64 ZIP, extract all five files into a writable folder and open rozora.exe. Choose your city, screen and widgets. The portable app is unsigned, so Windows SmartScreen may show a warning.'],
  ['Can I use a single monitor?', 'Yes. The dashboard keeps the taskbar accessible on a single screen. On multiple monitors, pick a display in setup. If it connects late, Rozora waits in the tray until it’s available.'],
  ['What data does Rozora use?', 'Preferences and screen time stay on your PC. City searches go to Open-Meteo. Weather and prayer requests share location details with Open-Meteo and AlAdhan. Screen time, AI usage and Outlook are off by default.'],
  ['How do I connect the widgets?', 'Start Spotify playback in the desktop app. AI widgets read local reports from supported apps. Claude Code can provide additional reset times through its status line. Outlook requires the Microsoft Graph PowerShell module and a Microsoft sign-in.'],
- ['How do updates work?', 'Choose Check for updates in the tray menu or enable daily checks. Rozora checks GitHub Releases, asks before installing and verifies the ZIP against GitHub’s SHA-256 digest.']
+ ['How do updates work?', 'Choose Settings → Updates → Check for updates or enable daily checks. Rozora checks GitHub Releases, asks before installing and verifies the ZIP against GitHub’s SHA-256 digest.']
 ];
 const title='Rozora — Desktop dashboard for Windows 11';
 const description='Bring weather, focus sessions, music, prayer times and AI usage together on a customizable Windows 11 dashboard.';
@@ -42,7 +49,7 @@ const description='Bring weather, focus sessions, music, prayer times and AI usa
 <button id="menu" aria-expanded="false" aria-controls="links" aria-label="Toggle navigation"><Menu/></button>
 </header>
 <section class="hero">
-<a class="version" href={repo+'/releases/latest'}><i></i>Available for Windows 11 <ArrowUpRight size={14}/></a>
+<a class="version" href={repo+'/releases/latest'}><i></i>v1.1.0 · Windows 11 <ArrowUpRight size={14}/></a>
 <h1>Your day, <span>at a glance.</span></h1>
 <p>One customizable Windows dashboard for your weather, music, focus time and AI usage. Right on your desktop.</p>
 <div class="actions"><a class="btn" href={download}><svg width="19" height="19" viewBox="0 0 19 19" fill="currentColor" aria-hidden="true"><path d="M0 0h9v9H0zm10 0h9v9h-9zM0 10h9v9H0zm10 0h9v9h-9z"/></svg>Download for Windows</a><a class="btn light" href="#layouts">Explore layouts <ArrowRight size={18}/></a></div>
@@ -53,7 +60,14 @@ const description='Bring weather, focus sessions, music, prayer times and AI usa
 <b>Features</b><h2>See what matters to you.</h2>
 <div class="grid">{features.map(([Icon,title,body])=><article><Icon size={26}/><h3>{title}</h3><p>{body}</p></article>)}</div>
 </section>
-<section id="layouts"><div class="wrap block split">
+<section id="layouts" class="wrap block">
+<b>New in v1.1.0</b><h2>Make room for your favorite widgets.</h2>
+<div class="tour">
+<div>{tour.map(([src,title,body],i)=><button data-shot={'/docs/'+src+'.png'} aria-pressed={i===0}><strong>{title}</strong><span>{body}</span></button>)}
+<a href="/docs/#editor">Read the editor guide <ArrowRight size={16}/></a></div>
+<button id="preview" aria-label="Enlarge selected screenshot"><img src="/docs/editor.png" loading="lazy" alt={tour[0][1]}/><Expand size={18}/></button>
+</div></section>
+<section id="clock-layouts"><div class="wrap block split">
 <div><b>Clock layouts</b><h2>Short on space?</h2><p>Switch from the dashboard to a smaller clock. Drag it anywhere on your desktop and choose a light or dark theme.</p>
 <div class="options" role="group" aria-label="Clock layout">{['Panorama','Portrait','Compact'].map((name,i)=><button data-layout={i} aria-pressed={i===0}>{name}</button>)}</div>
 <div class="options" role="group" aria-label="Clock theme"><button data-theme="0" aria-pressed="true"><Moon size={16}/>Dark</button><button data-theme="3" aria-pressed="false"><Sun size={16}/>Light</button></div></div>
@@ -71,7 +85,20 @@ menu.addEventListener('click',()=>toggle(menu.getAttribute('aria-expanded')!=='t
 document.querySelector('nav')!.addEventListener('click',()=>toggle(false));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')toggle(false)});
 const dialog=document.querySelector('dialog')!;
-document.querySelector('#dashboard')!.addEventListener('click',()=>dialog.showModal());
+const preview=document.querySelector<HTMLImageElement>('#preview img')!;
+const choices=document.querySelectorAll<HTMLButtonElement>('[data-shot]');
+choices.forEach(btn=>btn.onclick=()=>{
+ choices.forEach(el=>el.setAttribute('aria-pressed',String(el===btn)));
+ preview.src=btn.dataset.shot!;
+ preview.alt=btn.querySelector('strong')!.innerText;
+});
+document.querySelectorAll<HTMLButtonElement>('#dashboard,#preview').forEach(btn=>btn.onclick=()=>{
+ const source=btn.querySelector('img')!;
+ const full=dialog.querySelector('img')!;
+ full.src=source.src;
+ full.alt=source.alt;
+ dialog.showModal();
+});
 dialog.addEventListener('click',()=>dialog.close());
 const clock=document.querySelector<HTMLImageElement>('#clock')!;
 document.querySelectorAll<HTMLButtonElement>('.options button').forEach(btn=>btn.addEventListener('click',()=>{

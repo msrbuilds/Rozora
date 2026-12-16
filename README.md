@@ -29,6 +29,19 @@
 
 *Dashboard with all 11 widgets enabled. Screenshots use sample data.*
 
+## New in [v1.1.0](https://github.com/msrbuilds/Rozora/releases/tag/v1.1.0)
+
+Select **Edit** beside the gear to move and resize all 11 widgets. Give the forecast more room, separate prayer times from the clock or swap the music player with your focus timer. Hold **Alt** for fine placement. **Undo** reverses the last move, **Cancel** discards the draft and **Done** saves it.
+
+![Edit mode showing each widget with its own resize handles](site/public/docs/editor.png)
+
+| Settings → Widgets | Settings → Layout |
+| --- | --- |
+| ![Widget visibility switches](site/public/docs/panel0.png) | ![Six presets and column controls](site/public/docs/panel6.png) |
+| Toggle widgets without rerunning setup. Right-click a card for its actions, color, opacity and visibility. | Start with six presets or adjust one to four columns, spacing and card sizes. Switch back with **Restore freeform**. |
+
+[Read the layout guide](https://rozora.msrbuilds.com/docs/#layouts) · [Learn the editor controls](https://rozora.msrbuilds.com/docs/#editor)
+
 ## Features
 
 | | What you can do |
@@ -54,25 +67,25 @@ Switch from the full dashboard to a smaller, draggable clock. Each layout has a 
 
 1. [Download the latest Windows ZIP](https://github.com/msrbuilds/Rozora/releases/latest/download/Rozora-win-x64.zip) and extract all five files into a writable folder.
 2. Run **`rozora.exe`**. The executable is unsigned, so Windows may show a SmartScreen warning.
-3. Choose your city, display and widgets, then select **Open dashboard**. You can revisit **Setup and widgets** from the gear or tray menu.
+3. Choose your city, display and widgets, then select **Open dashboard**. You can revisit the wizard in **Settings → General → Run setup**.
 
 Screen time, Outlook and AI usage readers are off by default. Widget selection applies to the full dashboard. The smaller clock layouts have fixed content.
 
 ## Using Rozora
 
-Press **Esc** to hide Rozora and click its tray icon to bring it back. Right-click a card to change its color. Open the gear or tray menu to switch layouts, move to another screen or enable **Start with Windows**.
+Open **Settings** with the gear or **F10**. Outside edit mode, press **Esc** to hide Rozora and click its tray icon to bring it back.
 
 
 <details>
 <summary><strong>Display, startup and appearance</strong></summary>
 
-Keep `rozora.exe.config` beside `rozora.exe`. Rozora runs once per Windows session. Use the gear or right-click the tray icon and toggle **Start with Windows** to launch Rozora automatically when you sign in. This setting applies only to your Windows account. If you move the app, enable startup again from its new location.
+Keep `rozora.exe.config` beside `rozora.exe`. Rozora runs once per Windows session. Open **Settings → General** or right-click the tray icon and toggle **Start with Windows** to launch Rozora automatically when you sign in. This setting applies only to your Windows account. If you move the app, enable startup again from its new location.
 
-Drag a smaller layout to move it. Press Esc to hide the dashboard. Right-click the widget or its notification area icon for Panorama, Portrait, Compact, light theme, 24-hour time, always on top, reset position, weather refresh, hide or exit. Click the tray icon to restore a hidden window.
+Drag a smaller layout to move it. Press Esc to hide the dashboard. Right-click the notification area icon for Panorama, Portrait, Compact, light theme, 24-hour time, always on top, reset position, weather refresh, hide or exit. Click the tray icon to restore a hidden window.
 
 Rozora waits in the system tray until the saved display is available, checking once a second with no timeout. On first launch a single screen is preselected, with the Windows taskbar left accessible. With multiple screens, Rozora prefers DISPLAY2, then a secondary display. If that display disconnects, the dashboard returns to the tray and reopens when it reconnects. A dashboard you hide manually stays hidden. While waiting, click the tray icon to see the status, choose **Move to screen** to select another display, or exit.
 
-On multi-monitor systems the Dashboard fills the selected display. The Move to screen menu recenters any layout. Use the gear or right-click to set dashboard opacity (0–100%), card opacity (0–100%) and foreground opacity (10–100%) independently. The foreground includes text, icons, buttons, artwork and meters. Right-click a card to change its color, or open Card background colors from the gear. Shared color sets the default for cards without individual colors. Choose Use shared color on a card to remove its override. Smaller layouts use the clock card color and card opacity. Changes save immediately. If fully transparent areas pass clicks through, use the tray menu. The dashboard shows seven days including today, with highs on the left and lows on the right. Hover over a forecast icon for conditions.
+On multi-monitor systems the Dashboard fills the selected display. The Move to screen menu recenters any layout. Use **Settings → Appearance** to set dashboard opacity (0–100%), card opacity (0–100%) and foreground opacity (10–100%) independently. The foreground includes text, icons, buttons, artwork and meters. Right-click a card to change its color, or use **Settings → Appearance**. Shared color sets the default for cards without individual colors. Choose Use shared color on a card to remove its override. Smaller layouts use the clock card color and card opacity. Changes save immediately. If fully transparent areas pass clicks through, use the tray menu. The dashboard shows seven days including today, with highs on the left and lows on the right. Hover over a forecast icon for conditions.
 
 For Wallpaper Engine, set playback rules for `rozora.exe`.
 
@@ -81,7 +94,7 @@ For Wallpaper Engine, set playback rules for `rozora.exe`.
 <details>
 <summary><strong>City, weather and Azan settings</strong></summary>
 
-Click the city above the dashboard clock or select **Location and Azan settings** from the gear or tray menu. Enter a city, choose **Search**, check the region and local time, then choose **Apply location**. The city sets the clock, calendar, day progress, weather, forecast and prayer schedule. Windows supplies daylight saving rules for the selected time zone. Lahore remains the default.
+Click the city above the dashboard clock or choose **Settings → Location → Change**. Enter a city, choose **Search**, check the region and local time, then choose **Apply location**. The city sets the clock, calendar, day progress, weather, forecast and prayer schedule. Windows supplies daylight saving rules for the selected time zone. Lahore remains the default.
 
 [Open-Meteo geocoding](https://open-meteo.com/en/docs/geocoding-api) receives your search text. The selected city coordinates and time zone go to Open-Meteo and AlAdhan. The app saves your city in settings.json and keeps separate local forecast and prayer caches for each location.
 
@@ -117,7 +130,7 @@ Codex, Claude and Grok countdowns tick every second. Hover over a countdown for 
 
 ## Updates
 
-Use **Check for updates** in the gear or tray menu. The optional daily check contacts GitHub and notifies you when a newer stable version is available. Installation requires confirmation and restarts Rozora. It verifies the package against the SHA-256 digest in GitHub's release metadata. Settings stay outside the install folder. The package is currently unsigned.
+Use **Check for updates** under **Settings → Updates** or in the tray menu. The optional daily check contacts GitHub and notifies you when a newer stable version is available. Installation requires confirmation and restarts Rozora. It verifies the package against the SHA-256 digest in GitHub's release metadata. Settings stay outside the install folder. The package is currently unsigned.
 
 ## Build from source
 
