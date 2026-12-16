@@ -1,0 +1,196 @@
+﻿using System;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Input;
+using System.Linq;
+using System.Globalization;
+
+partial class Clock {
+    string panelColor {get{return opt.light?"#F9FCFF":"#142335";}}
+    string tile {get{return lightInkPalette?"#DFEAF2":"#22384B";}}
+    string gold {get{return lightInkPalette?"#92520C":"#FFD08C";}}
+    string lavender {get{return lightInkPalette?"#54449F":"#C5B4FF";}}
+    string blue {get{return lightInkPalette?"#1B5E9B":"#91C6FF";}}
+    string green {get{return lightInkPalette?"#006D40":"#75E5A5";}}
+    void Repaint(){ if(opt.layout==3) Draw(Now); }
+    void Box(double x,double y,double w,double h,string fill,int radius=26){
+        Put(new Border{Width=w,Height=h,Background=Paint(fill),CornerRadius=new CornerRadius(radius)},x,y);
+    }
+    TextBlock Txt(string str,int x,int y,int width,int height,int size,string color,bool bold=false){
+        var text=new TextBlock {Text=str,FontFamily=new FontFamily("Segoe UI"),FontSize=size,
+            FontWeight=bold?FontWeights.SemiBold:FontWeights.Normal,Foreground=Paint(color),
+            TextTrimming=TextTrimming.CharacterEllipsis, VerticalAlignment=VerticalAlignment.Center};
+        var grid=new Grid{Width=width,Height=height};
+        grid.Children.Add(text); Put(grid,x,y);
+        return text;
+    }
+    void ActionButton(string label,int x,int y,int w,int h,Action click,string tone=null,string hint=null,bool icon=false){
+        var color=tone??tile;
+        var b=new Button{Width=w,Height=h,Content=label,Foreground=Paint(tone==null?ink:lightInkPalette?"#FFFFFF":"#102032"),
+            Background=Paint(color),FontFamily=new FontFamily(icon?"Segoe MDL2 Assets":"Segoe UI"),FontSize=icon?26:22,
+            FontWeight=FontWeights.SemiBold,BorderThickness=new Thickness(0),Cursor=Cursors.Hand,ToolTip=hint};
+        var border=new FrameworkElementFactory(typeof(Border));
+        border.SetValue(Border.BackgroundProperty,Paint(color));
+        border.SetValue(Border.CornerRadiusProperty,new CornerRadius(h/2));
+        var content=new FrameworkElementFactory(typeof(ContentPresenter));
+        content.SetValue(FrameworkElement.HorizontalAlignmentProperty,HorizontalAlignment.Center);
+        content.SetValue(FrameworkElement.VerticalAlignmentProperty,VerticalAlignment.Center);
+        border.AppendChild(content);
+        b.Template=new ControlTemplate(typeof(Button)){VisualTree=border};
+        b.MouseEnter+=(s,e)=>b.Opacity=.76; b.MouseLeave+=(s,e)=>b.Opacity=1;
+        b.Click+=(s,e)=>click();
+        System.Windows.Automation.AutomationProperties.SetName(b,hint??label);
+        Put(b,x,y);
+    }
+    void Meter(int x,int y,int w,double pct,string color){
+        Box(x,y,w,12,tile,6);
+        if(pct>0) Box(x,y,w*Math.Min(pct,100)/100,12,color,6);
+    }
+    void TitleCard(int x,int y,int h,string title,string tag,string hue){
+        Surface(x,y,556,h,Paint(panelColor));
+        Txt(title,x+32,y+21,340,52,32,ink,true);
+        Label(tag,x+365,y+29,161,38,19,hue,true,true);
+    }
+    void Board(){
+        resets.Clear();
+        var center=face;
+        BuildLayers();
+        Put(center,630,179);
+        var mark=new Image{Source=RozoraBrand.Artwork("rozora.svg"),Width=72,Height=72};
+        var nameplate=new Image{Source=RozoraBrand.Artwork("wordmark.svg",ink),Width=192,Height=42};
+        System.Windows.Automation.AutomationProperties.SetName(nameplate,Title);
+        Put(mark,40,34);
+        Put(nameplate,126,48);
+        if(Enabled("Codex")||Enabled("Claude")||Enabled("Grok")) Txt("AI USAGE",1922,41,335,60,28,muted,true);
+        ActionButton("\uE713",2344,41,60,60,Menu,null,"Dashboard settings",true);
+        ActionButton("\uE921",2418,41,60,60,()=>Hide(),null,"Hide to tray",true);
+        var now=Now;
+        string nextText="Today’s prayers complete";
+        if(prayerDay!=now.Date) nextText=opt.city.ToString();
+        else{
+            int index=Array.FindIndex(times,t=>t>now);
+            if(index>=0){
+                int min=(int)Math.Ceiling((times[index]-now).TotalMinutes);
+                nextText=prayers[index]+" in "+(min>=60?min/60+"h ":"")+min%60+"m";
+            }
+        }
+        if(WantsPrayer) Label(nextText,630,41,1260,68,34,accent,true,true);
+        activeValue=aiValue=appValue=timerValue=null;
+        int left=137,right=137;
+        Widget(Card.Spotify,137,339,ref left,SpotifyCard);
+        Widget(Card.Activity,500,378,ref left,ActivityCard);
+        Widget(Card.Outlook,902,464,ref left,OutlookCard);
+        Widget(Card.Codex,137,315,ref right,()=>LimitsCard(137,"Codex",codex,codexAt,blue,"https://chatgpt.com/codex/settings/usage"));
+        Widget(Card.Claude,474,315,ref right,ClaudeCard);
+        Widget(Card.Grok,811,267,ref right,GrokCard);
+        Widget(Card.Day,1100,266,ref right,DayCard);
+        int focusTop=HasCenter?1100:560;
+        Widget(Card.Focus,1100,266,ref focusTop,FocusCard);
+        BeginCard(Card.Clock);
+        face=center;
+        UpdateTimers();
+    }
+    void DayCard(){
+        var now=Now;
+        int progress=(int)(now.TimeOfDay.TotalMinutes/14.4);
+        TitleCard(1922,1100,266,"Day progress",cityName,accent);
+        Txt(progress+"%",1954,1177,200,68,48,ink,true);
+        Txt((23-now.Hour)+"h "+(59-now.Minute)+"m left",2170,1192,276,46,27,muted);
+        Meter(1954,1264,492,progress,accent);
+        Txt("Day "+now.DayOfYear+" of "+(DateTime.IsLeapYear(now.Year)?366:365),1954,1292,490,48,23,muted);
+    }
+    void SpotifyCard(){
+        TitleCard(42,137,339,"Spotify",playing?"PLAYING":connected?"PAUSED":"PLAYER",green);
+        Box(74,228,108,108,tile,17);
+        if(cover!=null) Put(new Border{Width=108,Height=108,CornerRadius=new CornerRadius(17),Background=new ImageBrush(cover){Stretch=Stretch.UniformToFill}},74,228);
+        else Label("♫",74,228,108,108,57,green,true,true);
+        Txt(song,203,234,367,52,29,ink,true).ToolTip=song;
+        Txt(artist,203,286,367,42,23,muted);
+        ActionButton("\uE892",74,373,70,64,()=>Player("prev"),null,"Previous track",true);
+        ActionButton(playing?"\uE769":"\uE768",160,367,80,76,()=>Player("play"),green,playing?"Pause Spotify":"Play Spotify",true);
+        ActionButton("\uE893",256,373,70,64,()=>Player("next"),null,"Next track",true);
+        ActionButton("Open Spotify",366,374,200,62,()=>Launch("spotify:"));
+    }
+    TextBlock activeValue,aiValue,appValue,timerValue;
+    void ActivityCard(){
+        TitleCard(42,500,378,"Screen time","TODAY",blue);
+        activeValue=Txt("",74,583,240,78,47,ink,true);
+        aiValue=Txt("",325,583,245,78,47,accent,true);
+        Txt("Active use",74,665,240,39,24,muted);
+        Txt("AI app time",325,665,230,39,24,muted);
+        Rule(74,725,492,1);
+        appValue=Txt("",74,745,493,49,22,ink,true);
+        Txt("Local tracking  ·  Idle after 60 seconds",74,803,495,43,22,muted);
+    }
+    void OutlookCard(){
+        TitleCard(42,902,464,"Outlook","PRIORITY",blue);
+        Txt("Flagged or high-priority unread",74,979,498,40,23,muted);
+        if(inbox.Length==0){
+            Txt(mailState,74,1064,494,53,25,ink,true);
+            Txt("Only message headers are requested.",74,1120,494,46,22,muted);
+        }
+        for(int i=0;i<inbox.Length;i++){
+            var msg=inbox[i];
+            int y=1026+i*84;
+            Txt(msg.sender,74,y,410,38,23,blue,true);
+            Txt(msg.subject,74,y+36,418,38,22,ink).ToolTip=msg.subject;
+            ActionButton("↗",506,y+12,58,50,()=>OpenMail(msg.link),null,"Open in Outlook");
+        }
+        ActionButton(mailBusy?"Checking…":opt.outlook?(mailState.StartsWith("Could")?"Reconnect":"Refresh"):"Connect Outlook",74,1290,222,53,()=>Outlook(!opt.outlook || mailState.StartsWith("Could")),blue);
+        if(opt.outlook) ActionButton("Stop sync",312,1290,177,53,()=>{if(!mailBusy){opt.outlook=false;inbox=new Mail[0];mailState="Connect your Microsoft account";Save();Repaint();}});
+        ActionButton("↗",508,1290,58,53,()=>Launch("ms-outlook:"),null,"Open Outlook");
+    }
+    void LimitsCard(int y,string name,Usage[] values,DateTime stamp,string color,string url){
+        TitleCard(1922,y,315,name,name=="Claude"?"CODE":"PLAN USAGE",color);
+        var valid=values.Where(q=>q.Until>Now).Take(2).ToArray();
+        if(valid.Length==0){
+            Txt("Awaiting usage report",1954,y+98,495,47,30,ink,true);
+            Txt("Updates after a "+name+" reply",1954,y+151,495,46,23,muted);
+        }
+        for(int i=0;i<valid.Length;i++){
+            var v=valid[i];
+            int top=y+80+76*i;
+            Txt((v.label=="7d"?"Weekly":v.label)+"   "+v.used.ToString("0.#")+"% used",1954,top,235,43,24,ink,true);
+            ResetClock(top,v.Until);
+            Meter(1954,top+50,492,v.used,color);
+        }
+        if(name=="Codex" && valid.Length==1 && creditText!=null)
+            Txt(creditText,1954,y+167,490,49,25,muted);
+        Txt(stamp==DateTime.MinValue?"Local reports":stamp.ToString("'Reported' d MMM HH:mm"),1954,y+242,286,48,21,muted);
+        ActionButton("View usage ↗",2244,y+237,202,55,()=>Launch(url));
+    }
+    DateTime end;
+    int remaining=1500;
+    bool running,rest;
+    void FocusCard(){
+        Surface(630,1100,1260,266,Paint(panelColor));
+        Txt(rest?"SHORT BREAK":"FOCUS TIMER",683,1134,500,42,23,accent,true);
+        timerValue=Txt("",677,1170,430,123,88,ink,true);
+        Txt(today.focus+" focus sessions today",685,1291,470,44,24,muted);
+        ActionButton(running?"Pause":"Start",1145,1191,193,78,()=>{
+            if(!running) end=DateTime.UtcNow.AddSeconds(remaining);
+            running=!running; Repaint();
+        },accent);
+        ActionButton("Reset",1355,1191,180,78,()=>{running=false; remaining=rest?300:1500; Repaint();});
+        ActionButton(rest?"25 min focus":"5 min break",1552,1191,279,78,()=>{running=false; rest=!rest; remaining=rest?300:1500; Repaint();});
+    }
+    void UpdateTimers(){
+        TickResets();
+        if(running){
+            remaining=(int)Math.Ceiling((end-DateTime.UtcNow).TotalSeconds);
+            if(remaining<=0){
+                running=false;
+                if(!rest) today.focus++;
+                rest=!rest; remaining=rest?300:1500;
+                if(tray!=null) tray.ShowBalloonTip(5000,Title,rest?"Focus complete. Take a break.":"Break complete.",System.Windows.Forms.ToolTipIcon.Info);
+                Repaint(); return;
+            }
+        }
+        if(timerValue!=null) timerValue.Text=TimeSpan.FromSeconds(remaining).ToString(@"mm\:ss");
+        if(activeValue==null) return;
+        activeValue.Text=Duration(today.active);
+        aiValue.Text=Duration(today.apps.Sum());
+        appValue.Text="Codex "+Duration(today.apps[0])+"   ·   Claude "+Duration(today.apps[1])+"   ·   Grok "+Duration(today.apps[2]);
+    }
+}

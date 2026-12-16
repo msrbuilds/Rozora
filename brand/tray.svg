@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="32" height="32">
+  <title>Rozora small icon</title>
+  <path fill="#0D2239" d="M50 0 C91 0 100 9 100 50 S91 100 50 100 S0 91 0 50 S9 0 50 0Z"/>
+  <path fill="#64F6D4" d="M18 84 V42 C18 23 31 12 50 12 C69 12 81 24 81 41 Q81 55 68 63 L86 84 H65 L39 55 H50 C61 55 66 49 66 41 C66 32 60 26 50 26 C40 26 34 32 34 42 V70 Q34 84 18 84Z"/>
+  <path fill="#FFD067" d="M39 46 C39 30 61 30 61 46 V49 H39Z"/>
+</svg>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="512" height="512">
+  <title>Rozora</title>
+  <defs>
+    <linearGradient id="night" x2="0.7" y2="1">
+      <stop offset="0" stop-color="#143D53"/>
+      <stop offset="1" stop-color="#08152E"/>
+    </linearGradient>
+    <linearGradient id="aurora" x2="0.85" y2="1">
+      <stop offset="0" stop-color="#A0FFE0"/>
+      <stop offset="0.55" stop-color="#49E4C9"/>
+      <stop offset="1" stop-color="#2AA9F8"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#night)" d="M50 1 C89 1 99 11 99 50 S89 99 50 99 S1 89 1 50 S11 1 50 1Z"/>
+  <path fill="url(#aurora)" d="M20 82 V42 C20 26 32 15 49 15 C66 15 78 26 78 41 Q78 55 65 62 L83 82 H69 Q63 82 59 77 L41 56 Q40 54 43 54 H50 C59 54 64 49 64 41 C64 33 58 28 49 28 C40 28 35 34 35 42 V68 Q35 82 20 82 Z"/>
+  <path fill="#FFBF54" d="M39 46 C39 32.6667 59 32.6667 59 46 V48 H39 Z"/>
+</svg>

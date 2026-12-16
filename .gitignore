@@ -1,0 +1,17 @@
+.remember/
+.vs/
+*.exe
+*.pdb
+*.log
+*.user
+settings.json
+today.json
+weather.json
+prayers.json
+weather-*.json
+prayers-*.json
+claude.json
+Modules/
+dist/
+.rozora-*/
+*.zip
