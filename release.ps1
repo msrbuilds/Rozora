@@ -1,15 +1,52 @@
-﻿param([string]$Tag)
+[CmdletBinding(DefaultParameterSetName='Build')]
+param(
+    [string]$Tag,
+    [Parameter(Mandatory,ParameterSetName='Signed')]
+    [ValidateNotNullOrEmpty()]
+    [string]$SignedExecutable
+)
 $ErrorActionPreference='Stop'
 Push-Location $PSScriptRoot
 try {
     New-Item -ItemType Directory -Force dist | Out-Null
-    & .\build.cmd release
-    if($LASTEXITCODE){throw 'Release compilation failed'}
+    if($PSCmdlet.ParameterSetName -eq 'Signed'){
+        if(!$Tag){throw 'A matching release tag is required for a signed build'}
+        $source=Get-Item -LiteralPath $SignedExecutable
+        if($source.Name -cne 'rozora.exe' -or $source.PSIsContainer){throw 'Expected signed rozora.exe'}
+        $signature=Get-AuthenticodeSignature -LiteralPath $source.FullName
+        if($signature.Status -ne 'Valid' -or $signature.SignatureType -ne 'Authenticode'){
+            throw "Invalid Authenticode signature: $($signature.Status)"
+        }
+        if(!$signature.TimeStamperCertificate){throw 'Missing Authenticode timestamp'}
+        $publisher=$signature.SignerCertificate.GetNameInfo('SimpleName',$false)
+        if($publisher -cne 'SignPath Foundation'){throw "Unexpected publisher: $publisher"}
+        $assembly=[Reflection.AssemblyName]::GetAssemblyName($source.FullName)
+        if($assembly.Name -cne 'rozora' -or "v$($assembly.Version.ToString(3))" -cne $Tag -or $assembly.Version.Revision -ne 0){
+            throw 'Signed executable does not match Rozora release tag'
+        }
+        Copy-Item -LiteralPath $source.FullName -Destination dist\rozora.exe -Force
+        Write-Output "Verified timestamped signature by $publisher"
+    } else {
+        & .\build.cmd release
+        if($LASTEXITCODE){throw 'Release compilation failed'}
+    }
     $version=[Reflection.AssemblyName]::GetAssemblyName((Resolve-Path dist\rozora.exe).Path).Version.ToString(3)
     if($Tag -and $Tag -cne "v$version"){throw "Tag must match v$version in Updates.cs"}
     $zip='dist\Rozora-win-x64.zip'
     $files=@('dist\rozora.exe','rozora.exe.config','outlook.ps1','claude-usage.cjs','README.md')
     Compress-Archive -LiteralPath $files -DestinationPath $zip -Force
+    if($PSCmdlet.ParameterSetName -eq 'Signed'){
+        # Verify the exact bytes distributed to users, after compression.
+        $archive=[IO.Compression.ZipFile]::OpenRead((Resolve-Path $zip).Path)
+        try {
+            $stream=$archive.GetEntry('rozora.exe').Open()
+            try {
+                if((Get-FileHash -InputStream $stream).Hash -ne (Get-FileHash -LiteralPath $source.FullName).Hash){
+                    throw 'Packaged executable differs from SignPath output'
+                }
+            } finally { $stream.Dispose() }
+        } finally { $archive.Dispose() }
+    }
     $hash=(Get-FileHash -Algorithm SHA256 -LiteralPath $zip).Hash.ToLowerInvariant()
     "$hash  Rozora-win-x64.zip" | Set-Content "$zip.sha256" -Encoding Ascii
     & .\build.cmd verify
