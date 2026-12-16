@@ -30,18 +30,21 @@ partial class Clock {
         var b=new Button{Width=w,Height=h,Content=label,Foreground=Paint(tone==null?ink:lightInkPalette?"#FFFFFF":"#102032"),
             Background=Paint(color),FontFamily=new FontFamily(icon?"Segoe MDL2 Assets":"Segoe UI"),FontSize=icon?26:22,
             FontWeight=FontWeights.SemiBold,BorderThickness=new Thickness(0),Cursor=Cursors.Hand,ToolTip=hint};
+        SetActionTemplate(b);
+        b.MouseEnter+=(s,e)=>b.Opacity=.76; b.MouseLeave+=(s,e)=>b.Opacity=1;
+        b.Click+=(s,e)=>click();
+        System.Windows.Automation.AutomationProperties.SetName(b,hint??label);
+        Put(b,x,y);
+    }
+    static void SetActionTemplate(Button b){
         var border=new FrameworkElementFactory(typeof(Border));
-        border.SetValue(Border.BackgroundProperty,Paint(color));
-        border.SetValue(Border.CornerRadiusProperty,new CornerRadius(h/2));
+        border.SetValue(Border.BackgroundProperty,b.Background);
+        border.SetValue(Border.CornerRadiusProperty,new CornerRadius(b.Height/2));
         var content=new FrameworkElementFactory(typeof(ContentPresenter));
         content.SetValue(FrameworkElement.HorizontalAlignmentProperty,HorizontalAlignment.Center);
         content.SetValue(FrameworkElement.VerticalAlignmentProperty,VerticalAlignment.Center);
         border.AppendChild(content);
         b.Template=new ControlTemplate(typeof(Button)){VisualTree=border};
-        b.MouseEnter+=(s,e)=>b.Opacity=.76; b.MouseLeave+=(s,e)=>b.Opacity=1;
-        b.Click+=(s,e)=>click();
-        System.Windows.Automation.AutomationProperties.SetName(b,hint??label);
-        Put(b,x,y);
     }
     void Meter(int x,int y,int w,double pct,string color){
         Box(x,y,w,12,tile,6);

@@ -228,6 +228,37 @@ partial class Clock {
         File.WriteAllLines(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"feeds.log"),report);
         return failures;
     }
+    void VerifyCompactFocus(string dist){
+        var original=opt;
+        opt=new Options{layout=3,cardOpacity=1,hidden=widgetIds.Where(s=>s!="Focus").ToArray()};
+        foreach(var size in new[]{new Size(488,265),new Size(310,135),new Size(275,275),new Size(480,155)}){
+            foreach(bool onBreak in new[]{false,true}){
+                rest=onBreak;running=false;remaining=rest?300:1500;
+                Draw(Now);
+                var board=(Canvas)((Viewbox)foregroundLayer).Child;
+                var widget=board.Children.OfType<Canvas>().Single(x=>x.Tag is Card);
+                board.Children.Remove(widget);widget.RenderTransform=System.Windows.Media.Transform.Identity;
+                AdaptWidget(Card.Focus,widget,size.Width/size.Height);
+                var view=new Border{Background=Paint(panelColor),CornerRadius=new CornerRadius(22),Child=new Viewbox{Child=widget}};
+                view.Measure(size);view.Arrange(new Rect(size));view.UpdateLayout();
+                var buttons=widget.Children.OfType<Button>().ToArray();
+                var rows=widget.Children.OfType<Grid>().ToArray();
+                Require(rows.Length==3 && rows.All(row=>((TextBlock)row.Children[0]).TextAlignment==TextAlignment.Center && Canvas.GetLeft(row)+row.Width/2==widget.Width/2),"Centered timer text");
+                Require(Math.Abs(Canvas.GetLeft(buttons[0])+Canvas.GetLeft(buttons[2])+buttons[2].Width-widget.Width)<.01,"Centered timer controls");
+                Require(Canvas.GetTop(rows[2])+rows[2].Height<Canvas.GetTop(buttons[0]),"Timer text clears controls");
+                foreach(var b in buttons){
+                    var label=new TextBlock{Text=(string)b.Content,FontFamily=b.FontFamily,FontSize=b.FontSize,FontWeight=b.FontWeight};
+                    label.Measure(new Size(double.PositiveInfinity,double.PositiveInfinity));
+                    Require(label.DesiredSize.Width+8<=b.Width && label.DesiredSize.Height<=b.Height,"Timer label fits "+b.Content);
+                }
+                var bitmap=new RenderTargetBitmap((int)size.Width,(int)size.Height,96,96,System.Windows.Media.PixelFormats.Pbgra32);
+                bitmap.Render(view);
+                var png=new PngBitmapEncoder();png.Frames.Add(BitmapFrame.Create(bitmap));
+                using(var file=File.Create(Path.Combine(dist,(rest?"break-":"focus-")+size.Width+"x"+size.Height+".png")))png.Save(file);
+            }
+        }
+        rest=false;remaining=1500;opt=original;Draw(Now);
+    }
     void VerifyWidgets(string dist){
         var original=opt;
         opt=new Options{layout=3,cardOpacity=1};
@@ -332,6 +363,7 @@ partial class Clock {
             w.VerifySettings(dist);
             w.VerifyLayouts(dist);
             w.VerifyWidgets(dist);
+            w.VerifyCompactFocus(dist);
 #if STORE
             w.Width=1920;w.Height=1080;
             w.Preset(0);

@@ -73,16 +73,42 @@ partial class Clock {
             Label(times[i].ToString(opt.military?"HH:mm":"h:mm tt"),list?278:x,list?y:y+34,230,50,32,active?accent:ink,true,true);
         }
     }
+    static void CompactFocus(Canvas widget,double aspect){
+        // Keep the timer and the button row on the same centerline at every aspect ratio.
+        double w=widget.Width=Limit(218*aspect,324,448);
+        double h=widget.Height=Limit(w/aspect,174,306);
+        double font=Limit(w/25,15,18);
+        double gap=8,buttonHeight=36;
+        double side=Limit(w*.24,76,112),mode=Limit(w*.35,128,158);
+        double left=(w-2*side-mode-2*gap)/2;
+        var buttons=widget.Children.OfType<Button>().ToArray();
+        for(int i=0;i<buttons.Length;i++){
+            var b=buttons[i];
+            b.Width=i==2?mode:side;
+            b.Height=buttonHeight;
+            b.FontSize=font;
+            b.Padding=new Thickness(0);
+            SetActionTemplate(b);
+            Canvas.SetLeft(b,left+i*(side+gap));
+            Canvas.SetTop(b,h*.91-buttonHeight);
+        }
+        var rows=widget.Children.OfType<Grid>().ToArray();
+        double[] centers={.14,.39,.61};
+        double[] sizes={font*.91,Limit(h*.26,45,62),font};
+        for(int i=0;i<rows.Length;i++){
+            var row=rows[i];
+            var text=(TextBlock)row.Children[0];
+            text.TextAlignment=TextAlignment.Center;
+            text.FontSize=sizes[i];
+            row.Width=w;row.Height=sizes[i]*1.4;
+            Canvas.SetLeft(row,0);
+            Canvas.SetTop(row,h*centers[i]-row.Height/2);
+        }
+    }
     void AdaptWidget(Card card,Canvas widget,double aspect){
-        // On narrower timers, move the controls below the countdown.
         if(card==Card.Focus && aspect<3.2){
-            widget.Width=780;widget.Height=410;
-            foreach(FrameworkElement e in widget.Children){
-                if(e is Button){
-                    Canvas.SetLeft(e,Canvas.GetLeft(e)-477);
-                    Canvas.SetTop(e,292);
-                }else Canvas.SetLeft(e,Canvas.GetLeft(e)+92);
-            }
+            CompactFocus(widget,aspect);
+            return;
         }
         // Keep typography and icons proportional. Reflow rows and stretch meters into extra space.
         double w=widget.Width,h=widget.Height;
