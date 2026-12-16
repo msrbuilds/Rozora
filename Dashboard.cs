@@ -228,6 +228,7 @@ partial class Clock {
         if(activeValue==null) return;
         activeValue.Text=Duration(today.active);
         aiValue.Text=Duration(today.apps.Sum());
-        appValue.Text="Codex "+Duration(today.apps[0])+"   ·   Claude "+Duration(today.apps[1])+"   ·   Grok "+Duration(today.apps[2]);
+        var gap=appValue.TextAlignment==TextAlignment.Center?"  ·  ":"   ·   ";
+        appValue.Text="Codex "+Duration(today.apps[0])+gap+"Claude "+Duration(today.apps[1])+gap+"Grok "+Duration(today.apps[2]);
     }
 }

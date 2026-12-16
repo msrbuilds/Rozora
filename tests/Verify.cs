@@ -358,6 +358,65 @@ partial class Clock {
         Gallery();settingsWindow.Close();if(failure!=null)throw failure;
         opt=original;Draw(Now);
     }
+    void VerifySmallCards(string dist){
+        opt=new Options{layout=3,freeform=true,cardOpacity=1,outlook=true};
+        Width=2520;Height=1418;
+        inbox=Enumerable.Range(1,3).Select(i=>new Mail{sender="Team "+i,subject="Plans for the next sprint"}).ToArray();
+        opt.data["Tasks"]="Write release notes";
+        opt.data["Notes"]="Review the changes before the next team meeting.";
+        opt.data["Habits"]="Morning walk";opt.data["growth"]="12";
+        opt.data["Launcher"]="https://example.org\nhttps://github.com\nhttps://www.microsoft.com";
+        opt.data["Agenda"]=String.Join("\n",Enumerable.Range(1,3).Select(i=>DayKey(Now)+" "+(20+i)+":30 | Review "+i+" | https://example.org"));
+        opt.data["Countdown"]=DayKey(Now.AddDays(3))+" 12:00 | Launch";
+        opt.data["pins"]="Sample snippet";
+        devices=new[]{"Laptop · 95%","Headphones · 34%"};
+        drives=new[]{"C   235 / 512 GB free","D   700 / 1024 GB free"};
+        for(int i=0;i<48;i++)foreach(var metric in metrics)SampleValue(metric,50+20*Math.Sin(i*.3));
+        Example(Card.News,"A new telescope gives astronomers a closer look at the night sky","Science","RSS");
+        Example(Card.GitHub,"3 open pull requests","Public activity","GitHub");
+        CurrentStory(Card.GitHub).heat=Enumerable.Range(0,28).Select(i=>i%4).ToArray();
+        Example(Card.Pulse,"Build Windows app","main · success","GitHub Actions");
+        Example(Card.Sports,"ARS  2     LIV  1","Full time","ESPN");
+        Example(Card.Cricket,"PAK  154/3     NZ  167/6","Pakistan need 14 runs","ESPN · Stand 46");
+        Example(Card.Watch,"Movie night","Personal watchlist","Saved locally");
+        Example(Card.Currency,"280.00 PKR","1 USD","ExchangeRate-API");
+        Example(Card.Memories,"1969 · The first crewed Moon landing","History","Wikipedia");
+        foreach(var f in feeds.Values){f.rows[0].url="https://example.org";f.rows.Add(f.rows[0]);}
+        foreach(var size in new[]{new Size(310,135),new Size(250,250),new Size(390,215),new Size(488,265)}){
+            opt.light=size.Width==250;
+            opt.military=size.Width==390;
+            sudoku=opt.light;ResetPuzzle();
+            var sheet=new System.Windows.Controls.Primitives.UniformGrid{Columns=6,Rows=7,Background=Paint(dashboardColor)};
+            foreach(Card c in Enum.GetValues(typeof(Card))){
+                opt.added=c>Card.Azan?new[]{c.ToString()}:new string[0];
+                opt.hidden=widgetIds.Where(x=>x!=c.ToString()).ToArray();
+                opt.positions[c.ToString()]=new[]{0d,0d,size.Width,size.Height};
+                Draw(Now);
+                RefreshExtras();
+                var board=(Canvas)((Viewbox)foregroundLayer).Child;
+                var card=board.Children.OfType<Canvas>().Single(x=>Equals(x.Tag,c));
+                var body=c>Card.Azan?surfaces[c]:card;
+                if(c>Card.Azan)Require(body.Tag is Card && body.Height==card.Height,"Keep compact layout after refresh "+c);
+                var controls=body.Children.OfType<Button>().ToArray();
+                foreach(var b in controls){
+                    var r=new Rect(Canvas.GetLeft(b),Canvas.GetTop(b),b.Width,b.Height);
+                    Require(r.Left>=0 && r.Top>=0 && r.Right<=body.Width+.001 && r.Bottom<=body.Height+.001,"Bounds "+c+" "+r);
+                    var caption=b.Content as TextBlock??new TextBlock{Text=(string)b.Content,FontFamily=b.FontFamily,FontWeight=b.FontWeight,FontSize=b.FontSize};
+                    caption.Measure(new Size(double.PositiveInfinity,double.PositiveInfinity));
+                    Require(caption.DesiredSize.Width<=r.Width+.1 && caption.DesiredSize.Height<=r.Height+.1,"Label fits "+c+" "+caption.Text);
+                    Require(!controls.Any(other=>other!=b && Overlap(r,new Rect(Canvas.GetLeft(other),Canvas.GetTop(other),other.Width,other.Height))),"Action overlap "+c);
+                }
+                board.Children.Remove(card);card.RenderTransform=System.Windows.Media.Transform.Identity;
+                sheet.Children.Add(new Border{Background=Paint(panelColor),Margin=new Thickness(5),CornerRadius=new CornerRadius(13),Child=new Viewbox{Child=card}});
+            }
+            var bounds=new Size((size.Width+10)*6,(size.Height+10)*7);
+            sheet.Measure(bounds);sheet.Arrange(new Rect(bounds));sheet.UpdateLayout();
+            var bmp=new RenderTargetBitmap((int)bounds.Width,(int)bounds.Height,96,96,System.Windows.Media.PixelFormats.Pbgra32);
+            bmp.Render(sheet);
+            var png=new PngBitmapEncoder();png.Frames.Add(BitmapFrame.Create(bmp));
+            using(var file=File.Create(Path.Combine(dist,"small-"+size.Width+".png")))png.Save(file);
+        }
+    }
     internal static void VerifyRelease(){
         var dist=AppDomain.CurrentDomain.BaseDirectory;
         var stage=Path.Combine(folder,"staged");
@@ -434,6 +493,8 @@ partial class Clock {
             System.Threading.Thread.Sleep(300);
 
 #endif
+            var compact=new Clock(true){days=w.days,weather=w.weather,observed=w.observed,prayerDay=w.prayerDay,times=w.times,claude=w.claude,codex=w.codex,claudeAt=w.claudeAt,codexAt=w.codexAt,grok=w.grok};
+            compact.VerifySmallCards(dist);compact.Close();
             w.Close();
         }finally{Directory.Delete(folder,true);}
     }

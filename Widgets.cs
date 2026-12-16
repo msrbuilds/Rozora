@@ -220,6 +220,7 @@ partial class Clock {
             else if(c==Card.Currency || c==Card.GitHub || c==Card.Pulse || c==Card.News || c==Card.Sports || c==Card.Cricket || c==Card.Watch)FeedCard(c);
             else if(c<=Card.Clips || c==Card.Health)MonitorCard(c);
             else Leisure(c);
+            if(body.Tag is Card)CompactExtra(c,body);
         }finally{face=previous;BeginCard(old);}
         if(focusIndex>=0 && focusIndex<body.Children.Count && body.Children[focusIndex] is Button)
             body.Children[focusIndex].Focus();
@@ -234,6 +235,7 @@ partial class Clock {
             var action=(Action)items[i*2+1];
             if(label=="Refresh" || label=="Refresh daylight")ActionLink(label,28+i*w,261,w-10,49,accent,action);
             else ActionButton(label,28+i*w,261,w-10,49,action,i==0?accent:null);
+            ((Button)face.Children[face.Children.Count-1]).Tag=FooterAction;
         }
     }
     void TickWidgets(){

@@ -112,13 +112,16 @@ partial class Clock {
                 var box=content[c];
                 var panel=panels[c];
                 double w=width*factor*SizeOf(c)/100.0;
-                double scale=w/box.Width;
+                // Keep the selected column footprint even when the inner content reflows.
+                double height=w*box.Height/box.Width;
+                if(c!=Card.Clock && c!=Card.Focus)FitCompact(c,box,w,height);
+                double scale=Math.Min(w/box.Width,height/box.Height);
                 double x=start+(width-w)/2;
-                panel.Width=w;panel.Height=box.Height*scale;
-                panel.CornerRadius=new CornerRadius(panel.CornerRadius.TopLeft*scale);
+                panel.Width=w;panel.Height=height;
+                panel.CornerRadius=new CornerRadius(Math.Min(panel.CornerRadius.TopLeft*scale,height/5));
                 box.RenderTransform=new ScaleTransform(scale,scale);
                 Canvas.SetLeft(panel,x);Canvas.SetTop(panel,y);
-                Canvas.SetLeft(box,x);Canvas.SetTop(box,y);
+                Canvas.SetLeft(box,x+(w-box.Width*scale)/2);Canvas.SetTop(box,y+(height-box.Height*scale)/2);
                 y+=panel.Height+l.gap;
             }
             extent=Math.Max(extent,y-l.gap+margin);

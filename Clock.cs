@@ -429,6 +429,7 @@ partial class Clock : Window {
             face.Width=1260; face.Height=900;
             Board();
             if(Freeform || !HasCenter) return;
+            if(CompactCenter(now))return;
             var location=Label(cityHeading,0,25,1260,42,25,accent,true,true);
             location.Cursor=Cursors.Hand;
             location.ToolTip=opt.city+" · Change city and Azan settings";
