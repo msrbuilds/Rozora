@@ -1,0 +1,45 @@
+---
+import '@fontsource-variable/inter/index.css';
+import '@fontsource-variable/manrope/index.css';
+import '../style.css';
+const repo='https://github.com/msrbuilds/Rozora';
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Code signing policy and privacy policy · Rozora</title>
+<link rel="icon" href="/Rozora.png"/>
+</head>
+<body>
+<header class="wrap"><a href="/"><img src="/Logo.png" width="145" height="32" alt="Rozora"/></a><a href="/docs/">Documentation</a></header>
+<main class="wrap">
+<b>Rozora for Windows</b>
+<h1>Code signing policy</h1>
+<p><strong>Versions 1.0.0 and 1.1.0 are unsigned.</strong> We are applying to the <a href="https://signpath.org/">SignPath Foundation</a> for free code signing. Rozora has not yet been approved. If accepted, SignPath Foundation will be the Windows publisher for builds signed through <a href="https://signpath.io/">SignPath.io</a>.</p>
+<h2>Release process</h2>
+<p>Our <a href={repo+'/actions/workflows/release.yml'}>GitHub Actions workflow</a> builds tagged source on Windows, tests the package and prepares a draft release. Download the ZIP and its SHA-256 checksum from <a href={repo+'/releases'}>GitHub Releases</a>. A matching checksum helps detect a corrupted download. It does not establish publisher identity.</p>
+<p><a href="https://github.com/wpacademy">@wpacademy</a> maintains Rozora as its author, reviewer and signing approver. The maintainer reviews outside contributions before merging them. Each signing request requires manual approval. Project members must use multi-factor authentication for GitHub and SignPath.</p>
+<p>Rozora’s code is available under the <a href={repo+'/blob/main/LICENSE'}>MIT License</a>. The license grants no rights to use the Rozora or MSR Builds names and logos as trademarks.</p>
+<p><a href="#privacy">Read the privacy policy ↓</a></p>
+<h1 id="privacy">Privacy policy</h1>
+<p>Rozora stores preferences, weather and prayer caches, daily totals and optional Claude reports under <code>%LOCALAPPDATA%\LahoreClock</code>. Exit Rozora before deleting this folder to reset the app. This also removes locally installed modules in that folder.</p>
+<h2>City and forecasts</h2>
+<p>Searching sends the text you enter to <a href="https://open-meteo.com/en/terms">Open-Meteo</a>. Weather requests include the selected city’s coordinates and time zone. <a href="https://aladhan.com/prayer-times-api">AlAdhan</a> receives those details plus the date, calculation method and Asr convention for prayer times. Use Dashboard mode and turn off Weather and forecast and Azan times in Widgets to stop automatic requests to both services. Smaller clocks always request weather.</p>
+<h2>Activity, music and AI</h2>
+<p>Optional screen time counts active use and time in supported AI apps. AI widgets read local usage reports. Rozora does not upload these reports or conversations. Spotify controls use the Windows media session. Artwork is held in memory. You can disable each widget separately.</p>
+<h2>Outlook</h2>
+<p>After you connect, Rozora uses <a href="https://privacy.microsoft.com/privacystatement">Microsoft</a> Graph to read basic message details, including senders, subjects, flags and links. It keeps the priority list in memory. Stop sync clears that list. Microsoft Graph PowerShell may retain a sign-in. See <a href="/docs/#outlook">how to disconnect</a>.</p>
+<h2>Updates and web requests</h2>
+<p>Manual and optional daily update checks send the app version to <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub</a>. Turn off daily checks in Updates to check only on demand. Downloads require confirmation. Network services receive your IP address when you connect, including the server hosting this site when you visit. The app does not send usage analytics to MSR Builds.</p>
+<p>For general questions, use <a href={repo+'/issues'}>GitHub Issues</a>. Keep personal information, logs and credentials out of public issues.</p>
+</main>
+<style>
+main.wrap{max-width:760px;padding:48px 0 90px;overflow-wrap:anywhere}
+h1{font-size:clamp(32px,5vw,46px);margin:12px 0 22px;letter-spacing:-.035em}
+h2{font-size:23px;margin:30px 0 10px}
+#privacy{border-top:1px solid var(--line);padding-top:48px;margin-top:48px}
+p{margin:12px 0;line-height:1.7;color:#384e60}
+p a{display:inline;color:#006858;text-decoration:underline;text-underline-offset:3px}
+</style>
+</body></html>

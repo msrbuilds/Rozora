@@ -18,6 +18,8 @@
 <p align="center">
   <a href="https://rozora.msrbuilds.com/">Website</a> ·
   <a href="https://rozora.msrbuilds.com/docs/">Documentation</a> ·
+  <a href="https://rozora.msrbuilds.com/policies/">Code signing policy</a> ·
+  <a href="https://rozora.msrbuilds.com/policies/#privacy">Privacy policy</a> ·
   <a href="#features">Features</a> ·
   <a href="#clock-layouts">Clock layouts</a> ·
   <a href="#get-started">Get started</a> ·
@@ -137,3 +139,40 @@ Use **Check for updates** under **Settings → Updates** or in the tray menu. Th
 Install .NET Framework 4.8 and a Windows 11 SDK. Close Rozora, then run `build.cmd` from the project directory. Run `rozora.exe --preview previews` to regenerate the screenshots. See the [release guide](https://github.com/msrbuilds/Rozora/blob/main/RELEASING.md) for tests and packaging.
 
 The brand folder contains the scalable icon, small tray variant and outlined wordmark. Run build-icons.cmd after editing the SVG files, then run build.cmd with Rozora closed. Brand.cs reads the filled paths and linear gradients used by these assets. The executable embeds both the dashboard vectors and the Windows icon, with ten sizes from 16 to 256 pixels.
+
+## Code signing policy
+
+[@wpacademy](https://github.com/wpacademy) maintains Rozora, reviews contributions and approves signing requests. Versions 1.0.0 and 1.1.0 are unsigned. We are applying to SignPath Foundation for future releases. See the [code signing policy](https://rozora.msrbuilds.com/policies/) and [privacy policy](https://rozora.msrbuilds.com/policies/#privacy).
+
+## License
+
+Rozora’s code is available under the [MIT License](https://github.com/msrbuilds/Rozora/blob/main/LICENSE). This license grants no trademark rights to the Rozora or MSR Builds names and logos.
+
+<details>
+<summary>Full license text</summary>
+
+```text
+MIT License
+
+Copyright (c) 2026 MSR Builds
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+</details>

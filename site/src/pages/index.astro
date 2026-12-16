@@ -74,9 +74,9 @@ const description='Bring weather, focus sessions, music, prayer times and AI usa
 <div class="scene"><img id="clock" src="/Lahore0.png" alt="Panorama clock in dark theme" loading="lazy"/></div></div></section>
 <section id="faq" class="wrap block split"><div><b>FAQ</b><h2>Getting started</h2><a href="/docs/">Read the setup guide <ArrowUpRight size={17}/></a></div>
 <div>{faqs.map(([q,a])=><details><summary>{q}<Plus size={20}/></summary><p>{a}</p></details>)}</div></section>
-<section class="end"><h2>Make your desktop yours.</h2><a class="btn" href={download}><Download size={20}/>Download for Windows</a><p>Windows 11 x64 · Portable ZIP · No installer required</p></section>
+<section class="end"><h2>Make your desktop yours.</h2><a class="btn" href={download}><Download size={20}/>Download for Windows</a><p>Windows 11 x64 · Portable ZIP · No installer required</p><p>v1.1.0 is unsigned · <a href="/policies/">Code signing policy</a></p></section>
 </main>
-<footer class="wrap"><img src="/Logo.png" width="116" height="26" alt="Rozora"/><a href="https://msrbuilds.com">By MSR Builds</a><a href={repo+'/releases/latest'}>Releases</a><a href="/docs/">Docs</a><a href={repo+'/issues'}>Support</a><a href={repo}>GitHub</a></footer>
+<footer class="wrap"><img src="/Logo.png" width="116" height="26" alt="Rozora"/><a href="https://msrbuilds.com">By MSR Builds</a><a href={repo+'/releases/latest'}>Releases</a><a href="/docs/">Docs</a><a href={repo+'/issues'}>Support</a><a href={repo}>GitHub</a><a href="/policies/">Code signing policy</a><a href="/policies/#privacy">Privacy policy</a></footer>
 <dialog aria-label="Dashboard screenshot"><form method="dialog"><button aria-label="Close preview"><X/></button></form><img src="/Lahore6.png" alt="Full dashboard with illustrative data"/></dialog>
 <script>
 const menu=document.querySelector('#menu')!;
