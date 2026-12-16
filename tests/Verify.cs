@@ -335,15 +335,23 @@ partial class Clock {
                 var count=(TextBlock)((Border)heading.Children[1]).Child;
                 Require(tiles.Children.Count==42 && count.Text=="42 widgets  ·  12 on dashboard","Gallery count");
                 var filters=(DockPanel)((StackPanel)root.Children[0]).Children.OfType<DockPanel>().Single();
+                var dropdown=(ComboBox)filters.Children[0];
+                Func<int,string> option=i=>(string)((ComboBoxItem)dropdown.Items[i]).Content;
+                Require(Enumerable.Range(0,dropdown.Items.Count).Select(option).SequenceEqual(new[]{
+                    "All widgets (42)","On dashboard (12)","Essentials (11)","Utility (8)","Productivity (8)","Entertainment (8)","Signature (7)"}),"Category counts");
                 ((TextBox)filters.Children[2]).Text="garden";
+                Require(option(0)=="All widgets (1)" && option(2)=="Essentials (0)" && option(6)=="Signature (1)","Search category counts");
+                dropdown.SelectedIndex=1;
                 Require(tiles.Children.Count==1 && count.Text=="1 of 42 widgets  ·  12 on dashboard","Gallery search");
                 var row=(DockPanel)((StackPanel)((Border)tiles.Children[0]).Child).Children[1];
                 Press((Button)row.Children[0]);
                 Require(!Enabled("Garden") && count.Text.EndsWith("11 on dashboard"),"Gallery remove");
+                Require(dropdown.SelectedIndex==1 && option(1)=="On dashboard (0)","Live dashboard category count");
                 ((TextBox)filters.Children[2]).Text="no matching widget";
                 Require(count.Text.StartsWith("0 of 42 widgets"),"Empty search count");
                 ((TextBox)filters.Children[2]).Text="";
-                ((ComboBox)filters.Children[0]).SelectedIndex=6;
+                Require(option(1)=="On dashboard (11)" && tiles.Children.Count==11,"Restore category counts");
+                dropdown.SelectedIndex=6;
                 Require(tiles.Children.Count==7 && count.Text=="7 of 42 widgets  ·  11 on dashboard","Signature category");
                 root.UpdateLayout();
                 var shot=new RenderTargetBitmap((int)root.ActualWidth,(int)root.ActualHeight,96,96,System.Windows.Media.PixelFormats.Pbgra32);

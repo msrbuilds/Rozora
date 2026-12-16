@@ -118,7 +118,10 @@ partial class Clock {
         header.Children.Add(CopyText("Previews use sample data. Choose Add to show a widget on your dashboard.",14,"#52687B"));
         var filters=new DockPanel{Margin=new Thickness(0,13,0,16)};
         header.Children.Add(filters);
-        var category=new ComboBox{ItemsSource=new[]{"All widgets","On dashboard","Essentials","Utility","Productivity","Entertainment","Signature"},SelectedIndex=0,Width=158,Padding=new Thickness(8)};
+        var category=new ComboBox{Width=192,Padding=new Thickness(8)};
+        var groups=new[]{"All widgets","On dashboard","Essentials"}.Concat(Extras.Select(x=>x.category).Distinct()).ToArray();
+        foreach(var group in groups)category.Items.Add(new ComboBoxItem{Content=group});
+        category.SelectedIndex=0;
         AutomationProperties.SetName(category,"Category");
         DockPanel.SetDock(category,Dock.Right);filters.Children.Add(category);
         var search=new TextBox{Padding=new Thickness(9),Margin=new Thickness(0,0,12,0),FontSize=15};
@@ -157,11 +160,16 @@ partial class Clock {
         Action display=null;
         display=()=>{
             tiles.Children.Clear();
-            foreach(var item in catalog){
+            var query=search.Text.Trim();
+            var matches=catalog.Where(x=>(x.title+" "+x.hint).IndexOf(query,StringComparison.OrdinalIgnoreCase)>=0).ToArray();
+            Func<Extra,int,bool> belongs=(x,i)=>i==0 || (i==1?Enabled(x.id.ToString()):x.category==groups[i]);
+            for(int i=0;i<groups.Length;i++){
+                var option=(ComboBoxItem)category.Items[i];
+                option.Content=groups[i]+" ("+matches.Count(x=>belongs(x,i))+")";
+            }
+            foreach(var item in matches.Where(x=>belongs(x,category.SelectedIndex))){
                 var id=item.id.ToString();
                 bool on=Enabled(id);
-                if(category.SelectedIndex==1 && !on || category.SelectedIndex>1 && item.category!=(string)category.SelectedItem ||
-                    (item.title+" "+item.hint).IndexOf(search.Text.Trim(),StringComparison.OrdinalIgnoreCase)<0)continue;
                 var stack=new StackPanel{Width=232};
                 Viewbox sample;
                 if(!cache.TryGetValue(item.id,out sample)){
