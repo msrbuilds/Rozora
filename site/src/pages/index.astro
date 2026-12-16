@@ -37,7 +37,7 @@ const description='Bring weather, focus sessions, music, prayer times and AI usa
 <main><div class="intro">
 <header class="wrap">
 <a href="/" aria-label="Rozora home"><img width="145" height="32" src="/Logo.png" alt="Rozora"/></a>
-<nav id="links"><a href="#features">Features</a><a href="#layouts">Layouts</a><a href="#faq">FAQ</a><a href={repo}>GitHub <ArrowUpRight size={16}/></a></nav>
+<nav id="links"><a href="#features">Features</a><a href="#layouts">Layouts</a><a href="/docs/">Docs</a><a href="#faq">FAQ</a><a href={repo}>GitHub <ArrowUpRight size={16}/></a></nav>
 <a class="btn small" href={download}><Download size={17}/>Download</a>
 <button id="menu" aria-expanded="false" aria-controls="links" aria-label="Toggle navigation"><Menu/></button>
 </header>
@@ -58,11 +58,11 @@ const description='Bring weather, focus sessions, music, prayer times and AI usa
 <div class="options" role="group" aria-label="Clock layout">{['Panorama','Portrait','Compact'].map((name,i)=><button data-layout={i} aria-pressed={i===0}>{name}</button>)}</div>
 <div class="options" role="group" aria-label="Clock theme"><button data-theme="0" aria-pressed="true"><Moon size={16}/>Dark</button><button data-theme="3" aria-pressed="false"><Sun size={16}/>Light</button></div></div>
 <div class="scene"><img id="clock" src="/Lahore0.png" alt="Panorama clock in dark theme" loading="lazy"/></div></div></section>
-<section id="faq" class="wrap block split"><div><b>FAQ</b><h2>Getting started</h2><a href={repo+'#readme'}>Read the setup guide <ArrowUpRight size={17}/></a></div>
+<section id="faq" class="wrap block split"><div><b>FAQ</b><h2>Getting started</h2><a href="/docs/">Read the setup guide <ArrowUpRight size={17}/></a></div>
 <div>{faqs.map(([q,a])=><details><summary>{q}<Plus size={20}/></summary><p>{a}</p></details>)}</div></section>
 <section class="end"><h2>Make your desktop yours.</h2><a class="btn" href={download}><Download size={20}/>Download for Windows</a><p>Windows 11 x64 · Portable ZIP · No installer required</p></section>
 </main>
-<footer class="wrap"><img src="/Logo.png" width="116" height="26" alt="Rozora"/><a href="https://msrbuilds.com">By MSR Builds</a><a href={repo+'/releases/latest'}>Releases</a><a href={repo+'/issues'}>Support</a><a href={repo}>GitHub</a></footer>
+<footer class="wrap"><img src="/Logo.png" width="116" height="26" alt="Rozora"/><a href="https://msrbuilds.com">By MSR Builds</a><a href={repo+'/releases/latest'}>Releases</a><a href="/docs/">Docs</a><a href={repo+'/issues'}>Support</a><a href={repo}>GitHub</a></footer>
 <dialog aria-label="Dashboard screenshot"><form method="dialog"><button aria-label="Close preview"><X/></button></form><img src="/Lahore6.png" alt="Full dashboard with illustrative data"/></dialog>
 <script>
 const menu=document.querySelector('#menu')!;

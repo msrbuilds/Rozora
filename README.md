@@ -17,6 +17,7 @@
 
 <p align="center">
   <a href="https://rozora.msrbuilds.com/">Website</a> ·
+  <a href="https://rozora.msrbuilds.com/docs/">Documentation</a> ·
   <a href="#features">Features</a> ·
   <a href="#clock-layouts">Clock layouts</a> ·
   <a href="#get-started">Get started</a> ·

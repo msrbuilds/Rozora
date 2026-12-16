@@ -1,0 +1,60 @@
+[hidden]{display:none!important}
+.mast{background:linear-gradient(95deg,#effafa 15%,#effafaaf 62%,transparent),url(/valley.webp) center 56%/cover;padding:40px 0 52px}
+.mast a,section>a{font-size:14px;color:#006858}
+.mast h1{font-size:clamp(34px,5vw,62px);margin:16px 0}
+.manual{display:grid;grid-template-columns:242px minmax(0,1fr);gap:6%;padding-top:54px;scroll-margin:30px}
+aside{position:sticky;top:28px;align-self:start;max-height:90vh;overflow:auto}
+label{display:flex;align-items:center;gap:10px;border:1px solid #bdcfd5;padding:12px;border-radius:12px;color:#506876}
+label:focus-within{outline:2px solid var(--teal)}
+input{background:none;font:inherit;font-size:15px;min-width:0;flex:1;border:none;outline:none}
+.toc{display:grid;margin-top:18px}
+.toc a{justify-content:start;font-size:14px;color:#374e62;font-weight:550;padding:11px 12px;border-radius:8px}
+.toc a:hover,.toc a:focus{background:#edf9f6;color:#007264}
+section{scroll-margin-top:32px;margin-bottom:45px;padding-bottom:44px;border-bottom:1px solid var(--line)}
+section:target h2{color:#007768}
+h2{font-size:clamp(27px,3vw,36px);letter-spacing:-.035em;margin-bottom:16px}
+h2 a{font-weight:inherit}
+.content{min-width:0;overflow-wrap:anywhere}
+p,dd{font-size:16px;color:#41586b;line-height:1.68}
+dl,dd,figure{margin:0}
+dt{font-weight:680;letter-spacing:-.015em;margin:22px 0 5px}
+.gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 16px;align-items:start}
+.gallery>div,#clocks figure:first-of-type{grid-column:1/-1}
+.pair{grid-template-columns:minmax(0,1fr) 34%;gap:32px}
+.pair>div{grid-column:auto}
+.pair figure{margin-top:22px}
+.zoom{display:block;position:relative;cursor:zoom-in;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#eff5f7}
+.zoom:hover{outline:2px solid var(--teal)}
+.zoom img{width:100%}
+.zoom svg{position:absolute;right:5px;bottom:5px;background:#0c2136dc;border-radius:7px;box-sizing:content-box;padding:6px;color:white}
+figcaption{font-size:13px;color:#506675;line-height:1.5;margin-top:9px}
+#clocks figure:not(:first-of-type) a{display:grid;place-items:center;aspect-ratio:1.3;padding:14px;background:url(/valley.webp) center/cover}
+#clocks figure:not(:first-of-type) img{max-height:155px;object-fit:contain}
+#clocks>a{margin-top:22px}
+.mail a{aspect-ratio:390/288}
+.usage a{aspect-ratio:390/660}
+:is(.mail,.usage) img{max-width:none;width:430.77%;position:absolute}
+.mail img{top:-220%;left:-4%}
+.usage img{top:-11.5%;right:-4%}
+.updates a{aspect-ratio:682/310}
+.updates img{position:absolute;top:-54%}
+pre{padding:22px;font-size:14px;line-height:1.65;background:#0c2136;color:#dbfaf6;border-radius:12px;overflow:auto}
+dialog{width:fit-content;max-width:96vw}
+dialog button{font-size:26px;width:44px;height:44px}
+@media(max-width:950px){
+.manual{grid-template-columns:1fr;gap:32px;padding-top:30px}
+aside{position:static;max-height:none}
+.toc{grid-template-columns:repeat(2,1fr)}
+.toc a{padding:8px 0}
+}
+@media(max-width:650px){
+.mast{background-position:28%;padding:28px 0}
+.mast p{font-size:14px;max-width:80%;color:#123043}
+.toc{gap:0 12px}
+.toc a{font-size:13px}
+.gallery,.pair{grid-template-columns:1fr 1fr;gap:16px}
+.pair figure,.pair>div{grid-column:1/-1;margin:0}
+figure{width:100%;max-width:350px;margin:auto}
+figcaption{font-size:12px}
+.zoom svg{width:14px;height:14px}
+}
