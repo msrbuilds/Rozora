@@ -100,7 +100,7 @@ Screen time, Outlook and AI usage readers are off by default. Widget selection a
 
 ## Using Rozora
 
-Open **Settings** with the gear or **F10**. Outside edit mode, press **Esc** to hide Rozora and click its tray icon to bring it back.
+Click the gear to open **Settings**, or press **F10** while Rozora has keyboard focus and edit mode is closed. Outside edit mode, press **Esc** to hide Rozora and click its tray icon to bring it back.
 
 
 <details>

@@ -236,12 +236,21 @@ partial class Clock : Window {
         opt.foregroundOpacity=Math.Max(.1,Math.Min(1,opt.foregroundOpacity));
         if(opt.cardColor!=null && !System.Text.RegularExpressions.Regex.IsMatch(opt.cardColor,"^#[0-9a-fA-F]{6}$")) opt.cardColor=null;
     }
+    static bool SettingsShortcut(Key key,Key systemKey,ModifierKeys modifiers){
+        return modifiers==ModifierKeys.None && (key==Key.System?systemKey:key)==Key.F10;
+    }
+    void DashboardKey(object sender,KeyEventArgs e){
+        if(!SettingsShortcut(e.Key,e.SystemKey,e.KeyboardDevice.Modifiers))return;
+        e.Handled=true;
+        if(!Editing && !e.IsRepeat)OpenSettings();
+    }
     Clock(bool test) {
         Title="Rozora";
         Icon=RozoraBrand.Artwork("rozora.svg");
         WindowStyle=WindowStyle.None; AllowsTransparency=true;
         ResizeMode=ResizeMode.NoResize; ShowInTaskbar=false; Background=Brushes.Transparent;
         UseLayoutRounding=true;
+        PreviewKeyDown+=DashboardKey;
         if(test) return;
         try { opt=json.Deserialize<Options>(File.ReadAllText(settings)) ?? new Options(); } catch(Exception) {}
         using(var graphics=System.Drawing.Graphics.FromHwnd(IntPtr.Zero)) dpi=graphics.DpiX/96.0;
@@ -258,7 +267,7 @@ partial class Clock : Window {
             Save();
         } };
         MouseRightButtonUp+=(s,e)=>{e.Handled=true;ShowContext();};
-        KeyDown+=(s,e)=>{ if(Editing){if(e.Key==Key.Escape)FinishEdit(false);e.Handled=true;return;} if(e.Key==Key.Escape) Hide(); if(e.Key==Key.Apps || e.Key==Key.F10) OpenSettings(); };
+        KeyDown+=(s,e)=>{ if(Editing){if(e.Key==Key.Escape)FinishEdit(false);e.Handled=true;return;} if(e.Key==Key.Escape) Hide(); if(e.Key==Key.Apps) OpenSettings(); };
         iconStream=typeof(Clock).Assembly.GetManifestResourceStream("Rozora.ico");
         trayIcon=new System.Drawing.Icon(iconStream,Forms.SystemInformation.SmallIconSize);
         tray=new Forms.NotifyIcon { Icon=trayIcon, Text=Title, Visible=true };

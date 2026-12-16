@@ -65,9 +65,18 @@ partial class Clock {
     }
 #endif
     void VerifySettings(string dist){
+        Require(SettingsShortcut(System.Windows.Input.Key.System,System.Windows.Input.Key.F10,System.Windows.Input.ModifierKeys.None),"System F10");
+        Require(!SettingsShortcut(System.Windows.Input.Key.System,System.Windows.Input.Key.F10,System.Windows.Input.ModifierKeys.Shift),"Preserve Shift+F10");
+        Require(!SettingsShortcut(System.Windows.Input.Key.System,System.Windows.Input.Key.F4,System.Windows.Input.ModifierKeys.Alt),"Preserve Alt+F4");
         var dashboard=(Canvas)((Viewbox)foregroundLayer).Child;
         Press(dashboard.Children.OfType<Button>().Single(b=>System.Windows.Automation.AutomationProperties.GetName(b)=="Dashboard settings"));
         Require(settingsWindow!=null && widgetSwitches.Count==11,"Gear opens all widget switches");
+        var keyEvent=new System.Windows.Input.KeyEventArgs(System.Windows.Input.Keyboard.PrimaryDevice,
+            PresentationSource.FromVisual(settingsWindow),Environment.TickCount,System.Windows.Input.Key.F10){
+            RoutedEvent=System.Windows.Input.Keyboard.PreviewKeyDownEvent};
+        settingsWindow.Close();
+        dashboard.RaiseEvent(keyEvent);
+        Require(keyEvent.Handled && settingsWindow!=null && settingsPage==0,"F10 opens Widgets from dashboard");
         for(int i=0;i<categories.Length;i++){
             Press(categories[i]);
             Require(settingsPage==i,"Sidebar navigation");
