@@ -11,8 +11,9 @@ partial class Clock {
     static readonly object FooterAction=new object();
     double DisplayScale {get{return Width>0?Width/2520:2.0/3;}}
     bool FitCompact(Card card,Canvas widget,double width,double height){
-        if(card==Card.Focus)return false;
         double aspect=width/height;
+        if(aspect>556.0/224)return WideCard(card,widget,aspect);
+        if(card==Card.Focus)return false;
         bool small=width*DisplayScale<540 || height*DisplayScale<245;
         if(!small && aspect>=1.4 && aspect<=2.15)return false;
         if(!small && (card==Card.Clock || card==Card.Weather))return false;
@@ -237,6 +238,14 @@ partial class Clock {
         }
     }
     static void CompactExtra(Card card,Canvas body){
+        if(body.Width>=800){
+            WideExtra(card,body);
+            return;
+        }
+        CompactExtraContent(card,body);
+        if(body.Width>556)ExpandColumns(body,card);
+    }
+    static void CompactExtraContent(Card card,Canvas body){
         double h=body.Height;
         var title=(Grid)body.Children[0];
         // The gallery category and divider are secondary to the live content.
@@ -374,7 +383,8 @@ partial class Clock {
         bool tall=h>=420;
         var month=(Grid)content[0];
         title.Visibility=Visibility.Collapsed;
-        double w=tall?516:268,x=tall?20:12;
+        bool wide=body.Width>=800;
+        double w=tall?516:wide?Math.Min(body.Width*.43,570)-28:268,x=tall?20:wide?14:12;
         double gridHeight=tall?h*.59:h-10;
         double line=(gridHeight-42)/7;
         TypeRow(month,x,4,w,40,28);
@@ -386,6 +396,17 @@ partial class Clock {
             double left=x+col*w/7,y=46+row*line;
             if(e is Grid)TypeRow((Grid)e,left,y,w/7,line,Math.Min(26,line*.82));
             else Place(e,left,y,w/7,line);
+        }
+        if(wide){
+            double side=w+28,width=body.Width-side-24;
+            ActionStrip(buttons,side+8,width-8,158,50,26);
+            if(appointments.Length==1)TypeRow(appointments[0],side,8,width,140,30);
+            else for(int i=0;i<appointments.Length;i++){
+                double row=140.0/(appointments.Length/2);
+                TypeRow(appointments[i],side+(i%2==0?6:width*.45),8+i/2*row,
+                    width*(i%2==0?.42:.55),row,i%2==0?24:28,TextAlignment.Left);
+            }
+            return;
         }
         double start=tall?gridHeight+7:12;
         double area=h-start-(tall?67:108);

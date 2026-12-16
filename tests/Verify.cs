@@ -396,6 +396,13 @@ partial class Clock {
     void VerifySmallCards(string dist){
         opt=new Options{layout=3,freeform=true,cardOpacity=1,outlook=true};
         Width=2520;Height=1418;
+        foreach(Card c in Enum.GetValues(typeof(Card))){
+            if(c<=Card.Azan)continue;
+            opt.hidden=widgetIds;opt.added=new[]{c.ToString()};
+            opt.positions[c.ToString()]=new[]{0d,0d,1256d,174d};
+            Draw(Now);RefreshExtras();
+            Require(surfaces[c].Width>1500,"Wide default state "+c);
+        }
         inbox=Enumerable.Range(1,3).Select(i=>new Mail{sender="Team "+i,subject="Plans for the next sprint"}).ToArray();
         opt.data["Tasks"]="Write release notes";
         opt.data["Notes"]="Review the changes before the next team meeting.";
@@ -417,11 +424,15 @@ partial class Clock {
         Example(Card.Currency,"280.00 PKR","1 USD","ExchangeRate-API");
         Example(Card.Memories,"1969 · The first crewed Moon landing","History","Wikipedia");
         foreach(var f in feeds.Values){f.rows[0].url="https://example.org";f.rows.Add(f.rows[0]);}
-        foreach(var size in new[]{new Size(310,135),new Size(250,250),new Size(390,215),new Size(488,265)}){
+        foreach(var size in new[]{new Size(310,135),new Size(250,250),new Size(390,215),new Size(488,265),
+            new Size(610,210),new Size(720,200),new Size(1256,174),new Size(2100,135)}){
+            bool wide=size.Width>=600;
             opt.light=size.Width==250;
             opt.military=size.Width==390;
-            sudoku=opt.light;ResetPuzzle();
-            var sheet=new System.Windows.Controls.Primitives.UniformGrid{Columns=6,Rows=7,Background=Paint(dashboardColor)};
+            sudoku=opt.light||size.Width==720;ResetPuzzle();
+            int columns=wide?2:6;
+            var sheet=new System.Windows.Controls.Primitives.UniformGrid{Columns=columns,Rows=7,Background=Paint(dashboardColor)};
+            int page=0;
             foreach(Card c in Enum.GetValues(typeof(Card))){
                 opt.added=c>Card.Azan?new[]{c.ToString()}:new string[0];
                 opt.hidden=widgetIds.Where(x=>x!=c.ToString()).ToArray();
@@ -432,6 +443,13 @@ partial class Clock {
                 var card=board.Children.OfType<Canvas>().Single(x=>Equals(x.Tag,c));
                 var body=c>Card.Azan?surfaces[c]:card;
                 if(c>Card.Azan)Require(body.Tag is Card && body.Height==card.Height,"Keep compact layout after refresh "+c);
+                if(wide){
+                    double scale=card.RenderTransform.Value.M11;
+                    Require(Math.Abs(scale*body.Width-size.Width)<5,"Fill width "+c+" at "+size);
+                    Require(Math.Abs(scale*body.Height-size.Height)<2,"Fill height "+c+" at "+size);
+                    var children=body.Children.OfType<FrameworkElement>().Where(e=>e.Visibility==Visibility.Visible && !(e is Canvas)).ToArray();
+                    Require(children.Min(e=>Canvas.GetLeft(e))<body.Width*.14 && children.Max(e=>Canvas.GetLeft(e)+e.Width)>body.Width*.86,"Use both sides "+c+" at "+size);
+                }
                 var controls=body.Children.OfType<Button>().ToArray();
                 foreach(var b in controls){
                     var r=new Rect(Canvas.GetLeft(b),Canvas.GetTop(b),b.Width,b.Height);
@@ -443,14 +461,21 @@ partial class Clock {
                 }
                 board.Children.Remove(card);card.RenderTransform=System.Windows.Media.Transform.Identity;
                 sheet.Children.Add(new Border{Background=Paint(panelColor),Margin=new Thickness(5),CornerRadius=new CornerRadius(13),Child=new Viewbox{Child=card}});
+                if(sheet.Children.Count==columns*7){
+                    if(!wide || size.Width==1256 || size.Width==720)
+                        RenderCards(sheet,dist,size,columns,++page);
+                    sheet.Children.Clear();
+                }
             }
-            var bounds=new Size((size.Width+10)*6,(size.Height+10)*7);
-            sheet.Measure(bounds);sheet.Arrange(new Rect(bounds));sheet.UpdateLayout();
-            var bmp=new RenderTargetBitmap((int)bounds.Width,(int)bounds.Height,96,96,System.Windows.Media.PixelFormats.Pbgra32);
-            bmp.Render(sheet);
-            var png=new PngBitmapEncoder();png.Frames.Add(BitmapFrame.Create(bmp));
-            using(var file=File.Create(Path.Combine(dist,"small-"+size.Width+".png")))png.Save(file);
         }
+    }
+    static void RenderCards(System.Windows.Controls.Primitives.UniformGrid sheet,string dist,Size size,int columns,int page){
+        var bounds=new Size((size.Width+10)*columns,(size.Height+10)*7);
+        sheet.Measure(bounds);sheet.Arrange(new Rect(bounds));sheet.UpdateLayout();
+        var bmp=new RenderTargetBitmap((int)bounds.Width,(int)bounds.Height,96,96,System.Windows.Media.PixelFormats.Pbgra32);
+        bmp.Render(sheet);
+        var png=new PngBitmapEncoder();png.Frames.Add(BitmapFrame.Create(bmp));
+        using(var file=File.Create(Path.Combine(dist,(columns==6?"small-"+size.Width:"wide-"+size.Width+"-"+page)+".png")))png.Save(file);
     }
     internal static void VerifyRelease(){
         var dist=AppDomain.CurrentDomain.BaseDirectory;
