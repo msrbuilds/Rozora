@@ -331,16 +331,20 @@ partial class Clock {
             try{
                 var root=(DockPanel)gallery.Content;
                 var tiles=(WrapPanel)((ScrollViewer)root.Children[1]).Content;
-                Require(tiles.Children.Count==42,"Gallery count");
+                var heading=(WrapPanel)((StackPanel)root.Children[0]).Children[0];
+                var count=(TextBlock)((Border)heading.Children[1]).Child;
+                Require(tiles.Children.Count==42 && count.Text=="42 widgets  ·  12 on dashboard","Gallery count");
                 var filters=(DockPanel)((StackPanel)root.Children[0]).Children.OfType<DockPanel>().Single();
                 ((TextBox)filters.Children[2]).Text="garden";
-                Require(tiles.Children.Count==1,"Gallery search");
+                Require(tiles.Children.Count==1 && count.Text=="1 of 42 widgets  ·  12 on dashboard","Gallery search");
                 var row=(DockPanel)((StackPanel)((Border)tiles.Children[0]).Child).Children[1];
                 Press((Button)row.Children[0]);
-                Require(!Enabled("Garden"),"Gallery remove");
+                Require(!Enabled("Garden") && count.Text.EndsWith("11 on dashboard"),"Gallery remove");
+                ((TextBox)filters.Children[2]).Text="no matching widget";
+                Require(count.Text.StartsWith("0 of 42 widgets"),"Empty search count");
                 ((TextBox)filters.Children[2]).Text="";
                 ((ComboBox)filters.Children[0]).SelectedIndex=6;
-                Require(tiles.Children.Count==7,"Signature category");
+                Require(tiles.Children.Count==7 && count.Text=="7 of 42 widgets  ·  11 on dashboard","Signature category");
                 root.UpdateLayout();
                 var shot=new RenderTargetBitmap((int)root.ActualWidth,(int)root.ActualHeight,96,96,System.Windows.Media.PixelFormats.Pbgra32);
                 var canvas=new System.Windows.Media.DrawingVisual();

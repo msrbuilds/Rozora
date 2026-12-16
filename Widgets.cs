@@ -109,7 +109,12 @@ partial class Clock {
         window.Content=root;
         var header=new StackPanel();
         DockPanel.SetDock(header,Dock.Top);root.Children.Add(header);
-        header.Children.Add(CopyText("Widget gallery",26,"#102639",true));
+        var heading=new WrapPanel{VerticalAlignment=VerticalAlignment.Center};
+        heading.Children.Add(CopyText("Widget gallery",26,"#102639",true));
+        var count=CopyText("",14,"#00665D",true);
+        heading.Children.Add(new Border{Child=count,Background=Paint("#D9F2EC"),CornerRadius=new CornerRadius(12),
+            Padding=new Thickness(10,3,10,3),Margin=new Thickness(12,0,0,0),VerticalAlignment=VerticalAlignment.Center});
+        header.Children.Add(heading);
         header.Children.Add(CopyText("Previews use sample data. Choose Add to show a widget on your dashboard.",14,"#52687B"));
         var filters=new DockPanel{Margin=new Thickness(0,13,0,16)};
         header.Children.Add(filters);
@@ -184,7 +189,9 @@ partial class Clock {
                 stack.Children.Add(CopyText(item.hint==""?item.category:item.hint,13,"#476078"));
                 tiles.Children.Add(new Border{Background=Brushes.White,Padding=new Thickness(12),Margin=new Thickness(4),CornerRadius=new CornerRadius(15),Child=stack});
             }
-            if(tiles.Children.Count==0)tiles.Children.Add(Note("No matches. Try another word or category."));
+            int shown=tiles.Children.Count;
+            count.Text=(shown==catalog.Length?"":shown+" of ")+catalog.Length+" widgets  ·  "+AllIds.Count(Enabled)+" on dashboard";
+            if(shown==0)tiles.Children.Add(Note("No matches. Try another word or category."));
         };
         search.TextChanged+=(s,e)=>{display();scroll.ScrollToTop();};
         category.SelectionChanged+=(s,e)=>{display();scroll.ScrollToTop();};

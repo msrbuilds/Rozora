@@ -188,7 +188,7 @@ partial class Clock {
         else if(page==0){
             settingsBody.Children.Add(Note(opt.layout==3?"Choose what appears on your dashboard. Keep at least one widget on.":"These switches apply to Dashboard. Smaller clocks have fixed content."));
             if(opt.layout!=3)settingsBody.Children.Add(PanelButton("Switch to Dashboard",()=>ChangeLayout(3)));
-            settingsBody.Children.Add(PanelButton("Browse widget gallery  ·  42 widgets",Gallery));
+            settingsBody.Children.Add(PanelButton("Browse widget gallery  ·  "+AllIds.Count()+" widgets",Gallery));
             string[] groups={"Time and focus","Music and productivity","AI usage"};
             int[] first={0,5,8,11};
             for(int g=0;g<3;g++){
