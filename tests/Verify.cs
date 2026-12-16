@@ -228,6 +228,26 @@ partial class Clock {
         File.WriteAllLines(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"feeds.log"),report);
         return failures;
     }
+    void VerifyActionLinks(string dist){
+        var original=opt;
+        opt=new Options{layout=3,cardOpacity=1,hidden=widgetIds.Where(id=>id!="Codex" && id!="Claude" && id!="Grok").ToArray()};
+        Draw(Now);
+        var board=(Canvas)((Viewbox)foregroundLayer).Child;
+        var stack=new StackPanel{Background=Paint(dashboardColor)};
+        foreach(var card in new[]{Card.Codex,Card.Claude,Card.Grok}){
+            var canvas=board.Children.OfType<Canvas>().Single(x=>Equals(x.Tag,card));
+            var link=canvas.Children.OfType<Button>().Single();
+            Require(link.Background==System.Windows.Media.Brushes.Transparent && link.Content is TextBlock && link.Focusable,"Text link "+card);
+            board.Children.Remove(canvas);canvas.RenderTransform=System.Windows.Media.Transform.Identity;
+            stack.Children.Add(new Border{Child=canvas,Background=Paint(panelColor),CornerRadius=new CornerRadius(26),Margin=new Thickness(8)});
+        }
+        stack.Measure(new Size(572,1000));stack.Arrange(new Rect(stack.DesiredSize));stack.UpdateLayout();
+        var bmp=new RenderTargetBitmap(572,(int)stack.ActualHeight,96,96,System.Windows.Media.PixelFormats.Pbgra32);
+        bmp.Render(stack);
+        var png=new PngBitmapEncoder();png.Frames.Add(BitmapFrame.Create(bmp));
+        using(var file=File.Create(Path.Combine(dist,"usage-links.png")))png.Save(file);
+        opt=original;Draw(Now);
+    }
     void VerifyCompactFocus(string dist){
         var original=opt;
         opt=new Options{layout=3,cardOpacity=1,hidden=widgetIds.Where(s=>s!="Focus").ToArray()};
@@ -364,6 +384,7 @@ partial class Clock {
             w.VerifyLayouts(dist);
             w.VerifyWidgets(dist);
             w.VerifyCompactFocus(dist);
+            w.VerifyActionLinks(dist);
 #if STORE
             w.Width=1920;w.Height=1080;
             w.Preset(0);

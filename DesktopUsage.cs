@@ -191,7 +191,7 @@ partial class Clock {
         ClaudeRow(630,"Weekly",desktop?r.Percent:weekly==null?(double?)null:weekly.used,weekly==null?(DateTime?)null:weekly.Until);
         var stamp=desktop?r.At:claudeAt;
         Txt(stamp==DateTime.MinValue?"Awaiting report":stamp.ToString("'Reported' d MMM HH:mm"),1954,716,286,48,21,muted);
-        ActionButton("View usage ↗",2244,711,202,55,()=>Launch("https://claude.ai/settings/usage"));
+        ActionLink("View usage ↗",2244,716,202,48,gold,()=>Launch("https://claude.ai/settings/usage"),null,System.Windows.HorizontalAlignment.Right);
     }
 
     void GrokCard(){
@@ -206,6 +206,6 @@ partial class Clock {
             Meter(1954,941,492,r.Percent,lavender);
         }
         Txt(r==null?"No report yet":r.At.ToString("'Reported' d MMM HH:mm"),1954,1002,309,48,21,muted);
-        ActionButton("Refresh",2270,1000,176,53,CheckLimits,null,"Read all local usage reports");
+        ActionLink("Refresh",2270,1002,176,48,lavender,CheckLimits,"Read all local usage reports",System.Windows.HorizontalAlignment.Right);
     }
 }

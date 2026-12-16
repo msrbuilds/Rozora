@@ -36,12 +36,29 @@ partial class Clock {
         System.Windows.Automation.AutomationProperties.SetName(b,hint??label);
         Put(b,x,y);
     }
-    static void SetActionTemplate(Button b){
+    // Keep keyboard activation and the full hit area while drawing just the link text.
+    static Button TextAction(string label,string color,double size,Action click,string hint=null,HorizontalAlignment align=HorizontalAlignment.Center){
+        var text=new TextBlock{Text=label,FontSize=size,FontWeight=FontWeights.SemiBold,Foreground=Paint(color)};
+        var link=new Button{Content=text,Background=Brushes.Transparent,BorderThickness=new Thickness(0),
+            Padding=new Thickness(0),Cursor=Cursors.Hand,ToolTip=hint};
+        SetActionTemplate(link,align);
+        Action decorate=()=>text.TextDecorations=link.IsMouseOver || link.IsKeyboardFocused?TextDecorations.Underline:null;
+        link.MouseEnter+=(s,e)=>decorate();link.MouseLeave+=(s,e)=>decorate();
+        link.IsKeyboardFocusedChanged+=(s,e)=>decorate();
+        link.Click+=(s,e)=>click();
+        System.Windows.Automation.AutomationProperties.SetName(link,hint??label);
+        return link;
+    }
+    void ActionLink(string label,int x,int y,int width,int height,string color,Action click,string hint=null,HorizontalAlignment align=HorizontalAlignment.Center){
+        var link=TextAction(label,color,21,click,hint,align);
+        link.Width=width;link.Height=height;Put(link,x,y);
+    }
+    static void SetActionTemplate(Button b,HorizontalAlignment align=HorizontalAlignment.Center){
         var border=new FrameworkElementFactory(typeof(Border));
         border.SetValue(Border.BackgroundProperty,b.Background);
-        border.SetValue(Border.CornerRadiusProperty,new CornerRadius(b.Height/2));
+        if(!double.IsNaN(b.Height))border.SetValue(Border.CornerRadiusProperty,new CornerRadius(b.Height/2));
         var content=new FrameworkElementFactory(typeof(ContentPresenter));
-        content.SetValue(FrameworkElement.HorizontalAlignmentProperty,HorizontalAlignment.Center);
+        content.SetValue(FrameworkElement.HorizontalAlignmentProperty,align);
         content.SetValue(FrameworkElement.VerticalAlignmentProperty,VerticalAlignment.Center);
         border.AppendChild(content);
         b.Template=new ControlTemplate(typeof(Button)){VisualTree=border};
@@ -152,7 +169,9 @@ partial class Clock {
             Txt(msg.subject,74,y+36,418,38,22,ink).ToolTip=msg.subject;
             ActionButton("↗",506,y+12,58,50,()=>OpenMail(msg.link),null,"Open in Outlook");
         }
-        ActionButton(mailBusy?"Checking…":opt.outlook?(mailState.StartsWith("Could")?"Reconnect":"Refresh"):"Connect Outlook",74,1290,222,53,()=>Outlook(!opt.outlook || mailState.StartsWith("Could")),blue);
+        bool signIn=!opt.outlook || mailState.StartsWith("Could");
+        if(signIn)ActionButton(mailBusy?"Checking…":opt.outlook?"Reconnect":"Connect Outlook",74,1290,222,53,()=>Outlook(true),blue);
+        else ActionLink(mailBusy?"Checking…":"Refresh",74,1290,222,53,blue,()=>Outlook(false),null,HorizontalAlignment.Left);
         if(opt.outlook) ActionButton("Stop sync",312,1290,177,53,StopMail);
         ActionButton("↗",508,1290,58,53,()=>Launch("ms-outlook:"),null,"Open Outlook");
     }
@@ -173,7 +192,7 @@ partial class Clock {
         if(name=="Codex" && valid.Length==1 && creditText!=null)
             Txt(creditText,1954,y+167,490,49,25,muted);
         Txt(stamp==DateTime.MinValue?"Local reports":stamp.ToString("'Reported' d MMM HH:mm"),1954,y+242,286,48,21,muted);
-        ActionButton("View usage ↗",2244,y+237,202,55,()=>Launch(url));
+        ActionLink("View usage ↗",2244,y+242,202,48,blue,()=>Launch(url),null,HorizontalAlignment.Right);
     }
     DateTime end;
     int remaining=1500;

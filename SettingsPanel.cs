@@ -242,7 +242,7 @@ partial class Clock {
             Row("Calculation method",PanelButton("Edit…",LocationDialog),methods[Math.Max(0,Array.IndexOf(methodIds,opt.method))]);
             Row("Asr calculation",CopyText(opt.school==1?"Hanafi":"Standard"));
             Group("Forecast");
-            Row("Weather by Open-Meteo",PanelButton("Refresh",Refresh));
+            Row("Weather by Open-Meteo",TextAction("Refresh","#00665D",14,Refresh));
         }else if(page==4){
             Group("Startup");
 #if STORE

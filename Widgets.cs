@@ -229,7 +229,12 @@ partial class Clock {
     }
     void Controls(params object[] items){
         int count=items.Length/2,w=508/count;
-        for(int i=0;i<count;i++)ActionButton((string)items[i*2],28+i*w,261,w-10,49,(Action)items[i*2+1],i==0?accent:null);
+        for(int i=0;i<count;i++){
+            var label=(string)items[i*2];
+            var action=(Action)items[i*2+1];
+            if(label=="Refresh" || label=="Refresh daylight")ActionLink(label,28+i*w,261,w-10,49,accent,action);
+            else ActionButton(label,28+i*w,261,w-10,49,action,i==0?accent:null);
+        }
     }
     void TickWidgets(){
         if(opt.layout!=3 || !IsVisible || Editing){
