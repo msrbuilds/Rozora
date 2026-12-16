@@ -30,8 +30,10 @@ partial class Clock : Window {
         public LayoutOptions dashboard=new LayoutOptions();
         public City city=Lahore();
         public string[] hidden;
+#if !STORE
         public bool autoUpdate=true;
         public long lastUpdateCheck;
+#endif
         public int method=1,school=1;
         public int layout;
         public double opacity=1, foregroundOpacity=1;
@@ -139,7 +141,9 @@ partial class Clock : Window {
         CheckDisplay();
         DateTime now=Now;
         Sample(now);
+#if !STORE
         if(counter%3600==1) CheckUpdates(false);
+#endif
         if(now.ToString("yyyyMMddHHmm")!=last) Draw(now);
         if(WantsPrayer && prayerDay!=now.Date && DateTime.UtcNow>=retry) FetchPrayers(now.Date);
         if(WantsWeather && !busy && (DateTime.UtcNow>=next || (!failed && observed.Date!=now.Date))) Refresh();
@@ -260,6 +264,7 @@ partial class Clock : Window {
         timer.Tick+=(s,e)=>{if(!boardStarted) CheckDisplay(); else Tick();};
         Loaded+=(s,e)=>{ if(boardStarted) return; boardStarted=true; Save(); InitBoard(); Tick(); };
     }
+#if !STORE
     const string StartKey=@"Software\Microsoft\Windows\CurrentVersion\Run";
     static string StartCommand {
         get { return "\""+typeof(Clock).Assembly.Location+"\""; }
@@ -275,6 +280,7 @@ partial class Clock : Window {
         }
         if(StartsWithWindows()!=enabled) throw new IOException("Windows did not save the startup setting.");
     }
+#endif
     void Menu() {
         if(Editing){FinishEdit(false);}
         if(settingsWindow!=null){OpenSettings(settingsPage);return;}
@@ -300,8 +306,12 @@ partial class Clock : Window {
         }
         m.Items.Add(display);
         item("Setup and widgets…",false,()=>Dispatcher.BeginInvoke(new Action(Configure)));
+#if STORE
+        item("Microsoft Store…  v"+ReleaseVersion,false,OpenStore);
+#else
         item("Check for updates…  v"+ReleaseVersion,false,()=>CheckUpdates(true));
         item("Check daily for updates",opt.autoUpdate,()=>{opt.autoUpdate=!opt.autoUpdate;Save();});
+#endif
         if(awaitingDisplay){
             item("Exit",false,()=>Close());
             m.Placement=System.Windows.Controls.Primitives.PlacementMode.MousePoint;
@@ -313,6 +323,9 @@ partial class Clock : Window {
         item("24-hour clock",opt.military,()=>{opt.military=!opt.military; Draw(Now); Save();});
         item("Light theme",opt.light,()=>{opt.light=!opt.light; Draw(Now); Save();});
         item("Always on top",opt.pinned,()=>{Topmost=opt.pinned=!opt.pinned; Save();});
+#if STORE
+        item("Startup apps…",false,()=>Launch("ms-settings:startupapps"));
+#else
         try{
             bool enabled=StartsWithWindows();
             item("Start with Windows",enabled,()=>{
@@ -322,6 +335,7 @@ partial class Clock : Window {
         }catch(Exception){
             m.Items.Add(new MenuItem{Header="Start with Windows (unavailable)",IsEnabled=false});
         }
+#endif
         item("Reset position",false,()=>{Center(ScreenForWindow());});
         m.Items.Add(new Separator());
         if(WantsWeather) item(busy?"Updating weather…":"Refresh weather",false,()=>Refresh());
@@ -519,6 +533,7 @@ partial class Clock : Window {
     }
     [STAThread] static void Main(string[] args) {
         CultureInfo.CurrentCulture=CultureInfo.InvariantCulture;
+#if !STORE
         if(args.Length==2 && args[0]=="--complete-update"){CompleteUpdate(args[1]);return;}
         if(args.Length==2 && args[0]=="--check"){
             var test=new Clock(true);
@@ -531,6 +546,7 @@ partial class Clock : Window {
             check.Start(); System.Windows.Threading.Dispatcher.Run(); return;
         }
         if(args.Length==2 && args[0]=="--preview"){new Clock(true).Preview(args[1]);return;}
+#endif
         bool first;
         using(var mutex=new System.Threading.Mutex(true,"Local\\MSRLahoreClock",out first)){
             if(first){
@@ -544,7 +560,9 @@ partial class Clock : Window {
                     clock.tray.Visible=true;
                 }
                 clock.BeginStartup();
+#if !STORE
                 if(args.Length==2 && args[0]=="--updated") CleanPrevious(args[1]);
+#endif
                 app.Run();
             }
         }

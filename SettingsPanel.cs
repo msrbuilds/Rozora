@@ -239,19 +239,28 @@ partial class Clock {
             Row("Weather by Open-Meteo",PanelButton("Refresh",Refresh));
         }else if(page==4){
             Group("Startup");
+#if STORE
+            Row("Start with Windows",PanelButton("Startup apps ↗",()=>Launch("ms-settings:startupapps")),"Enable Rozora in Windows Settings.");
+#else
             try{
                 Switch("Start with Windows",StartsWithWindows(),v=>{
                     try{SetStartup(v);}catch(Exception ex){MessageBox.Show(settingsWindow,ex.Message,Title);RefreshSettings();}
                 },"Launch Rozora when you sign in.");
             }catch(Exception){Row("Start with Windows",CopyText("Unavailable"));}
+#endif
             Group("Help");
             Row("Setup wizard",PanelButton("Run setup…",()=>{settingsWindow.Close();Configure();}));
             Row("Settings and screenshots",PanelButton("Documentation ↗",()=>Launch("https://rozora.msrbuilds.com/docs/")));
         }else{
             Group("Rozora   ·   v"+ReleaseVersion);
+#if STORE
+            Row("Microsoft Store",PanelButton("Open Store ↗",OpenStore));
+            settingsBody.Children.Add(Note("Microsoft Store manages updates for this edition."));
+#else
             Switch("Check daily for updates",opt.autoUpdate,v=>{opt.autoUpdate=v;Save();});
             Row("GitHub Releases",PanelButton("Check for updates…",()=>{settingsWindow.Close();CheckUpdates(true);}));
             settingsBody.Children.Add(Note("Updates require confirmation. Rozora restarts after installation and keeps your settings."));
+#endif
         }
     }
     void MoveTo(Forms.Screen screen){

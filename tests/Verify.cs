@@ -8,7 +8,9 @@ using System.Windows.Media.Imaging;
 
 class Verify {
     [STAThread] static int Main(string[] args){
+#if !STORE
         if(args.Length==2) return Clock.VerifyRestart(args);
+#endif
         try{new Application();Clock.VerifyRelease();return 0;}
         catch(Exception ex){File.WriteAllText(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"failure.txt"),ex.ToString());return 1;}
     }
@@ -51,6 +53,7 @@ partial class Clock {
             }
         };
     }
+#if !STORE
     internal static int VerifyRestart(string[] args){
         if(args[0]=="--complete-update"){CompleteUpdate(args[1]);return 0;}
         if(args[0]!="--updated") return 1;
@@ -59,6 +62,7 @@ partial class Clock {
         File.WriteAllText(Path.Combine(root,"restart.ok"),args[1]);
         return 0;
     }
+#endif
     void VerifySettings(string dist){
         var dashboard=(Canvas)((Viewbox)foregroundLayer).Child;
         Press(dashboard.Children.OfType<Button>().Single(b=>System.Windows.Automation.AutomationProperties.GetName(b)=="Dashboard settings"));
@@ -222,6 +226,22 @@ partial class Clock {
             Require(w.cardLayer.Children.Count==9,"Legacy layout");
             w.VerifySettings(dist);
             w.VerifyLayouts(dist);
+#if STORE
+            w.Width=1920;w.Height=1080;
+            w.Preset(0);
+            w.RenderBoard(Path.Combine(dist,"01-Dashboard.png"));
+            w.StartEdit();
+            w.RenderBoard(Path.Combine(dist,"02-Editor.png"));
+            w.FinishEdit(false);
+            w.opt.light=true;
+            w.Preset(5);
+            w.RenderBoard(Path.Combine(dist,"03-Four-columns.png"));
+            w.opt.light=false;
+            w.Preset(3);
+            w.SetWidgets(new[]{"Outlook","Grok","Day"},false);
+            w.RenderBoard(Path.Combine(dist,"04-Focus.png"));
+            StoreArtwork.Render(dist);
+#else
             Require(NewRelease(new Release{tag_name="v99.0.0"}) && !NewRelease(new Release{tag_name="v"+ReleaseVersion}) &&
                 !NewRelease(new Release{tag_name="v99.0.0",prerelease=true}),"Release selection");
             var bytes=File.ReadAllBytes(Path.Combine(dist,Package));
@@ -254,6 +274,7 @@ partial class Clock {
             Require(File.Exists(marker) && File.ReadAllText(marker)==stageName,"Relaunch");
             System.Threading.Thread.Sleep(300);
 
+#endif
             w.Close();
         }finally{Directory.Delete(folder,true);}
     }

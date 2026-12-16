@@ -9,6 +9,16 @@ The public updater reads the latest stable release of [msrbuilds/Rozora](https:/
 5. With signing enabled, approve the request in SignPath after reviewing the repository, workflow, tag, commit and file. The workflow waits up to one hour. A rejection, timeout or invalid signature stops the release. Resolve the cause before rerunning.
 6. Review the GitHub draft and its notes. Verify the ZIP checksum. For signed releases, check the Digital Signatures tab of the extracted executable. Publish manually after review. Keep the names `Rozora-win-x64.zip` and `Rozora-win-x64.zip.sha256` for the updater. Check a previous installation against the public release using **Check for updates**.
 
+## Microsoft Store edition
+
+[Store packaging](.github/workflows/store.yml) runs independently on version tags, relevant pull requests and manual dispatches. It cannot publish a release or send a submission. Keep the GitHub ZIP and its checksum on the portable workflow. Never put the unsigned MSIX in the updater feed.
+
+1. On Windows with PowerShell 7, the Windows SDK and .NET Framework 4.8, run `./store/Pack.ps1`. The script builds x64 with STORE defined, uses the assembly version with zero revision, exercises the UI with sample data, runs MakeAppx and checks the extracted payload. Pass `-Tag v1.1.0` for a matching tag check.
+2. Retrieve the MSIX and listing files from the two workflow artifacts, or use `dist/store/Rozora-<version>-x64.msix` and `dist/store/Rozora-Listing.zip`. Extract the listing ZIP. [Listing.md](store/Listing.md) separates public text and private reviewer notes. Check screenshot captions and dimensions before upload.
+3. In [Partner Center](https://partner.microsoft.com/en-US/dashboard/products/9N9LBQTR4HFB/overview), use the MSR Builds identity assigned to Rozora. Keep the package name, publisher and app ID stable and increase the version for updates. Microsoft signs the Store package during distribution. Do not install the unsigned submission artifact as a portable app.
+4. Test an installed Store flight or a separately test-signed copy on Windows 11 x64 before public release. Exit the portable instance first. Verify startup via Windows Startup apps, display changes, settings persistence, Store updates and optional integrations. The Store package includes outlook.ps1. Test Microsoft Graph module access under MSIX file virtualization. The optional Claude Code helper stays in the source repository and portable ZIP.
+5. Review the runFullTrust justification, privacy policy, market selections, pricing and age ratings. Keep publication on manual hold until final review. Store certification is separate from package validation.
+
 ## SignPath setup after Foundation approval
 
 Signing is disabled while approval is pending. Leave v1.0.0 and v1.1.0 unchanged. Choose a new version for the first signed release so existing users get the update. Only `rozora.exe` receives an Authenticode signature. The ZIP digest covers the entire package, including the unsigned helpers.

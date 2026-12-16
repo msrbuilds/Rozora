@@ -1,11 +1,20 @@
 @echo off
 setlocal
+set "extra="
 set target=rozora.exe
 if /i "%~1"=="test" set target=Updated.exe
 cd /d "%~dp0"
 if /i "%~1"=="release" set target=dist\rozora.exe
 if /i "%~1"=="verify" set target=dist\Verify.exe
 if /i "%~1"=="verify" set extra=/define:VERIFY /main:Verify tests\Verify.cs
+if /i "%~1"=="store" (
+    set target=dist\store\package\rozora.exe
+    set extra=/define:STORE /platform:x64
+)
+if /i "%~1"=="storeverify" (
+    set target=dist\store\Verify.exe
+    set extra=/define:VERIFY,STORE /platform:x64 /main:Verify tests\Verify.cs store\StoreArtwork.cs
+)
 set "metadata=%ProgramFiles(x86)%\Windows Kits\10\UnionMetadata"
 set "winmd="
 for /d %%D in ("%metadata%\10.*") do if exist "%%D\Windows.winmd" set "winmd=%%D\Windows.winmd"

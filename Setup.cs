@@ -54,9 +54,13 @@ partial class Clock {
         }
         widgets.Children.Add(grid);
         widgets.Children.Add(Note("Screen time counts active seconds and AI app use. AI usage cards read local reports. Outlook requires a separate sign-in."));
+#if STORE
+        widgets.Children.Add(Note("Microsoft Store manages updates. Your preferences stay on this PC."));
+#else
         var auto=new CheckBox{Content="Check GitHub for updates daily",IsChecked=opt.autoUpdate,Margin=new Thickness(2,12,0,0)};
         widgets.Children.Add(auto);
         widgets.Children.Add(Note("Updates require your approval. Your preferences stay on this PC."));
+#endif
         var pages=new[]{city,screen,widgets};
         int page=0;
         Action validate=()=>{
@@ -94,7 +98,9 @@ partial class Clock {
             if(!Forms.Screen.AllScreens.Any(d=>d.DeviceName==display)){show(1);return;}
             opt.monitor=display;opt.layout=3;opt.x=opt.y=-99999;
             opt.hidden=widgetIds.Where((id,i)=>boxes[i].IsChecked!=true).ToArray();
+#if !STORE
             opt.autoUpdate=auto.IsChecked==true;
+#endif
             dialog.DialogResult=true;
         };
         show(0);

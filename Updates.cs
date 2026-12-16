@@ -16,9 +16,12 @@ using System.Windows;
 [assembly:AssemblyVersion("1.1.0.0")]
 
 partial class Clock {
+    static readonly string ReleaseVersion=typeof(Clock).Assembly.GetName().Version.ToString(3);
+#if STORE
+    static void OpenStore(){Launch("ms-windows-store://pdp/?productid=9N9LBQTR4HFB");}
+#else
     const string Repo="msrbuilds/Rozora";
     const string Package="Rozora-win-x64.zip";
-    static readonly string ReleaseVersion=typeof(Clock).Assembly.GetName().Version.ToString(3);
     static readonly string[] packageFiles={"rozora.exe","rozora.exe.config","outlook.ps1","claude-usage.cjs","README.md"};
     static readonly HttpClient updates=new HttpClient{Timeout=TimeSpan.FromSeconds(60),MaxResponseContentBufferSize=16777216};
     public class Release {
@@ -158,4 +161,5 @@ partial class Clock {
             ClearStage(path);
         }catch(IOException){}catch(UnauthorizedAccessException){}
     }
+#endif
 }
