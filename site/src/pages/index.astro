@@ -1,0 +1,85 @@
+---
+import '@fontsource-variable/inter/index.css';
+import '@fontsource-variable/manrope/index.css';
+import { Download, ArrowUpRight, ArrowRight, CloudSun, Timer, AudioLines, ChartNoAxesColumn, PanelsTopLeft, MoonStar, Plus, Expand, X, Sun, Moon, Menu } from '@lucide/astro';
+import '../style.css';
+const repo='https://github.com/msrbuilds/Rozora';
+const download=repo+'/releases/latest/download/Rozora-win-x64.zip';
+const features=[
+ [CloudSun,'Time & weather','Set your city for local time, current conditions and a seven-day forecast with daily highs and lows.'],
+ [ChartNoAxesColumn,'AI usage limits','See Codex, Claude and Grok Bot usage and reset countdowns when their local reports provide them.'],
+ [Timer,'Focus & screen time','Run a 25-minute focus session, take a five-minute break and see how much active time you spend in AI apps.'],
+ [AudioLines,'Music & priority mail','Control Spotify playback and see flagged or important unread messages from Outlook.'],
+ [MoonStar,'Prayer times','Follow five daily prayers with the next one highlighted. Choose your calculation method and Asr convention.'],
+ [PanelsTopLeft,'Personalized cards','Choose from 11 widgets, set individual card colors and adjust background, card and text opacity separately.']
+] as const;
+const faqs=[
+ ['How do I install Rozora?', 'Download the Windows 11 x64 ZIP, extract all five files into a writable folder and open rozora.exe. Choose your city, screen and widgets. The portable app is unsigned, so Windows SmartScreen may show a warning.'],
+ ['Can I use a single monitor?', 'Yes. The dashboard keeps the taskbar accessible on a single screen. On multiple monitors, pick a display in setup. If it connects late, Rozora waits in the tray until it’s available.'],
+ ['What data does Rozora use?', 'Preferences and screen time stay on your PC. City searches go to Open-Meteo. Weather and prayer requests share location details with Open-Meteo and AlAdhan. Screen time, AI usage and Outlook are off by default.'],
+ ['How do I connect the widgets?', 'Start Spotify playback in the desktop app. AI widgets read local reports from supported apps. Claude Code can provide additional reset times through its status line. Outlook requires the Microsoft Graph PowerShell module and a Microsoft sign-in.'],
+ ['How do updates work?', 'Choose Check for updates in the tray menu or enable daily checks. Rozora checks GitHub Releases, asks before installing and verifies the ZIP against GitHub’s SHA-256 digest.']
+];
+const title='Rozora — Desktop dashboard for Windows 11';
+const description='Bring weather, focus sessions, music, prayer times and AI usage together on a customizable Windows 11 dashboard.';
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>{title}</title><meta name="description" content={description}/>
+<link rel="icon" href="/Rozora.png"/><link rel="canonical" href={Astro.site}/>
+<meta property="og:title" content={title}/><meta property="og:description" content={description}/>
+<meta property="og:image" content={new URL('/social-preview.png',Astro.site)}/><meta property="og:url" content={Astro.site}/><meta property="og:type" content="website"/>
+<meta name="twitter:card" content="summary_large_image"/>
+</head>
+<body>
+<main><div class="intro">
+<header class="wrap">
+<a href="/" aria-label="Rozora home"><img width="145" height="32" src="/Logo.png" alt="Rozora"/></a>
+<nav id="links"><a href="#features">Features</a><a href="#layouts">Layouts</a><a href="#faq">FAQ</a><a href={repo}>GitHub <ArrowUpRight size={16}/></a></nav>
+<a class="btn small" href={download}><Download size={17}/>Download</a>
+<button id="menu" aria-expanded="false" aria-controls="links" aria-label="Toggle navigation"><Menu/></button>
+</header>
+<section class="hero">
+<a class="version" href={repo+'/releases/latest'}><i></i>Available for Windows 11 <ArrowUpRight size={14}/></a>
+<h1>Your day, <span>at a glance.</span></h1>
+<p>One customizable Windows dashboard for your weather, music, focus time and AI usage. Right on your desktop.</p>
+<div class="actions"><a class="btn" href={download}><svg width="19" height="19" viewBox="0 0 19 19" fill="currentColor" aria-hidden="true"><path d="M0 0h9v9H0zm10 0h9v9h-9zM0 10h9v9H0zm10 0h9v9h-9z"/></svg>Download for Windows</a><a class="btn light" href="#layouts">Explore layouts <ArrowRight size={18}/></a></div>
+<button id="dashboard" aria-label="Enlarge dashboard screenshot"><img src="/Lahore6.png" width="1680" height="945" fetchpriority="high" alt="Rozora dashboard with clock, weather, prayer times, Spotify, focus timer and AI usage using sample data"/><span><Expand size={19}/></span></button>
+</section>
+</div>
+<section id="features" class="wrap block">
+<b>Features</b><h2>See what matters to you.</h2>
+<div class="grid">{features.map(([Icon,title,body])=><article><Icon size={26}/><h3>{title}</h3><p>{body}</p></article>)}</div>
+</section>
+<section id="layouts"><div class="wrap block split">
+<div><b>Clock layouts</b><h2>Short on space?</h2><p>Switch from the dashboard to a smaller clock. Drag it anywhere on your desktop and choose a light or dark theme.</p>
+<div class="options" role="group" aria-label="Clock layout">{['Panorama','Portrait','Compact'].map((name,i)=><button data-layout={i} aria-pressed={i===0}>{name}</button>)}</div>
+<div class="options" role="group" aria-label="Clock theme"><button data-theme="0" aria-pressed="true"><Moon size={16}/>Dark</button><button data-theme="3" aria-pressed="false"><Sun size={16}/>Light</button></div></div>
+<div class="scene"><img id="clock" src="/Lahore0.png" alt="Panorama clock in dark theme" loading="lazy"/></div></div></section>
+<section id="faq" class="wrap block split"><div><b>FAQ</b><h2>Getting started</h2><a href={repo+'#readme'}>Read the setup guide <ArrowUpRight size={17}/></a></div>
+<div>{faqs.map(([q,a])=><details><summary>{q}<Plus size={20}/></summary><p>{a}</p></details>)}</div></section>
+<section class="end"><h2>Make your desktop yours.</h2><a class="btn" href={download}><Download size={20}/>Download for Windows</a><p>Windows 11 x64 · Portable ZIP · No installer required</p></section>
+</main>
+<footer class="wrap"><img src="/Logo.png" width="116" height="26" alt="Rozora"/><a href="https://msrbuilds.com">By MSR Builds</a><a href={repo+'/releases/latest'}>Releases</a><a href={repo+'/issues'}>Support</a><a href={repo}>GitHub</a></footer>
+<dialog aria-label="Dashboard screenshot"><form method="dialog"><button aria-label="Close preview"><X/></button></form><img src="/Lahore6.png" alt="Full dashboard with illustrative data"/></dialog>
+<script>
+const menu=document.querySelector('#menu')!;
+const toggle=(open:boolean)=>{ menu.setAttribute('aria-expanded',String(open)); document.querySelector('nav')!.classList.toggle('open',open); };
+menu.addEventListener('click',()=>toggle(menu.getAttribute('aria-expanded')!=='true'));
+document.querySelector('nav')!.addEventListener('click',()=>toggle(false));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')toggle(false)});
+const dialog=document.querySelector('dialog')!;
+document.querySelector('#dashboard')!.addEventListener('click',()=>dialog.showModal());
+dialog.addEventListener('click',()=>dialog.close());
+const clock=document.querySelector<HTMLImageElement>('#clock')!;
+document.querySelectorAll<HTMLButtonElement>('.options button').forEach(btn=>btn.addEventListener('click',()=>{
+ btn.parentElement!.querySelectorAll('button').forEach(el=>el.setAttribute('aria-pressed',String(el===btn)));
+ const layout=document.querySelector<HTMLButtonElement>('[data-layout][aria-pressed=true]')!;
+ const theme=document.querySelector<HTMLButtonElement>('[data-theme][aria-pressed=true]')!;
+ clock.src='/Lahore'+(Number(layout.dataset.layout)+Number(theme.dataset.theme))+'.png';
+ clock.alt=layout.innerText+' clock in '+theme.innerText+' theme';
+}));
+</script>
+</body></html>

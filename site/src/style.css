@@ -1,0 +1,98 @@
+*{box-sizing:border-box}
+:root{font:16px 'Inter Variable',sans-serif;color:#0c2136;--teal:#008376;--line:#dae5e7}
+body,h1,h2,h3,p{margin:0}
+a,button{display:inline-flex;align-items:center;justify-content:center;gap:8px;color:inherit;text-decoration:none;font:inherit;font-weight:600;cursor:pointer;background:none;border:none;padding:0}
+a:hover,button:hover{color:var(--teal)}
+img{display:block;max-width:100%;height:auto}
+.wrap{width:min(1140px,89%);margin:auto}
+header,nav,footer,.actions,.options{display:flex;align-items:center}
+header{height:86px;justify-content:space-between;position:relative;z-index:2}
+nav{gap:36px;font-size:14px}
+nav a{gap:3px}
+#menu{display:none}
+.btn{background:#0c2136;color:white;padding:0 25px;height:56px;border-radius:14px;gap:12px;box-shadow:0 6px 14px #0820371a;transition:.2s}
+.btn:hover{background:#123858;color:white;transform:translateY(-2px)}
+.small{height:42px;font-size:14px;padding:0 18px;border-radius:11px;gap:8px}
+.light{background:#ffffffe0;color:#0c2136;border:1px solid #cbdedc;box-shadow:0 3px 7px #08203708}
+.light:hover{background:white;color:var(--teal)}
+.intro{background:#f3fcfc;isolation:isolate;position:relative}
+.intro:before,.intro:after{content:'';position:absolute;inset:0;z-index:-1}
+.intro:before{top:135px;background:linear-gradient(#f3fcfc,transparent 20%),url(/valley.webp) center top/100% 100% no-repeat}
+.intro:after{background:linear-gradient(transparent 74%,white 99%),radial-gradient(ellipse at 50% 25%,#f7ffff 5%,transparent 55%)}
+.hero{text-align:center;padding:clamp(42px,5vw,82px) 0 0}
+.version{font-size:13px;padding:8px 14px;border-radius:40px;background:#ffffffad;border:1px solid #c9e5e1;color:#215952}
+i{background:#04b99c;border-radius:50%;width:7px;height:7px;box-shadow:0 0 0 4px #d6f8ef;margin-right:3px}
+h1,h2,h3{font-family:'Manrope Variable',sans-serif;line-height:1.1;font-weight:800;letter-spacing:-.05em}
+h1{font-size:clamp(54px,6.55vw,98px);margin:21px 0}
+h1 span{color:var(--teal)}
+p{line-height:1.65;color:#4d6272}
+.hero p{max-width:630px;margin:auto;font-size:clamp(17px,1.46vw,21px);line-height:1.52;letter-spacing:-.02em;color:#395162;text-wrap:balance}
+.actions{justify-content:center;gap:14px;margin:32px auto 56px}
+#dashboard{width:min(1020px,78%);padding:9px;border-radius:26px;background:#ffffff73;border:1px solid #fff9;box-shadow:0 30px 70px #072e4240;position:relative;cursor:zoom-in}
+#dashboard img{border-radius:17px}
+#dashboard span{position:absolute;bottom:25px;right:24px;color:white;display:grid;place-items:center;background:#172c40;border:1px solid #ffffff55;border-radius:50%;width:38px;height:38px}
+dialog{width:96vw;max-width:1680px;border:0;padding:0;background:transparent;overflow:auto}
+dialog img{margin:auto;max-height:90vh;object-fit:contain}
+dialog::backdrop{background:#051526ee}
+dialog button{position:fixed;right:12px;top:12px;padding:8px;background:white;border-radius:50%}
+.block,.end{padding:110px 0}
+b{display:block;color:var(--teal);font-size:13px;text-transform:uppercase;letter-spacing:.14em;margin-bottom:16px}
+h2{font-size:clamp(36px,4vw,54px);margin-bottom:24px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:48px 44px;margin-top:56px}
+article{border-top:1px solid var(--line);padding-top:28px}
+article svg{color:var(--teal)}
+h3{font-size:22px;letter-spacing:-.035em;margin:16px 0 12px}
+#layouts{background:#eff8f7}
+.split{display:grid;grid-template-columns:4fr 6fr;gap:7%}
+#layouts .split{align-items:center}
+.options{gap:6px;margin-top:22px;flex-wrap:wrap}
+.options button{font-size:14px;border-radius:10px;padding:11px 15px;border:1px solid #c8deda}
+.options button[aria-pressed=true]{background:#0d2639;color:white;border-color:#0d2639}
+.scene{display:grid;place-items:center;background:url(/valley.webp) center/cover;border-radius:24px;height:450px;padding:28px}
+.scene img{max-height:370px;filter:drop-shadow(0 10px 20px #08233542)}
+details{border-bottom:1px solid var(--line)}
+summary{display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer;padding:24px 0;font-size:18px;font-weight:600;letter-spacing:-.03em}
+summary::-webkit-details-marker{display:none}
+summary svg{flex:none}
+details[open] svg{transform:rotate(45deg)}
+details p{padding-bottom:24px}
+#faq a{color:var(--teal)}
+.end{text-align:center;background:linear-gradient(#021e31d9,#031d31a8),url(/valley.webp) center 65%/cover;color:white}
+.end .btn{background:#74ebd2;color:#082237;margin:10px 0 16px}
+.end p{color:#dbf3ef;font-size:14px}
+footer{padding:38px 0;gap:24px;font-size:14px;flex-wrap:wrap}
+footer a:first-of-type{margin-right:auto}
+@media(max-width:900px){
+.grid{grid-template-columns:1fr 1fr}
+.split{grid-template-columns:1fr;gap:36px}
+#dashboard{width:90%}
+.hero p{max-width:540px}
+nav{gap:18px}
+}
+@media(max-width:720px){
+header{height:70px;gap:16px}
+header img{width:118px}
+.small{margin-left:auto;height:38px;padding:0 12px;font-size:13px}
+#menu{display:flex}
+nav{display:none}
+nav.open{display:flex;position:absolute;top:100%;width:100%;padding:24px;flex-direction:column;border-radius:16px;background:white;box-shadow:0 12px 24px #08203722}
+.hero{padding-top:34px}
+h1{font-size:clamp(46px,12vw,66px)}
+h1 span{display:block}
+.hero p{width:90%;font-size:16px}
+.actions{gap:10px;margin:26px auto 36px;flex-direction:column}
+.actions .btn{width:min(274px,90%);height:50px;font-size:15px;padding:0 12px;white-space:nowrap}
+.intro:before{top:190px;background-size:100% 100%,auto 100%}
+#dashboard{width:94%;padding:4px;border-radius:14px}
+#dashboard img{border-radius:10px}
+#dashboard span{bottom:10px;right:10px;width:28px;height:28px}
+.grid{grid-template-columns:1fr;gap:24px;margin-top:32px}
+.block,.end{padding:72px 0}
+.end{padding-inline:20px}
+.scene{height:330px;padding:18px}
+.scene img{max-height:286px}
+footer{gap:16px}
+footer a:first-of-type{width:calc(100% - 140px);justify-content:end}
+.options button{padding:10px}
+}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
