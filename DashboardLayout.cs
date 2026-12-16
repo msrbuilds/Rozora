@@ -26,7 +26,10 @@ partial class Clock {
         new int[9],new[]{1,0,0,3,1,2,2,2,3}
     };
     static readonly int[] cardSizes={50,60,70,80,90,100};
-    static readonly Card[] cardOrder={Card.Clock,Card.Focus,Card.Spotify,Card.Activity,Card.Outlook,Card.Codex,Card.Claude,Card.Grok,Card.Day};
+    static readonly Card[] cardOrder=new[]{Card.Clock,Card.Focus,Card.Spotify,Card.Activity,Card.Outlook,Card.Codex,Card.Claude,Card.Grok,Card.Day}.Concat(Extras.Select(x=>x.id)).ToArray();
+    static int DefaultColumn(int preset,Card c){
+        return c>Card.Azan ? ((int)c-11)%splits[preset].Length : placements[preset][(int)c];
+    }
     LayoutOptions LayoutConfig {
         get {
             var l=opt.dashboard;
@@ -43,7 +46,7 @@ partial class Clock {
         int col;
         var l=LayoutConfig;
         if(l.columns.TryGetValue(card.ToString(),out col) && col>=0 && col<l.widths.Length)return col;
-        return placements[Array.FindIndex(splits,s=>s.Length==l.widths.Length)][(int)card];
+        return DefaultColumn(Array.FindIndex(splits,s=>s.Length==l.widths.Length),card);
     }
     int SizeOf(Card card){
         int v;
@@ -52,7 +55,7 @@ partial class Clock {
     void Preset(int n){
         opt.freeform=false;
         var l=opt.dashboard=new LayoutOptions{widths=(int[])splits[n].Clone(),fit=splits[n].Length>=3};
-        foreach(Card c in cardOrder) l.columns[c.ToString()]=placements[n][(int)c];
+        foreach(Card c in cardOrder) l.columns[c.ToString()]=DefaultColumn(n,c);
         if(n==4)foreach(Card c in cardOrder)l.sizes[c.ToString()]=60;
         LayoutChanged();
     }
@@ -63,7 +66,7 @@ partial class Clock {
     bool ShowAIHeading(){
         var widths=LayoutConfig.widths;
         int last=widths.Length-1;
-        return widths[last]==25 && new[]{Card.Codex,Card.Claude,Card.Grok}.Any(c=>Enabled(c.ToString())&&ColumnOf(c)==last)
+        return !Extras.Any(x=>Enabled(x.id.ToString()) && ColumnOf(x.id)==last) && widths[last]==25 && new[]{Card.Codex,Card.Claude,Card.Grok}.Any(c=>Enabled(c.ToString())&&ColumnOf(c)==last)
             && !new[]{Card.Clock,Card.Focus,Card.Activity,Card.Outlook,Card.Spotify}.Any(c=>ColumnOf(c)==last);
     }
     // Draw into the card's original coordinate system. Scale its contents and hit targets together.
@@ -103,7 +106,7 @@ partial class Clock {
             var natural=cards.Sum(c=>width*content[c].Height/content[c].Width);
             double gaps=(cards.Length-1)*l.gap;
             double available=viewport-top-margin-gaps;
-            double factor=l.fit?Math.Min(1,available/natural):1;
+            double factor=l.fit?Math.Min(1,Math.Max(cards.Any(c=>c>Card.Azan)?Math.Min(1,440/width):0,available/natural)):1;
             double y=top;
             foreach(var c in cards){
                 var box=content[c];
@@ -185,7 +188,7 @@ partial class Clock {
             var b=PanelButton(presetNames[i],()=>Preset(n));
             b.Margin=new Thickness(3);b.HorizontalContentAlignment=HorizontalAlignment.Stretch;
             AutomationProperties.SetName(b,presetNames[i]);
-            bool match=!opt.freeform && l.widths.SequenceEqual(splits[i]) && cardOrder.All(c=>ColumnOf(c)==placements[n][(int)c]);
+            bool match=!opt.freeform && l.widths.SequenceEqual(splits[i]) && cardOrder.All(c=>ColumnOf(c)==DefaultColumn(n,c));
             b.Background=match?Paint("#C4E6E2"):Brushes.White;
             var stack=new StackPanel();
             var picture=new Grid{Height=30,Margin=new Thickness(0,2,0,4)};

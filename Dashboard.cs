@@ -89,6 +89,7 @@ partial class Clock {
         Widget(Card.Grok,GrokCard);
         Widget(Card.Day,DayCard);
         Widget(Card.Focus,FocusCard);
+        RenderExtras();
         BeginCard(Card.Clock);
         if(Freeform){
             var boxes=draft??SavedBoxes();
@@ -195,7 +196,7 @@ partial class Clock {
             remaining=(int)Math.Ceiling((end-DateTime.UtcNow).TotalSeconds);
             if(remaining<=0){
                 running=false;
-                if(!rest) today.focus++;
+                if(!rest){today.focus++;Grow();}
                 rest=!rest; remaining=rest?300:1500;
                 if(tray!=null) tray.ShowBalloonTip(5000,Title,rest?"Focus complete. Take a break.":"Break complete.",System.Windows.Forms.ToolTipIcon.Info);
                 Repaint(); return;

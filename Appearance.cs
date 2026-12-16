@@ -1,13 +1,15 @@
 using System;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using Forms=System.Windows.Forms;
 
 partial class Clock {
-    enum Card { Clock, Spotify, Activity, Outlook, Focus, Codex, Claude, Grok, Day, Weather, Azan }
-    static readonly string[] cardNames={"Clock, weather and Azan","Spotify","Screen time","Outlook",
-        "Focus timer","Codex","Claude","Grok Bot","Day progress","Weather and forecast","Azan times"};
+    enum Card { Clock, Spotify, Activity, Outlook, Focus, Codex, Claude, Grok, Day, Weather, Azan,
+        SystemStats, Network, World, Launcher, Battery, Currency, Storage, Clips, Tasks, Agenda, Notes, Habits, Countdown, GitHub, Breaks, Work, Photos, Sports, Spectrum, Ambient, News, Watch, Discovery, Games, Pulse, Health, Garden, Meeting, Memories, Sky, Cricket }
+    static readonly string[] cardNames=new[]{"Clock, weather and Azan","Spotify","Screen time","Outlook",
+        "Focus timer","Codex","Claude","Grok Bot","Day progress","Weather and forecast","Azan times"}.Concat(Extras.Select(x=>x.title)).ToArray();
     FrameworkElement backdrop, cardFills, foregroundLayer;
     Canvas cardLayer;
     Card currentCard;

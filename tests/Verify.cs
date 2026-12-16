@@ -9,6 +9,7 @@ using System.Windows.Media.Imaging;
 class Verify {
     [STAThread] static int Main(string[] args){
 #if !STORE
+        if(args.Length==1 && args[0]=="--feeds")return Clock.VerifyFeeds();
         if(args.Length==2) return Clock.VerifyRestart(args);
 #endif
         try{new Application();Clock.VerifyRelease();return 0;}
@@ -167,7 +168,7 @@ partial class Clock {
         Press(board.Children.OfType<Button>().Single(b=>System.Windows.Automation.AutomationProperties.GetName(b)=="Edit dashboard"));
         Require(Editing && cardLayer.Children.Count==11,"Edit button");
         RenderBoard(Path.Combine(dist,"editor.png"));
-        foreach(Card card in Enum.GetValues(typeof(Card))){
+        foreach(Card card in draft.Keys.ToArray()){
             var before=draft[card];
             var resized=SnapRect(before,-36,-24,1,1,false);
             Require(DropCard(card,resized,false),"Resize "+card);
@@ -202,6 +203,101 @@ partial class Clock {
         Preset(0);
         Require(!opt.freeform && opt.positions.Count==11,"Keep custom layout");
     }
+    internal static int VerifyFeeds(){
+        // Explicit network smoke test with public examples and no account credentials.
+        var report=new System.Collections.Generic.List<string>();
+        int failures=0;
+        foreach(var card in new[]{Card.Currency,Card.News,Card.Sports,Card.Cricket,Card.Watch,Card.Memories,Card.GitHub,Card.Pulse}){
+            try{
+                string input=card==Card.GitHub?"octocat":card==Card.Pulse?"dotnet/runtime":DefaultInput(card);
+                var rows=LoadFeed(card,input,Now,false).GetAwaiter().GetResult();
+                Require(rows.Any(r=>!String.IsNullOrWhiteSpace(r.title)),"Empty response");
+                if(card==Card.Watch)Require(rows.Any(r=>r.source.StartsWith("Apple")) && rows.Any(r=>r.source.StartsWith("TVmaze")),"Movie or TV source missing");
+                report.Add(card+" "+rows.Count+" items"+(card==Card.GitHub?" "+rows.First().detail:""));
+            }catch(Exception ex){report.Add(card+" "+ex.GetBaseException().Message);failures++;}
+        }
+        File.WriteAllLines(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"feeds.log"),report);
+        return failures;
+    }
+    void VerifyWidgets(string dist){
+        var original=opt;
+        opt=new Options{layout=3,cardOpacity=1};
+        Require(AllIds.Distinct().Count()==42 && AllIds.Count(Enabled)==11,"Existing layout stays unchanged");
+        Require(Extras.All(x=>cardNames[(int)x.id]==x.title),"Catalog order");
+        foreach(var x in Extras){
+            opt.hidden=widgetIds;opt.added=new[]{x.id.ToString()};Draw(Now);
+            Require(cardLayer.Children.Count==1 && surfaces[x.id].Children.Count>3,"Solo "+x.id);
+            ContextFor(x.id);
+            Require(!SetWidgets(opt.added,false),"Keep only widget "+x.id);
+        }
+        SetWidgets(AllIds.ToArray(),true);
+        for(int i=0;i<splits.Length;i++){
+            Preset(i);
+            Require(cardLayer.Children.Count==40 && cardLayer.Children.Cast<Border>().All(b=>b.Height>0),"Full preset "+i);
+            StartEdit();
+            Require(draft.Count==42 && draft.All(p=>Fits(draft,p.Key,p.Value)),"Full edit "+i);
+            FinishEdit(false);
+        }
+        Preset(5);
+        opt.data["Tasks"]="! Review release\nWrite notes";
+        opt.data["Habits"]="Evening walk";
+        opt.data["Agenda"]=DayKey(Now.AddDays(1))+" 10:00 | Design review | https://example.org";
+        opt.data["Notes"]="Check the launch checklist and send the updated mockups.";
+        opt.data["growth"]="6";
+        opt.hidden=widgetIds;
+        opt.added=new[]{"World","Tasks","Agenda","Notes","Habits","Games","Garden","Sky","Ambient","Meeting","Discovery","Work"};
+        opt.dashboard.widths=new[]{25,25,25,25};
+        for(int k=0;k<opt.added.Length;k++)opt.dashboard.columns[opt.added[k]]=k%4;
+        Draw(Now);
+        Press(surfaces[Card.Tasks].Children.OfType<Button>().First());
+        Require(Number("growth")==7,"Garden credit");
+        Press(surfaces[Card.Tasks].Children.OfType<Button>().First());
+        Press(surfaces[Card.Tasks].Children.OfType<Button>().First());
+        Require(Number("growth")==7,"No duplicate growth");
+        Require(ParseEvent(ReadValue("Agenda"))!=null && ParseEvent("bad")==null,"Agenda parsing");
+        Require(Headlines("<rss><channel><item><title>A</title><link>https://example.org</link></item><item><title>B</title><link>file:///a</link></item></channel></rss>","https://example.org").Count()==1,"Feed links");
+        Require(ValidInput(Card.Currency,"1 USD PKR") && !ValidInput(Card.Currency,"1 ../ USD"),"Rates");
+        for(int i=0;i<5;i++)using(var sound=Landscape(i))Require(sound.Length==44+22050*24,"Audio "+i);
+        days.sunrise=days.time.Select(d=>d+"T06:54").ToArray();
+        days.sunset=days.time.Select(d=>d+"T17:03").ToArray();
+        UpdateCard(Card.Sky);
+        RenderBoard(Path.Combine(dist,"widgets.png"));
+        var saved=json.Deserialize<Options>(File.ReadAllText(settings));
+        Require(saved.added.Length==12 && saved.data["growth"]=="7","Persist widgets");
+        OpenSettings();
+        Exception failure=null;
+        Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle,new Action(()=>{
+            var gallery=Application.Current.Windows.OfType<Window>().First(w=>w.Title.Contains("gallery"));
+            try{
+                var root=(DockPanel)gallery.Content;
+                var tiles=(WrapPanel)((ScrollViewer)root.Children[1]).Content;
+                Require(tiles.Children.Count==42,"Gallery count");
+                var filters=(DockPanel)((StackPanel)root.Children[0]).Children.OfType<DockPanel>().Single();
+                ((TextBox)filters.Children[2]).Text="garden";
+                Require(tiles.Children.Count==1,"Gallery search");
+                var row=(DockPanel)((StackPanel)((Border)tiles.Children[0]).Child).Children[1];
+                Press((Button)row.Children[0]);
+                Require(!Enabled("Garden"),"Gallery remove");
+                ((TextBox)filters.Children[2]).Text="";
+                ((ComboBox)filters.Children[0]).SelectedIndex=6;
+                Require(tiles.Children.Count==7,"Signature category");
+                root.UpdateLayout();
+                var shot=new RenderTargetBitmap((int)root.ActualWidth,(int)root.ActualHeight,96,96,System.Windows.Media.PixelFormats.Pbgra32);
+                var canvas=new System.Windows.Media.DrawingVisual();
+                using(var dc=canvas.RenderOpen()){
+                    var rect=new Rect(0,0,shot.PixelWidth,shot.PixelHeight);
+                    dc.DrawRectangle(gallery.Background,null,rect);
+                    dc.DrawRectangle(new System.Windows.Media.VisualBrush(root),null,rect);
+                }
+                shot.Render(canvas);
+                var png=new PngBitmapEncoder();
+                png.Frames.Add(BitmapFrame.Create(shot));
+                using(var output=File.Create(Path.Combine(dist,"gallery.png")))png.Save(output);
+            }catch(Exception ex){failure=ex;}finally{gallery.Close();}
+        }));
+        Gallery();settingsWindow.Close();if(failure!=null)throw failure;
+        opt=original;Draw(Now);
+    }
     internal static void VerifyRelease(){
         var dist=AppDomain.CurrentDomain.BaseDirectory;
         var stage=Path.Combine(folder,"staged");
@@ -226,6 +322,7 @@ partial class Clock {
             Require(w.cardLayer.Children.Count==9,"Legacy layout");
             w.VerifySettings(dist);
             w.VerifyLayouts(dist);
+            w.VerifyWidgets(dist);
 #if STORE
             w.Width=1920;w.Height=1080;
             w.Preset(0);

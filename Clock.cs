@@ -30,6 +30,8 @@ partial class Clock : Window {
         public LayoutOptions dashboard=new LayoutOptions();
         public City city=Lahore();
         public string[] hidden;
+        public string[] added=new string[0];
+        public System.Collections.Generic.Dictionary<string,string> data=new System.Collections.Generic.Dictionary<string,string>();
 #if !STORE
         public bool autoUpdate=true;
         public long lastUpdateCheck;
@@ -56,6 +58,7 @@ partial class Clock : Window {
         public string time {get;set;}
     }
     public class Forecast {
+        public string[] sunrise {get;set;} public string[] sunset {get;set;}
         public string[] time {get;set;}
         public int[] weather_code {get;set;}
         public double[] temperature_2m_max {get;set;} public double[] temperature_2m_min {get;set;}
@@ -141,12 +144,13 @@ partial class Clock : Window {
         CheckDisplay();
         DateTime now=Now;
         Sample(now);
+        TickWidgets();
 #if !STORE
         if(counter%3600==1) CheckUpdates(false);
 #endif
         if(now.ToString("yyyyMMddHHmm")!=last) Draw(now);
         if(WantsPrayer && prayerDay!=now.Date && DateTime.UtcNow>=retry) FetchPrayers(now.Date);
-        if(WantsWeather && !busy && (DateTime.UtcNow>=next || (!failed && observed.Date!=now.Date))) Refresh();
+        if((WantsWeather || (opt.layout==3 && Enabled("Sky"))) && !busy && (DateTime.UtcNow>=next || (!failed && observed.Date!=now.Date))) Refresh();
     }
     double dpi=1;
     static Forms.Screen FirstDisplay(Forms.Screen[] screens){
@@ -223,6 +227,8 @@ partial class Clock : Window {
     }
     void NormalizeAppearance(){
         opt.opacity=Math.Max(0,Math.Min(1,opt.opacity));
+        if(opt.added==null)opt.added=new string[0];
+        if(opt.data==null)opt.data=new System.Collections.Generic.Dictionary<string,string>();
         if(opt.positions==null)opt.positions=new System.Collections.Generic.Dictionary<string,double[]>();
         if(opt.cardOpacities==null) opt.cardOpacities=new System.Collections.Generic.Dictionary<string,double>();
         if(opt.cardColors==null) opt.cardColors=new System.Collections.Generic.Dictionary<string,string>();
@@ -260,7 +266,8 @@ partial class Clock : Window {
             if(awaitingDisplay || e.Button==Forms.MouseButtons.Right) Menu();
             else { Show(); Activate(); }
         }));
-        Closed+=(s,e)=>{ if(settingsWindow!=null && settingsWindow.Owner==null) settingsWindow.Close(); timer.Stop(); if(boardStarted) StoreActivity(); tray.Dispose(); trayIcon.Dispose(); iconStream.Dispose(); };
+        IsVisibleChanged+=(s,e)=>{if(!IsVisible)StopWidgets();else RefreshExtras();};
+        Closed+=(s,e)=>{ if(settingsWindow!=null && settingsWindow.Owner==null) settingsWindow.Close(); timer.Stop(); StopWidgets(); if(boardStarted) StoreActivity(); tray.Dispose(); trayIcon.Dispose(); iconStream.Dispose(); };
         timer.Tick+=(s,e)=>{if(!boardStarted) CheckDisplay(); else Tick();};
         Loaded+=(s,e)=>{ if(boardStarted) return; boardStarted=true; Save(); InitBoard(); Tick(); };
     }
