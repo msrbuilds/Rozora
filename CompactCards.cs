@@ -15,7 +15,7 @@ partial class Clock {
         double aspect=width/height;
         bool small=width*DisplayScale<540 || height*DisplayScale<245;
         if(!small && aspect>=1.4 && aspect<=2.15)return false;
-        if(!small && (card==Card.Clock || card==Card.Weather || card==Card.Azan))return false;
+        if(!small && (card==Card.Clock || card==Card.Weather))return false;
         widget.Width=556;
         widget.Height=Limit(556/aspect,224,640);
         if(card>Card.Azan){
@@ -23,7 +23,7 @@ partial class Clock {
             body.Tag=card;
             body.Height=widget.Height;
             CompactExtra(card,body);
-        }else if(card==Card.Clock || card==Card.Weather || card==Card.Azan){
+        }else if(card==Card.Clock || card==Card.Weather){
             var old=face;var previous=currentCard;
             face=widget;BeginCard(card);
             try{
@@ -207,24 +207,7 @@ partial class Clock {
             Label(now.ToString("dddd, d MMMM yyyy",CultureInfo.InvariantCulture),10,h*.74,536,h*.24,32,ink,false,true);
             return;
         }
-        if(card==Card.Azan){
-            bool list=h>=344;
-            int head=Math.Min(58,h/4);
-            Label("AZAN TIMES",16,0,186,head,26,accent,true);
-            Label(MethodLabel,205,0,335,head,24,muted,false,true);
-            if(prayerDay!=now.Date){Label(requesting?"Updating…":"Prayer times unavailable",12,head,532,h-head,28,muted,false,true);return;}
-            int upcoming=Array.FindIndex(times,t=>t>now);
-            double step=(h-head-6)/(list?5.0:1);
-            for(int i=0;i<5;i++){
-                double x=list?16:8+i*108,y=head+(list?i*step:0);
-                bool active=i==upcoming;
-                if(active)Put(new Border{Width=list?524:106,Height=step-2,Background=Paint(accent),Opacity=.14,CornerRadius=new CornerRadius(12)},x,y);
-                Label(prayers[i],x,y,list?240:106,list?step:step*.42,list?31:24,active?accent:muted,true,true);
-                var time=times[i].ToString(opt.military?"HH:mm":"h:mm tt",CultureInfo.InvariantCulture);
-                Label(time,list?270:x+3,list?y:y+step*.4,list?254:100,list?step:step*.56,list?34:24,active?accent:ink,true,true);
-            }
-            return;
-        }
+        if(card==Card.Azan){PrayerContent(now,556,h);return;}
         string glyph;
         var condition=Condition(out glyph);
         int header=Math.Min(76,h/4);

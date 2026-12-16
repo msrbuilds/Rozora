@@ -118,7 +118,7 @@ partial class Clock {
         header.Children.Add(CopyText("Previews use sample data. Choose Add to show a widget on your dashboard.",14,"#52687B"));
         var filters=new DockPanel{Margin=new Thickness(0,13,0,16)};
         header.Children.Add(filters);
-        var category=new ComboBox{Width=192,Padding=new Thickness(8)};
+        var category=new ComboBox{Width=208,Padding=new Thickness(8)};
         var groups=new[]{"All widgets","On dashboard","Essentials"}.Concat(Extras.Select(x=>x.category).Distinct()).ToArray();
         foreach(var group in groups)category.Items.Add(new ComboBoxItem{Content=group});
         category.SelectedIndex=0;
@@ -165,7 +165,8 @@ partial class Clock {
             Func<Extra,int,bool> belongs=(x,i)=>i==0 || (i==1?Enabled(x.id.ToString()):x.category==groups[i]);
             for(int i=0;i<groups.Length;i++){
                 var option=(ComboBoxItem)category.Items[i];
-                option.Content=groups[i]+" ("+matches.Count(x=>belongs(x,i))+")";
+                var group=i<2?catalog:catalog.Where(x=>x.category==groups[i]).ToArray();
+                option.Content=groups[i]+" ("+group.Count(x=>Enabled(x.id.ToString()))+"/"+group.Length+")";
             }
             foreach(var item in matches.Where(x=>belongs(x,category.SelectedIndex))){
                 var id=item.id.ToString();

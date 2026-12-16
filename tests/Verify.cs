@@ -338,21 +338,25 @@ partial class Clock {
                 var dropdown=(ComboBox)filters.Children[0];
                 Func<int,string> option=i=>(string)((ComboBoxItem)dropdown.Items[i]).Content;
                 Require(Enumerable.Range(0,dropdown.Items.Count).Select(option).SequenceEqual(new[]{
-                    "All widgets (42)","On dashboard (12)","Essentials (11)","Utility (8)","Productivity (8)","Entertainment (8)","Signature (7)"}),"Category counts");
+                    "All widgets (12/42)","On dashboard (12/42)","Essentials (0/11)","Utility (1/8)","Productivity (5/8)","Entertainment (3/8)","Signature (3/7)"}),"Category counts");
                 ((TextBox)filters.Children[2]).Text="garden";
-                Require(option(0)=="All widgets (1)" && option(2)=="Essentials (0)" && option(6)=="Signature (1)","Search category counts");
+                Require(option(0)=="All widgets (12/42)" && option(2)=="Essentials (0/11)" && option(6)=="Signature (3/7)","Search category counts");
                 dropdown.SelectedIndex=1;
                 Require(tiles.Children.Count==1 && count.Text=="1 of 42 widgets  ·  12 on dashboard","Gallery search");
                 var row=(DockPanel)((StackPanel)((Border)tiles.Children[0]).Child).Children[1];
                 Press((Button)row.Children[0]);
                 Require(!Enabled("Garden") && count.Text.EndsWith("11 on dashboard"),"Gallery remove");
-                Require(dropdown.SelectedIndex==1 && option(1)=="On dashboard (0)","Live dashboard category count");
+                Require(dropdown.SelectedIndex==1 && option(1)=="On dashboard (11/42)" && option(6)=="Signature (2/7)","Live dashboard category count");
                 ((TextBox)filters.Children[2]).Text="no matching widget";
                 Require(count.Text.StartsWith("0 of 42 widgets"),"Empty search count");
                 ((TextBox)filters.Children[2]).Text="";
-                Require(option(1)=="On dashboard (11)" && tiles.Children.Count==11,"Restore category counts");
+                Require(option(1)=="On dashboard (11/42)" && tiles.Children.Count==11,"Restore category counts");
                 dropdown.SelectedIndex=6;
                 Require(tiles.Children.Count==7 && count.Text=="7 of 42 widgets  ·  11 on dashboard","Signature category");
+                ((TextBox)filters.Children[2]).Text="garden";
+                Press((Button)((DockPanel)((StackPanel)((Border)tiles.Children[0]).Child).Children[1]).Children[0]);
+                Require(option(6)=="Signature (3/7)" && dropdown.SelectedIndex==6,"Restore active category count");
+                ((TextBox)filters.Children[2]).Text="";
                 root.UpdateLayout();
                 var shot=new RenderTargetBitmap((int)root.ActualWidth,(int)root.ActualHeight,96,96,System.Windows.Media.PixelFormats.Pbgra32);
                 var canvas=new System.Windows.Media.DrawingVisual();
@@ -369,6 +373,25 @@ partial class Clock {
         }));
         Gallery();settingsWindow.Close();if(failure!=null)throw failure;
         opt=original;Draw(Now);
+    }
+    void VerifyWidePrayer(string dist){
+        opt=new Options{layout=3,freeform=true,cardOpacity=1,hidden=widgetIds.Where(x=>x!="Azan").ToArray()};
+        Width=2520;Height=1418;
+        opt.positions["Azan"]=new[]{0d,0d,1256d,174d};
+        Draw(Now);
+        var board=(Canvas)((Viewbox)foregroundLayer).Child;
+        var card=board.Children.OfType<Canvas>().Single(x=>Equals(x.Tag,Card.Azan));
+        var names=card.Children.OfType<Grid>().Where(g=>prayers.Contains(CardText(g).Text)).ToArray();
+        Require(names.Length==5 && card.Width*((System.Windows.Media.ScaleTransform)card.RenderTransform).ScaleX>1250,"Wide prayer card fills slot");
+        Require(Canvas.GetLeft(names.First())<card.Width*.04 && Canvas.GetLeft(names.Last())+names.Last().Width>card.Width*.96,"Prayers span both edges");
+        board.Children.Remove(card);card.RenderTransform=System.Windows.Media.Transform.Identity;
+        var view=new Border{Background=Paint(panelColor),CornerRadius=new CornerRadius(20),Child=new Viewbox{Child=card}};
+        var size=new Size(1256,174);
+        view.Measure(size);view.Arrange(new Rect(size));view.UpdateLayout();
+        var bmp=new RenderTargetBitmap(1256,174,96,96,System.Windows.Media.PixelFormats.Pbgra32);
+        bmp.Render(view);
+        var png=new PngBitmapEncoder();png.Frames.Add(BitmapFrame.Create(bmp));
+        using(var file=File.Create(Path.Combine(dist,"wide-azan.png")))png.Save(file);
     }
     void VerifySmallCards(string dist){
         opt=new Options{layout=3,freeform=true,cardOpacity=1,outlook=true};
@@ -506,7 +529,7 @@ partial class Clock {
 
 #endif
             var compact=new Clock(true){days=w.days,weather=w.weather,observed=w.observed,prayerDay=w.prayerDay,times=w.times,claude=w.claude,codex=w.codex,claudeAt=w.claudeAt,codexAt=w.codexAt,grok=w.grok};
-            compact.VerifySmallCards(dist);compact.Close();
+            compact.VerifyWidePrayer(dist);compact.VerifySmallCards(dist);compact.Close();
             w.Close();
         }finally{Directory.Delete(folder,true);}
     }
