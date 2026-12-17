@@ -57,5 +57,31 @@ try {
         if(Test-Path dist\failure.txt){Get-Content dist\failure.txt}
         throw 'Verification failed'
     }
+    # Only promote the portable executable after the complete package passes.
+    if ($env:GITHUB_ACTIONS -ne 'true') {
+        $exe = Get-Item -LiteralPath 'dist\rozora.exe'
+        $expected = (Get-FileHash -LiteralPath $exe.FullName).Hash
+        $targets = @('rozora.exe')
+        if (Test-Path -LiteralPath 'Updated.exe') { $targets += 'Updated.exe' }
+        foreach ($name in $targets) {
+            $target = Join-Path $PSScriptRoot $name
+            if ((Test-Path -LiteralPath $target) -and (Get-FileHash -LiteralPath $target).Hash -eq $expected) { continue }
+            $stage = Join-Path $exe.DirectoryName ([guid]::NewGuid().ToString() + '.exe')
+            try {
+                Copy-Item -LiteralPath $exe.FullName -Destination $stage
+                if ((Get-FileHash -LiteralPath $stage).Hash -ne $expected) { throw 'Copy verification failed' }
+                if (Test-Path -LiteralPath $target) {
+                    [IO.File]::Replace($stage, $target, [NullString]::Value)
+                } else {
+                    [IO.File]::Move($stage, $target)
+                }
+                Write-Output "Updated $name to v$version"
+            } catch {
+                throw "Could not refresh $target. Close any running copy and retry. $($_.Exception.Message)"
+            } finally {
+                if (Test-Path -LiteralPath $stage) { Remove-Item -LiteralPath $stage }
+            }
+        }
+    }
     Write-Output "Verified Rozora v$version  $hash"
 } finally { Pop-Location }
