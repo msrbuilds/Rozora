@@ -48,6 +48,14 @@ h3{font-size:22px;letter-spacing:-.035em;margin:16px 0 12px}
 .options{gap:6px;margin-top:22px;flex-wrap:wrap}
 .options button{font-size:14px;border-radius:10px;padding:11px 15px;border:1px solid #c8deda}
 .options button[aria-pressed=true]{background:#0d2639;color:white;border-color:#0d2639}
+#github-activity{align-items:center;border-bottom:1px solid var(--line)}
+.guide{margin-top:22px;color:#00685d}
+.github-demo{min-width:0;text-align:center;background:#eff8f7;border-radius:24px;padding:clamp(14px,3vw,36px)}
+.github-demo .options{justify-content:center;margin:0 0 20px}
+.github-demo img{width:100%;border-radius:16px;box-shadow:0 12px 24px #092e4026}
+.github-demo img[hidden]{display:none}
+.github-demo small{display:block;color:#425c70;margin-top:20px}
+@media(max-width:440px){.github-demo .options button{font-size:13px;padding:10px 7px}}
 .scene{display:grid;place-items:center;background:url(/valley.webp) center/cover;border-radius:24px;height:450px;padding:28px}
 .scene img{max-height:370px;filter:drop-shadow(0 10px 20px #08233542)}
 details{border-bottom:1px solid var(--line)}

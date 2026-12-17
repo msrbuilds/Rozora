@@ -496,6 +496,10 @@ partial class Clock {
         Example(Card.Currency,"280.00 PKR","1 USD","ExchangeRate-API");
         Example(Card.Memories,"1969 · The first crewed Moon landing","History","Wikipedia");
         foreach(var f in feeds.Values){f.rows[0].url="https://example.org";f.rows.Add(f.rows[0]);}
+        var github=feeds[Card.GitHub];
+        github.updated=DateTime.Today.AddHours(10).AddMinutes(24).ToUniversalTime();
+        github.rows[1]=new Story("Keep the forecast visible on smaller screens","Open issue · dashboard #24","GitHub","https://example.org/issues/24");
+        github.rows.Add(new Story("Improve keyboard navigation","Open PR · dashboard #31","GitHub","https://example.org/pull/31"));
         foreach(var size in new[]{new Size(566,450),new Size(310,135),new Size(250,250),new Size(390,215),new Size(488,265),
             new Size(610,210),new Size(720,200),new Size(1256,174),new Size(2100,135)}){
             bool wide=size.Width>=600;
@@ -542,6 +546,20 @@ partial class Clock {
                     Require(!controls.Any(other=>other!=b && Overlap(r,new Rect(Canvas.GetLeft(other),Canvas.GetTop(other),other.Width,other.Height))),"Action overlap "+c);
                 }
                 board.Children.Remove(card);card.RenderTransform=System.Windows.Media.Transform.Identity;
+                if(c==Card.GitHub && size.Width==488){
+                    var frame=new Border{Background=Paint(panelColor),Child=new Viewbox{Child=card}};
+                    foreach(var name in new[]{"summary","issue","pr"}){
+                        frame.Measure(size);frame.Arrange(new Rect(size));frame.UpdateLayout();
+                        var shot=new RenderTargetBitmap(976,530,192,192,System.Windows.Media.PixelFormats.Pbgra32);
+                        shot.Render(frame);
+                        var png=new PngBitmapEncoder();
+                        png.Frames.Add(BitmapFrame.Create(shot));
+                        using(var file=File.Create(Path.Combine(dist,"github-"+name+".png")))png.Save(file);
+                        github.index=(github.index+1)%github.rows.Count;
+                        UpdateCard(c);
+                    }
+                    ((Viewbox)frame.Child).Child=null;
+                }
                 sheet.Children.Add(new Border{Background=Paint(panelColor),Margin=new Thickness(5),CornerRadius=new CornerRadius(13),Child=new Viewbox{Child=card}});
                 if(sheet.Children.Count==columns*7){
                     if(!wide || size.Width==1256 || size.Width==720)

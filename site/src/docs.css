@@ -58,4 +58,4 @@ figcaption{font-size:12px}
 }
 .duo{grid-template-columns:repeat(2,minmax(0,1fr))}
 #editor .gallery{grid-template-columns:1fr}
-@media(max-width:600px){.duo{grid-template-columns:1fr}}
+@media(max-width:600px){.duo,#github .gallery{grid-template-columns:1fr}}

@@ -21,13 +21,26 @@ const sections = [
   },
   {
     id:'gallery',title:'Widget gallery',
-    text:'Press F10 with Rozora focused, then choose Widgets → Browse widget gallery. You can also right-click empty dashboard space and select Widget gallery. The 31 new widgets start off.',
+    text:'Press F10 with Rozora focused, then choose Widgets → Browse widget gallery. You can also right-click empty dashboard space and select Widget gallery. Both editions include 42 widgets. The 31 optional widgets stay off until you add them, so updating preserves your layout.',
     items:[
       ['Find a widget','Search by name or choose a category. Signature (3/7) means three of seven are on your dashboard. Search filters the previews without changing category totals.'],
       ['Add or remove','Choose Add, then configure the card on your dashboard. Remove hides it and keeps its settings. Choose On dashboard to see active widgets.'],
       ['Resize a card','In Edit, drag a corner and release it. Wide cards spread readings across the available width. Compact cards reduce padding and rearrange controls.']
     ],
     images:[['docs/gallery','Signature widgets and active counts']]
+  },
+  {
+    id:'github',title:'GitHub activity',
+    text:'In v1.2.2, GitHub activity shows open issues and pull requests (PRs) alongside a 28-day activity chart. Open the widget gallery, choose Productivity and add GitHub activity. Public activity works without a token.',
+    items:[
+      ['Choose an account','Select Edit on the card and enter a GitHub username or organization name, such as msrbuilds. Leave out the @ sign, URL and repository name. Rozora detects the account type.'],
+      ['Personal profiles','Counts include open public issues and PRs authored by that user, including work in other people’s repositories. The chart shows contributions when available and otherwise uses recent public events.'],
+      ['Organizations','Counts cover open issues and PRs across the organization’s public repositories. The chart uses up to 100 recent public events from the last 28 days. A busy organization may have more activity than the chart shows.'],
+      ['Browse issues and PRs','Select Next to cycle through up to five recently updated open issues and five open PRs. The card alternates between them and shows the repository and item number. Open takes you to that item on GitHub. On the overview it opens the account page.'],
+      ['Missing activity','The card refreshes about every 10 minutes. If a count says unavailable, GitHub did not return that search result. Check the account name and connection, then allow time for another refresh. A zero count means the search found no matching open items.'],
+      ['Optional notifications','For your own notifications, set the ROZORA_GITHUB_TOKEN environment variable with a token that can read notifications. Restart Rozora and select Alerts. Select Mute to turn them off. The token is used only for notifications and does not add private issues to the counts.']
+    ],
+    images:[['docs/github-summary','Overview with open counts and activity'],['docs/github-issue','Issue title, repository and number'],['docs/github-pr','Pull request ready to open on GitHub']]
   },
   {
     id:'monitors',title:'System and network monitors',
@@ -47,7 +60,7 @@ const sections = [
       ['Utility','Set World clocks with one time zone per line, such as Asia/Karachi. Add local shortcuts to Quick launcher, check Battery & devices or Storage monitor, or enter 25 USD PKR in Currency converter. Clipboard manager requires Start capture. Pin only text you want saved.'],
       ['Productivity','Enter one item per line in Today’s tasks, Habit tracker or Work sessions. Prefix priority tasks with !. Sticky notes, Break reminder and Event countdown help organize the day.'],
       ['Calendar & agenda','Enter 2027-05-12 14:30 | Design review | https://example.org/meeting on one line. Times follow your dashboard city. The optional link appears in Meeting Mode. Event countdown uses a separate list in the same format.'],
-      ['Developer tools','Enter a username or organization name for GitHub activity or owner/repository for Developer Pulse. Open issue and pull request counts cover public items authored by the user or hosted in the organization’s repositories. Select Next to browse up to five recently updated items of each kind, then Open to view one on GitHub. For optional alerts, set ROZORA_GITHUB_TOKEN with notifications read access, restart and choose Alerts.'],
+      ['Developer Pulse','Enter a public repository in owner/repository format, such as msrbuilds/Rozora, to follow GitHub Actions runs and deployments. For account-wide issues and pull requests, add GitHub activity instead.'],
       ['Entertainment','Choose a local folder for Photo frame, start Ambient sounds or analyze playback with Audio visualizer. Try Mini games or Daily discovery. Follow Live sports, Movie & TV tracker or up to five HTTPS RSS or Atom feeds in News feed.'],
       ['Signature','Finish tasks and focus sessions to grow Desk Garden. On This Day matches local photos by modification date. Sky Watch shows daylight and lunar phase. Cricket Companion prioritizes Pakistan matches.']
     ],
@@ -185,7 +198,7 @@ const sections = [
 <head>
 <meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>Settings and setup guide · Rozora for Windows 11</title>
-<meta name="description" content="Explore every Rozora setting with screenshots, from the setup wizard and card colors to AI usage, Outlook and updates."/>
+<meta name="description" content="Set up Rozora for Windows 11, explore 42 widgets and follow screenshot guides for GitHub issues, pull requests, Outlook, AI usage and dashboard layouts."/>
 <link rel="canonical" href={new URL('/docs/',Astro.site)}/><link rel="icon" href="/Rozora.png"/>
 <meta property="og:image" content={new URL('/social-preview.png',Astro.site)}/>
 </head>

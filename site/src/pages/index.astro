@@ -6,6 +6,11 @@ import '../style.css';
 const repo='https://github.com/msrbuilds/Rozora';
 const store="https://apps.microsoft.com/detail/9N9LBQTR4HFB";
 const download=repo+'/releases/latest/download/Rozora-win-x64.zip';
+const githubViews=[
+ ['summary','Overview','Two open issues, three pull requests and a 28-day contribution history'],
+ ['issue','Issue','Open issue 24 in dashboard about the forecast on small screens'],
+ ['pr','Pull request','Open pull request 31 in dashboard about keyboard navigation']
+];
 const features=[
  [CloudSun,'Time & weather','Set your city for local time, current conditions and a seven-day forecast with daily highs and lows.'],
  [ChartNoAxesColumn,'AI usage limits','See Codex, Claude and Grok Bot usage and reset countdowns when their local reports provide them.'],
@@ -32,7 +37,7 @@ const faqs=[
  ['How do updates work?', 'Microsoft Store manages updates for Store installations. For portable copies, choose Settings → Updates → Check for updates or enable daily checks. Rozora checks GitHub Releases, asks before installing and verifies the ZIP against GitHub’s SHA-256 digest.']
 ];
 const title='Rozora — Desktop dashboard for Windows 11';
-const description='Bring weather, focus sessions, music, prayer times and AI usage together on a customizable Windows 11 dashboard.';
+const description='Build a Windows 11 dashboard with 42 widgets for weather, focus sessions, music, prayer times, GitHub issues, pull requests and AI usage.';
 ---
 <!doctype html>
 <html lang="en">
@@ -53,19 +58,31 @@ const description='Bring weather, focus sessions, music, prayer times and AI usa
 <button id="menu" aria-expanded="false" aria-controls="links" aria-label="Toggle navigation"><Menu/></button>
 </header>
 <section class="hero">
-<a class="version" href={repo+'/releases/latest'}><i></i>Windows 11 · Free and open source <ArrowUpRight size={14}/></a>
+<a class="version" href="#github-activity"><i></i>v1.2.2 · GitHub issues and PRs <ArrowRight size={14}/></a>
 <h1>Your day, <span>at a glance.</span></h1>
-<p>Choose from 42 widgets for your Windows desktop. Keep tasks, system stats, weather and music in view while you work.</p>
-<div class="actions"><a href={store}><img src="/store-badge.svg" width="205" height="56" alt="Get it from Microsoft Store"/></a><a class="btn light" href={download}><Download size={18}/>Portable ZIP</a></div>
+<p>Choose from 42 widgets for your Windows 11 desktop. Keep tasks, system stats, weather and music in view. Free and open source.</p>
+<div class="actions"><a href={store}><img src="/store-badge.svg" width="205" height="56" alt="Get it from Microsoft Store"/></a><a class="btn light" href={download}><Download size={18}/>Portable ZIP · v1.2.2</a></div>
 <button id="dashboard" aria-label="Enlarge dashboard screenshot"><img src="/Lahore6.png" width="1680" height="945" fetchpriority="high" alt="Rozora dashboard with clock, weather, prayer times, Spotify, focus timer and AI usage using sample data"/><span><Expand size={19}/></span></button>
 </section>
 </div>
+<section id="github-activity" class="wrap block split">
+<div><b><a href={repo+'/releases/tag/v1.2.2'}>New in v1.2.2 <ArrowUpRight size={15}/></a></b>
+<h2>Track GitHub issues and pull requests.</h2>
+<p>Follow a personal profile or an organization. See open counts beside 28 days of activity, then browse recent issues and pull requests and open one on GitHub.</p>
+<a class="guide" href="/docs/#github">Set up GitHub activity <ArrowRight size={17}/></a></div>
+<div class="github-demo">
+<div class="options" role="group" aria-label="GitHub activity preview">
+{githubViews.map(([id,label],i)=><button data-view={id} aria-pressed={i===0}>{label}</button>)}
+</div>
+{githubViews.map(([id,,alt],i)=><img data-example={id} hidden={i!==0} src={'/docs/github-'+id+'.png'} width="976" height="530" alt={alt} loading="lazy"/>)}
+<small>Sample data · Select a view to explore the widget</small>
+</div></section>
 <section id="features" class="wrap block">
 <b>Features</b><h2>See what matters to you.</h2>
 <div class="grid">{features.map(([Icon,title,body])=><article><Icon size={26}/><h3>{title}</h3><p>{body}</p></article>)}</div>
 </section>
 <section id="layouts" class="wrap block">
-<b>New in v1.2.0</b><h2>Explore 31 new widgets.</h2>
+<b>Widget gallery</b><h2>Explore all 42 widgets.</h2>
 <div class="tour">
 <div>{tour.map(([src,title,body],i)=><button data-shot={'/docs/'+src+'.png'} aria-pressed={i===0}><strong>{title}</strong><span>{body}</span></button>)}
 <a href="/docs/#gallery">Read the widget guide <ArrowRight size={16}/></a></div>
@@ -105,7 +122,11 @@ document.querySelectorAll<HTMLButtonElement>('#dashboard,#preview').forEach(btn=
 });
 dialog.addEventListener('click',()=>dialog.close());
 const clock=document.querySelector<HTMLImageElement>('#clock')!;
-document.querySelectorAll<HTMLButtonElement>('.options button').forEach(btn=>btn.addEventListener('click',()=>{
+document.querySelectorAll<HTMLButtonElement>('[data-view]').forEach(btn=>btn.addEventListener('click',()=>{
+ document.querySelectorAll('[data-view]').forEach(el=>el.setAttribute('aria-pressed',String(el===btn)));
+ document.querySelectorAll<HTMLImageElement>('[data-example]').forEach(img=>img.hidden=img.dataset.example!==btn.dataset.view);
+}));
+document.querySelectorAll<HTMLButtonElement>('#clock-layouts .options button').forEach(btn=>btn.addEventListener('click',()=>{
  btn.parentElement!.querySelectorAll('button').forEach(el=>el.setAttribute('aria-pressed',String(el===btn)));
  const layout=document.querySelector<HTMLButtonElement>('[data-layout][aria-pressed=true]')!;
  const theme=document.querySelector<HTMLButtonElement>('[data-theme][aria-pressed=true]')!;
