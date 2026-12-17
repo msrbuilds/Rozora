@@ -48,6 +48,11 @@ h3{font-size:22px;letter-spacing:-.035em;margin:16px 0 12px}
 .options{gap:6px;margin-top:22px;flex-wrap:wrap}
 .options button{font-size:14px;border-radius:10px;padding:11px 15px;border:1px solid #c8deda}
 .options button[aria-pressed=true]{background:#0d2639;color:white;border-color:#0d2639}
+#desktop-freedom{align-items:center;border-bottom:1px solid var(--line)}
+.floating-clocks{display:grid;gap:16px;background:linear-gradient(135deg,#def7f3,#e8edfa);border-radius:24px;padding:6%}
+.floating-clocks img{width:68%;height:auto;filter:drop-shadow(0 10px 12px #092e4026)}
+.floating-clocks img:last-child{justify-self:end}
+@media(max-width:520px){.floating-clocks img{width:85%}}
 #github-activity{align-items:center;border-bottom:1px solid var(--line)}
 .guide{margin-top:22px;color:#00685d}
 .github-demo{min-width:0;text-align:center;background:#eff8f7;border-radius:24px;padding:clamp(14px,3vw,36px)}

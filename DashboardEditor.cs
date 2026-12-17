@@ -15,7 +15,8 @@ partial class Clock {
     bool dragging;
     bool Editing { get{return draft!=null;} }
     bool Freeform { get{return opt.layout==3 && (Editing||opt.freeform);} }
-    string CardLabel(Card c){return Freeform && c==Card.Clock?"Clock and date":cardNames[(int)c];}
+    string CardLabel(Card c){if(IsCopy(c))return CardLabel(Kind(c))+" · "+(int)c;
+        return SeparateCenter && c==Card.Clock?"Clock and date":cardNames[(int)c];}
     IEnumerable<Card> AppearanceCards(){return Freeform?Enum.GetValues(typeof(Card)).Cast<Card>():cardOrder;}
     static Rect BoundsOf(Border b){return new Rect(Canvas.GetLeft(b),Canvas.GetTop(b),b.Width,b.Height);}
     static bool Valid(Rect r){
@@ -42,9 +43,9 @@ partial class Clock {
     }
     Dictionary<Card,Rect> SavedBoxes(){
         var boxes=new Dictionary<Card,Rect>();
-        foreach(Card card in Enum.GetValues(typeof(Card))){
+        foreach(Card card in Docked()){
             double[] a;
-            if(!Enabled(card.ToString())||!opt.positions.TryGetValue(card.ToString(),out a)||a==null||a.Length!=4||
+            if(!opt.positions.TryGetValue(card.ToString(),out a)||a==null||a.Length!=4||
                 !(a[2]>0&&a[3]>0))continue;
             var r=new Rect(a[0],a[1],a[2],a[3]);
             if(Fits(boxes,card,r))boxes.Add(card,r);
@@ -58,7 +59,7 @@ partial class Clock {
             Card card=(Card)b.Tag;
             var r=BoundsOf(b);
             r=new Rect(Math.Max(0,r.X-42),Math.Max(0,(r.Y-137)*workHeight/h),r.Width,r.Height*workHeight/h);
-            if(card!=Card.Clock)boxes[card]=r;
+            if(card!=Card.Clock || SeparateCenter)boxes[card]=r;
             else{
                 var center=new[]{Card.Clock,Card.Weather,Card.Azan}.Where(c=>Enabled(c.ToString())).ToArray();
                 Func<Card,double> weight=c=>c==Card.Clock?400:c==Card.Weather?320:180;
@@ -74,8 +75,8 @@ partial class Clock {
     }
     // Re-enabled widgets first try their saved slot, then an open space.
     void FillMissing(Dictionary<Card,Rect> boxes){
-        foreach(Card c in Enum.GetValues(typeof(Card))){
-            if(!Enabled(c.ToString())||boxes.ContainsKey(c))continue;
+        foreach(Card c in Docked()){
+            if(boxes.ContainsKey(c))continue;
             var xs=boxes.Values.Select(r=>r.Right+10).Concat(new[]{0.0}).OrderBy(v=>v).ToArray();
             var ys=boxes.Values.Select(r=>r.Bottom+10).Concat(new[]{0.0}).OrderBy(v=>v).ToArray();
             foreach(var size in new[]{new Size(540,300),new Size(360,200),new Size(310,135)}){
@@ -96,6 +97,7 @@ partial class Clock {
     }
     void StartEdit(){
         if(Editing||opt.layout!=3||cardLayer==null||awaitingDisplay)return;
+        SetFloatsOnly(false);SetThrough(false);
         if(settingsWindow!=null)settingsWindow.Close();
         if(!IsVisible && tray!=null)Show();
         draft=opt.freeform?SavedBoxes():InitialBoxes();
@@ -157,7 +159,8 @@ partial class Clock {
             var r=boxes[card];
             var widget=widgets[card];
             var bounds=new Rect(42+r.X,137+r.Y*sy,r.Width,r.Height*sy);
-            if(card!=Card.Azan && !FitCompact(card,widget,bounds.Width,bounds.Height))
+            if(IsCopy(card))SizeCopy(card,widget,bounds.Width,bounds.Height);
+            else if(card!=Card.Azan && !FitCompact(card,widget,bounds.Width,bounds.Height))
                 AdaptWidget(card,widget,bounds.Width/bounds.Height);
             PlaceFree(panel,widget,bounds);
             if(Editing)EditHandles(face,panel,widget,card,sy);

@@ -16,6 +16,10 @@ No Rozora account is required. Weather and prayer times need internet access. Sp
 
 Use the searchable gallery to add tasks, world clocks, system graphs, network speed tests, photo frames and mini games. Connected widgets need internet access. Speed tests can transfer hundreds of MB.
 
+## What’s new in v1.3.0 Desktop Freedom
+
+Detach and resize widgets on any screen. Duplicate cards for different cities or projects, switch between saved profiles and share layouts without personal content. Use click-through mode or global shortcuts to control Rozora while you work.
+
 ## Features
 
 - Search 42 widgets, choose a layout preset or drag and resize individual cards.

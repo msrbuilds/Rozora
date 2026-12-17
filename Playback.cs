@@ -64,7 +64,7 @@ partial class Clock {
             audioState="Windows playback  ·  local only";
             visualTimer=new DispatcherTimer{Interval=TimeSpan.FromMilliseconds(55)};
             visualTimer.Tick+=(s,e)=>{
-                if(!IsVisible || !Enabled("Spectrum") || opt.layout!=3){StopSpectrum();return;}
+                if(!VisibleBoard || !Enabled("Spectrum") || opt.layout!=3){StopSpectrum();return;}
                 try{
                     var values=loop.Bands();
                     for(int i=0;i<bars.Length;i++){

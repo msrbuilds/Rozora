@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Net.Http;
 using System.Web.Script.Serialization;
@@ -13,6 +14,7 @@ using Forms = System.Windows.Forms;
 
 partial class Clock : Window {
     static readonly HttpClient client = new HttpClient { Timeout = TimeSpan.FromSeconds(15) };
+    static readonly JavaScriptSerializer preferences=new JavaScriptSerializer{MaxJsonLength=32*1024*1024};
     static readonly JavaScriptSerializer json = new JavaScriptSerializer();
     #if VERIFY
     static readonly string folder=Path.Combine(Path.GetTempPath(),"RozoraTests-"+Guid.NewGuid().ToString("N"));
@@ -23,8 +25,13 @@ partial class Clock : Window {
     static readonly string[] names = { "Panorama", "Portrait", "Compact", "Dashboard" };
     static readonly int[] widths = { 570, 348, 440, 1260 }, heights = { 232, 398, 136, 900 };
     static TimeZoneInfo zone = TimeZoneInfo.FindSystemTimeZoneById("Pakistan Standard Time");
-    static DateTime Now { get { return TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow,zone); } }
+    TimeZoneInfo copyZone;
+    DateTime Now { get { return TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow,copyZone??zone); } }
     public class Options {
+        public Desktop desktop=new Desktop();
+        public Dictionary<string,Profile> profiles=new Dictionary<string,Profile>();
+        public string activeProfile="Default";
+        public bool shortcuts=true;
         public bool freeform;
         public System.Collections.Generic.Dictionary<string,double[]> positions=new System.Collections.Generic.Dictionary<string,double[]>();
         public LayoutOptions dashboard=new LayoutOptions();
@@ -114,8 +121,18 @@ partial class Clock : Window {
         try { Directory.CreateDirectory(folder); File.WriteAllText(path,data); } catch(IOException) {} catch(UnauthorizedAccessException) {}
     }
     void Save() {
+        if(host!=null){ SaveCopy();return; }
         if(placedOn==opt.monitor){opt.x=Left; opt.y=Top;}
-        Write(settings,json.Serialize(opt));
+        try{
+            Directory.CreateDirectory(folder);
+            string temp=settings+".tmp";
+            File.WriteAllText(temp,preferences.Serialize(opt));
+            if(File.Exists(settings))File.Replace(temp,settings,null);
+            else File.Move(temp,settings);
+        }catch(Exception error){
+            if(!(error is IOException||error is UnauthorizedAccessException||error is InvalidOperationException))throw;
+            if(tray!=null)tray.ShowBalloonTip(5000,"Rozora","Unable to save settings. Check disk space and profile size.",Forms.ToolTipIcon.Warning);
+        }
     }
     void Parse(string data) {
         Report report=json.Deserialize<Report>(data);
@@ -145,6 +162,7 @@ partial class Clock : Window {
         DateTime now=Now;
         Sample(now);
         TickWidgets();
+        TickDesktop();
 #if !STORE
         if(counter%3600==1) CheckUpdates(false);
 #endif
@@ -203,6 +221,7 @@ partial class Clock : Window {
         CheckDisplay();
     }
     Forms.Screen ScreenForWindow() {
+        if(Double.IsNaN(Left)||Double.IsNaN(Top))return Forms.Screen.PrimaryScreen;
         return Forms.Screen.FromPoint(new System.Drawing.Point((int)((Left+Width/2)*dpi),(int)((Top+Height/2)*dpi)));
     }
     void Center(Forms.Screen screen) {
@@ -227,6 +246,7 @@ partial class Clock : Window {
     }
     void NormalizeAppearance(){
         opt.opacity=Math.Max(0,Math.Min(1,opt.opacity));
+        if(host==null)NormalizeDesktop();
         if(opt.added==null)opt.added=new string[0];
         if(opt.data==null)opt.data=new System.Collections.Generic.Dictionary<string,string>();
         if(opt.positions==null)opt.positions=new System.Collections.Generic.Dictionary<string,double[]>();
@@ -252,13 +272,14 @@ partial class Clock : Window {
         UseLayoutRounding=true;
         PreviewKeyDown+=DashboardKey;
         if(test) return;
-        try { opt=json.Deserialize<Options>(File.ReadAllText(settings)) ?? new Options(); } catch(Exception) {}
+        try { opt=preferences.Deserialize<Options>(File.ReadAllText(settings)) ?? new Options(); } catch(Exception) {}
         using(var graphics=System.Drawing.Graphics.FromHwnd(IntPtr.Zero)) dpi=graphics.DpiX/96.0;
         NormalizeAppearance();
         if(String.IsNullOrEmpty(opt.monitor) || opt.layout<0 || opt.layout>3) {
             opt.layout=3; opt.x=opt.y=-99999;
         }
         RestoreLocation();
+        SourceInitialized+=(s,e)=>ConnectShortcuts();
         MouseLeftButtonDown+=(s,e)=>{ if(opt.layout!=3 && e.LeftButton==MouseButtonState.Pressed){
             DragMove();
             var destination=ScreenForWindow();
@@ -273,10 +294,10 @@ partial class Clock : Window {
         tray=new Forms.NotifyIcon { Icon=trayIcon, Text=Title, Visible=true };
         tray.MouseClick+=(s,e)=>Dispatcher.BeginInvoke(new Action(()=>{
             if(awaitingDisplay || e.Button==Forms.MouseButtons.Right) Menu();
-            else { Show(); Activate(); }
+            else { SetFloatsOnly(false);Show(); Activate(); }
         }));
-        IsVisibleChanged+=(s,e)=>{if(!IsVisible)StopWidgets();else RefreshExtras();};
-        Closed+=(s,e)=>{ if(settingsWindow!=null && settingsWindow.Owner==null) settingsWindow.Close(); timer.Stop(); StopWidgets(); if(boardStarted) StoreActivity(); tray.Dispose(); trayIcon.Dispose(); iconStream.Dispose(); };
+        IsVisibleChanged+=(s,e)=>{SyncWindows();if(!IsVisible)StopWidgets();else RefreshExtras();};
+        Closed+=(s,e)=>{ if(settingsWindow!=null && settingsWindow.Owner==null) settingsWindow.Close(); timer.Stop(); CloseDesktop(); StopWidgets(); if(boardStarted) StoreActivity(); tray.Dispose(); trayIcon.Dispose(); iconStream.Dispose(); };
         timer.Tick+=(s,e)=>{if(!boardStarted) CheckDisplay(); else Tick();};
         Loaded+=(s,e)=>{ if(boardStarted) return; boardStarted=true; Save(); InitBoard(); Tick(); };
     }
@@ -299,7 +320,7 @@ partial class Clock : Window {
 #endif
     void Menu() {
         if(Editing){FinishEdit(false);}
-        if(settingsWindow!=null){OpenSettings(settingsPage);return;}
+        if(settingsWindow!=null && !clickThrough){OpenSettings(settingsPage);return;}
         ContextMenu m=new ContextMenu();
         Action<string,bool,Action> item=(label,check,action)=>{
             MenuItem i=new MenuItem { Header=label, IsChecked=check };
@@ -307,6 +328,7 @@ partial class Clock : Window {
             m.Items.Add(i);
         };
         item("Settings…",false,()=>Dispatcher.BeginInvoke(new Action(OpenSettings)));
+        DesktopMenu(m);
         if(awaitingDisplay) m.Items.Add(new MenuItem{Header=tray.Text,IsEnabled=false});
         else for(int n=3;n>=0;n--){
             int k=n;
@@ -409,8 +431,8 @@ partial class Clock : Window {
         Put(new Viewbox {Width=size,Height=size,Child=art},x,y);
     }
     void Draw(DateTime now) {
-        if(dragging)return;
-        if(opt.layout!=3)boardScroll=null;
+        if(dragging || disposedCopy)return;
+        if(opt.layout!=3){boardScroll=null;SyncWindows();}
         last=now.ToString("yyyyMMddHHmm");
         face=new Canvas();
         if(opt.layout!=3) BuildLayers();
@@ -428,7 +450,7 @@ partial class Clock : Window {
             face.ToolTip=null;
             face.Width=1260; face.Height=900;
             Board();
-            if(Freeform || !HasCenter) return;
+            if(SeparateCenter || !HasCenter) return;
             if(CompactCenter(now))return;
             var location=Label(cityHeading,0,25,1260,42,25,accent,true,true);
             location.Cursor=Cursors.Hand;

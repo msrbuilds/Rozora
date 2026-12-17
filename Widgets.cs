@@ -70,7 +70,7 @@ partial class Clock {
             .Select(x=>x.Trim()).Where(x=>x.Length>0).Distinct().ToArray();
     }
     void EditValue(string title,string hint,string initial,Action<string> apply,Func<string,bool> valid=null){
-        var dialog=new Window{Title=title,Owner=this,Width=510,SizeToContent=SizeToContent.Height,
+        var dialog=new Window{Title=title,Owner=DialogOwner,Width=510,SizeToContent=SizeToContent.Height,
             WindowStartupLocation=WindowStartupLocation.CenterOwner,Background=Paint("#F4F7FA"),FontSize=15};
         var body=new StackPanel{Margin=new Thickness(24)};
         dialog.Content=body;
@@ -256,8 +256,8 @@ partial class Clock {
         }
     }
     void TickWidgets(){
-        if(opt.layout!=3 || !IsVisible || Editing){
-            if(!IsVisible || opt.layout!=3)StopWidgets();
+        if(opt.layout!=3 || !VisibleBoard || Editing){
+            if(!VisibleBoard || opt.layout!=3)StopWidgets();
             return;
         }
         TickOrganize();TickMonitors();TickLeisure();TickFeeds();

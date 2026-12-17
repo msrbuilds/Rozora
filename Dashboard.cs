@@ -76,7 +76,7 @@ partial class Clock {
         resets.Clear();
         var center=face;
         BuildLayers();
-        if(HasCenter && !Freeform){center.Tag=Card.Clock;Put(center,630,179);}
+        if(HasCenter && !SeparateCenter){center.Tag=Card.Clock;Put(center,630,179);}
         var mark=new Image{Source=RozoraBrand.Artwork("rozora.svg"),Width=72,Height=72};
         var nameplate=new Image{Source=RozoraBrand.Artwork("wordmark.svg",ink),Width=192,Height=42};
         System.Windows.Automation.AutomationProperties.SetName(nameplate,Title);
@@ -111,13 +111,19 @@ partial class Clock {
         Widget(Card.Focus,FocusCard);
         RenderExtras();
         BeginCard(Card.Clock);
+        if(host!=null){RenderCopy(now);face=center;UpdateTimers();return;}
+        AddCopyFrames();
         if(Freeform){
             var boxes=draft??SavedBoxes();
             FillMissing(boxes);
-            DrawSeparateCards(now,boxes);
+            DrawSeparateCards(now,WithFloating(boxes));
+            MountWindows();
             ArrangeFree(boxes);
         }
-        else ArrangeDashboard();
+        else {
+            if(SeparateCenter)DrawSeparateCards(now,WithFloating(null));
+            MountWindows();ArrangeDashboard();
+        }
         ApplyLayers();
         if(Editing)foregroundLayer.Opacity=1;
         face=center;

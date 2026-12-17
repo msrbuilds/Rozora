@@ -64,7 +64,7 @@ partial class Clock {
             cardLayer=new Canvas{Width=face.Width,Height=face.Height};
             cardFills=new Viewbox{Child=cardLayer,IsHitTestVisible=false};
             foregroundLayer=new Viewbox{Child=face};
-            if(HasCenter && !Freeform) Surface(630,179,1260,900,new LinearGradientBrush(ColorOf(opt.light?"#FCFEFF":"#121F34"),
+            if(HasCenter && !SeparateCenter) Surface(630,179,1260,900,new LinearGradientBrush(ColorOf(opt.light?"#FCFEFF":"#121F34"),
                 ColorOf(opt.light?"#D6F2EF":"#103C45"),42),36);
             lightInkPalette=opt.light;
         }else{
@@ -91,7 +91,7 @@ partial class Clock {
             double value=slider.Value/100;
             change(value);
             caption.Text=title+"   "+value.ToString("0%");
-            if(opt.layout==3 && minimum==0 && (opt.cardColors.Count>0 || opt.cardColor!=null))
+            if((host!=null || opt.desktop.floating.Count>0) || opt.layout==3 && minimum==0 && (opt.cardColors.Count>0 || opt.cardColor!=null))
                 Draw(Now);
             else ApplyLayers();
             Save();
@@ -110,7 +110,7 @@ partial class Clock {
         using(var picker=new Forms.ColorDialog()){
             picker.FullOpen=true;
             picker.Color=System.Drawing.ColorTranslator.FromHtml((card.HasValue?FillFor(card.Value):opt.cardColor)??panelColor);
-            var owner=new PickerOwner{Handle=new System.Windows.Interop.WindowInteropHelper(settingsWindow??this).Handle};
+            var owner=new PickerOwner{Handle=new System.Windows.Interop.WindowInteropHelper(settingsWindow??DialogOwner).Handle};
             if(picker.ShowDialog(owner)==Forms.DialogResult.OK)
                 SetCardColor(card,String.Format("#{0:X2}{1:X2}{2:X2}",picker.Color.R,picker.Color.G,picker.Color.B));
         }

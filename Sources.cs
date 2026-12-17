@@ -181,8 +181,9 @@ partial class Clock {
         if(today.day!=now.ToString("yyyy-MM-dd")) today=new Activity{day=now.ToString("yyyy-MM-dd")};
         var info=new LastInput{size=8};
         uint id;
-        var hwnd=Enabled("Activity")?GetForegroundWindow():IntPtr.Zero;
-        if(Enabled("Activity") && hwnd!=IntPtr.Zero && GetLastInputInfo(ref info) && unchecked((uint)Environment.TickCount-info.time)<60000){
+        bool activityEnabled=Enabled("Activity")||copies.Values.Any(c=>c.Enabled("Activity"));
+        var hwnd=activityEnabled?GetForegroundWindow():IntPtr.Zero;
+        if(activityEnabled && hwnd!=IntPtr.Zero && GetLastInputInfo(ref info) && unchecked((uint)Environment.TickCount-info.time)<60000){
             GetWindowThreadProcessId(hwnd,out id);
             try{
                 using(var proc=Process.GetProcessById((int)id)){

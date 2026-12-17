@@ -28,6 +28,7 @@ partial class Clock {
     static readonly int[] cardSizes={50,60,70,80,90,100};
     static readonly Card[] cardOrder=new[]{Card.Clock,Card.Focus,Card.Spotify,Card.Activity,Card.Outlook,Card.Codex,Card.Claude,Card.Grok,Card.Day}.Concat(Extras.Select(x=>x.id)).ToArray();
     static int DefaultColumn(int preset,Card c){
+        if(c==Card.Weather||c==Card.Azan)c=Card.Clock;
         return c>Card.Azan ? ((int)c-11)%splits[preset].Length : placements[preset][(int)c];
     }
     LayoutOptions LayoutConfig {
@@ -46,7 +47,7 @@ partial class Clock {
         int col;
         var l=LayoutConfig;
         if(l.columns.TryGetValue(card.ToString(),out col) && col>=0 && col<l.widths.Length)return col;
-        return DefaultColumn(Array.FindIndex(splits,s=>s.Length==l.widths.Length),card);
+        return DefaultColumn(Array.FindIndex(splits,s=>s.Length==l.widths.Length),Kind(card));
     }
     int SizeOf(Card card){
         int v;
@@ -100,7 +101,7 @@ partial class Clock {
             double start=left+(i==0?margin:l.gap/2.0);
             double end=left+track-(i==l.widths.Length-1?margin:l.gap/2.0);
             left+=track;
-            var cards=cardOrder.Where(c=>panels.ContainsKey(c)&&ColumnOf(c)==i).ToArray();
+            var cards=BoardOrder().Where(c=>panels.ContainsKey(c)&&ColumnOf(c)==i).ToArray();
             if(cards.Length==0)continue;
             double width=end-start;
             var natural=cards.Sum(c=>width*content[c].Height/content[c].Width);
@@ -114,7 +115,9 @@ partial class Clock {
                 double w=width*factor*SizeOf(c)/100.0;
                 // Keep the selected column footprint even when the inner content reflows.
                 double height=w*box.Height/box.Width;
-                if(c!=Card.Clock && c!=Card.Focus)FitCompact(c,box,w,height);
+                if(IsCopy(c))SizeCopy(c,box,w,height);
+                else if(SeparateCenter && c<=Card.Azan)FitSingle(c,box,w,height);
+                else if(c!=Card.Clock && c!=Card.Focus)FitCompact(c,box,w,height);
                 double scale=Math.Min(w/box.Width,height/box.Height);
                 double x=start+(width-w)/2;
                 panel.Width=w;panel.Height=height;

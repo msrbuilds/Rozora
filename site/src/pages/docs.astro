@@ -20,6 +20,29 @@ const sections = [
     images:[['docs/step0','1 · City and prayer settings'],['docs/step1','2 · Preferred screen'],['docs/step2','3 · Widgets and updates']]
   },
   {
+    id:'desktop-freedom',title:'Desktop Freedom',
+    text:'In Dashboard mode, right-click any widget and select Detach. Drag the background to move it and pull the lower-right corner to resize. You can detach the clock, weather and prayer times separately.',
+    items:[
+      ['Two clocks, two cities','Right-click Clock and choose Duplicate. Right-click the copy, choose Set city for this widget and search for another city. Detach both clocks to place them independently.'],
+      ['Copies','Each profile allows 32 extra copies across the 42 widget types. A copy has its own appearance and saved content. Removing it deletes that content.'],
+      ['Across screens','Right-click a floating widget and select Move to screen when several displays are connected. Choose Always on top to keep it above other apps.'],
+      ['Floating widgets only','Right-click a detached widget and choose Show only floating widgets. Select Show full dashboard from a widget or the tray to restore the board.'],
+      ['Dock again','Choose Return to dashboard on a floating widget or use Settings → Desktop Freedom → Dock all.']
+    ],
+    images:[['docs/clock-local','Original floating clock in Lahore'],['docs/clock-tokyo','A copy with Tokyo time and its own background color']]
+  },
+  {
+    id:'profiles',title:'Profiles and shortcuts',
+    text:'Press Ctrl + Alt + S to open Desktop Freedom settings. Your existing dashboard becomes the Default profile. Changes save automatically.',
+    items:[
+      ['Save a workspace','Choose New profile and give the current layout a unique name. Switch profiles here or from the tray. Profiles have separate layouts, appearance and copies. Original widget data, accounts, main city and startup settings are shared.'],
+      ['Share a layout','Export writes a JSON file with placement, colors and visibility. It leaves out cities, personal content, accounts and launcher paths. Import previews widget types and asks for a new profile name. Connected widgets use your local accounts.'],
+      ['Click-through','Ctrl + Alt + D lets clicks reach apps behind the dashboard and floating widgets. Press it again or right-click the tray icon and choose Restore mouse input. Click-through and floating-only mode reset on restart.'],
+      ['Global shortcuts','Hold Ctrl + Alt and press R to show or hide Rozora, E to edit, D for click-through, P for the next profile or S for settings. Turn shortcuts off or check for conflicts under Global keyboard shortcuts.']
+    ],
+    images:[['docs/profiles','Default and Work profiles, layout sharing and desktop controls']]
+  },
+  {
     id:'gallery',title:'Widget gallery',
     text:'Press F10 with Rozora focused, then choose Widgets → Browse widget gallery. You can also right-click empty dashboard space and select Widget gallery. Both editions include 42 widgets. The 31 optional widgets stay off until you add them, so updating preserves your layout.',
     items:[
@@ -31,7 +54,7 @@ const sections = [
   },
   {
     id:'github',title:'GitHub activity',
-    text:'In v1.2.2, GitHub activity shows open issues and pull requests (PRs) alongside a 28-day activity chart. Open the widget gallery, choose Productivity and add GitHub activity. Public activity works without a token.',
+    text:'GitHub activity shows open issues and pull requests (PRs) alongside a 28-day activity chart. Open the widget gallery, choose Productivity and add GitHub activity. Public activity works without a token.',
     items:[
       ['Choose an account','Select Edit on the card and enter a GitHub username or organization name, such as msrbuilds. Leave out the @ sign, URL and repository name. Rozora detects the account type.'],
       ['Personal profiles','Counts include open public issues and PRs authored by that user, including work in other people’s repositories. The chart shows contributions when available and otherwise uses recent public events.'],
@@ -198,14 +221,14 @@ const sections = [
 <head>
 <meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>Settings and setup guide · Rozora for Windows 11</title>
-<meta name="description" content="Set up Rozora for Windows 11, explore 42 widgets and follow screenshot guides for GitHub issues, pull requests, Outlook, AI usage and dashboard layouts."/>
+<meta name="description" content="Set up Rozora for Windows 11, float and duplicate widgets, save profiles and follow screenshot guides for GitHub issues, pull requests, Outlook, AI usage and dashboard layouts."/>
 <link rel="canonical" href={new URL('/docs/',Astro.site)}/><link rel="icon" href="/Rozora.png"/>
 <meta property="og:image" content={new URL('/social-preview.png',Astro.site)}/>
 </head>
 <body id="top">
 <header class="wrap"><a href="/"><img src="/Logo.png" width="145" height="32" alt="Rozora"/></a><a class="btn small" href={store}><Download size={17}/>Get Rozora</a></header>
 <main>
-<div class="mast"><div class="wrap"><a href="/"><ArrowLeft size={16}/>Home</a><h1>Rozora <span>documentation</span></h1><p>Windows 11 · Version 1.2.2 · Screenshots show sample settings and data.</p></div></div>
+<div class="mast"><div class="wrap"><a href="/"><ArrowLeft size={16}/>Home</a><h1>Rozora <span>documentation</span></h1><p>Windows 11 · Version 1.3.0 · Desktop Freedom · Screenshots show sample settings and data.</p></div></div>
 <div class="wrap manual">
 <aside>
 <label><Search size={18}/><input type="search" aria-label="Find a setting" placeholder="Find a setting"/></label>

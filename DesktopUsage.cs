@@ -34,7 +34,7 @@ partial class Clock {
     class DesktopReport {
         public double Percent;
         public DateTime At, Reset, Expires;
-        public bool Fresh { get { return Now<Expires && Now<Reset; } }
+        public bool Fresh { get { var now=TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow,zone);return now<Expires && now<Reset; } }
     }
     DesktopReport grok,desktopClaude;
     static DateTime LocalTime(long ms){

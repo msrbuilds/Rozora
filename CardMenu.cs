@@ -19,7 +19,7 @@ partial class Clock {
         Save(); Repaint();
     }
     string[] CardWidgets(Card card){
-        return card==Card.Clock && !Freeform ? new[]{"Clock","Weather","Azan"} : new[]{card.ToString()};
+        return card==Card.Clock && !SeparateCenter ? new[]{"Clock","Weather","Azan"} : new[]{card.ToString()};
     }
     bool CanHide(string[] ids){return AllIds.Any(id=>Enabled(id) && !ids.Contains(id));}
     bool SetWidgets(string[] ids,bool visible,bool refreshPanel=true){
@@ -67,6 +67,7 @@ partial class Clock {
                 }
                 menu.Items.Add(show);
             }
+            DesktopMenu(menu);
             Command(menu,"Edit dashboard",StartEdit);
             Command(menu,"Widget gallery…",Gallery);
             Command(menu,"Manage widgets…",OpenSettings);
@@ -75,13 +76,14 @@ partial class Clock {
             return menu;
         }
         var card=selected.Value;
+        if(IsCopy(card))return CopyMenu(card);
         var ids=CardWidgets(card);
         menu.Items.Add(new MenuItem{Header=CardLabel(card),IsEnabled=false,FontWeight=FontWeights.SemiBold});
         if(card==Card.Clock || card==Card.Weather || card==Card.Azan){
             Command(menu,"Location and Azan settings…",()=>Dispatcher.BeginInvoke(new Action(LocationDialog)));
             if(card==Card.Clock && (opt.layout!=3 || Enabled("Clock"))) Command(menu,"24-hour clock",()=>{opt.military=!opt.military;SaveView();RefreshSettings();},opt.military);
             if(WantsWeather && (!Freeform || card==Card.Weather)) Command(menu,"Refresh weather",Refresh,false,!busy);
-            if(opt.layout==3 && !Freeform){
+            if(opt.layout==3 && !SeparateCenter){
                 foreach(var id in ids){
                     var key=id;
                     Command(menu,widgetTitles[Array.IndexOf(widgetIds,id)],()=>SetWidgets(new[]{key},!Enabled(key)),
@@ -111,6 +113,7 @@ partial class Clock {
         menu.Items.Add(ColorMenu(card,"Background color"));
         menu.Items.Add(new Separator());
         if(opt.layout==3){
+            WindowCommands(menu,card);
             if(!Freeform)CardLayoutMenu(menu,card);
             Command(menu,"Edit dashboard",StartEdit);
             bool canHide=CanHide(ids);

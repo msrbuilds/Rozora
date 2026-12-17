@@ -22,7 +22,7 @@ partial class Clock {
             !DateTime.TryParseExact(fields[0],"yyyy-MM-dd HH:mm",CultureInfo.InvariantCulture,DateTimeStyles.None,out at))return null;
         return new Appointment{at=at,name=fields[1],url=fields.Length==3?fields[2]:""};
     }
-    static string Until(DateTime at){
+    string Until(DateTime at){
         var span=at-Now;
         return span.TotalSeconds<=0?"Now":span.TotalDays>=1?(int)span.TotalDays+"d "+span.Hours+"h":span.ToString(@"hh\:mm\:ss");
     }
@@ -153,7 +153,7 @@ partial class Clock {
     void CommitWork(bool resume){
         if(project==null)return;
         DateTime utc=DateTime.UtcNow;
-        var start=TimeZoneInfo.ConvertTimeFromUtc(workStart,zone);
+        var start=TimeZoneInfo.ConvertTimeFromUtc(workStart,copyZone??zone);
         string key="elapsed."+DayKey(start)+"."+project;
         int seconds=(int)(utc-workStart).TotalSeconds;
         if(start.Date!=Now.Date){

@@ -58,15 +58,25 @@ const description='Build a Windows 11 dashboard with 42 widgets for weather, foc
 <button id="menu" aria-expanded="false" aria-controls="links" aria-label="Toggle navigation"><Menu/></button>
 </header>
 <section class="hero">
-<a class="version" href="#github-activity"><i></i>v1.2.2 · GitHub issues and PRs <ArrowRight size={14}/></a>
+<a class="version" href="#desktop-freedom"><i></i>v1.3.0 · Desktop Freedom <ArrowRight size={14}/></a>
 <h1>Your day, <span>at a glance.</span></h1>
-<p>Choose from 42 widgets for your Windows 11 desktop. Keep tasks, system stats, weather and music in view. Free and open source.</p>
-<div class="actions"><a href={store}><img src="/store-badge.svg" width="205" height="56" alt="Get it from Microsoft Store"/></a><a class="btn light" href={download}><Download size={18}/>Portable ZIP · v1.2.2</a></div>
+<p>Float individual widgets on your Windows 11 desktop or build a dashboard from 42 widgets. Save a layout for work and another for home. Free and open source.</p>
+<div class="actions"><a href={store}><img src="/store-badge.svg" width="205" height="56" alt="Get it from Microsoft Store"/></a><a class="btn light" href={download}><Download size={18}/>Portable ZIP · v1.3.0</a></div>
 <button id="dashboard" aria-label="Enlarge dashboard screenshot"><img src="/Lahore6.png" width="1680" height="945" fetchpriority="high" alt="Rozora dashboard with clock, weather, prayer times, Spotify, focus timer and AI usage using sample data"/><span><Expand size={19}/></span></button>
 </section>
 </div>
+<section id="desktop-freedom" class="wrap block split">
+<div><b><a href={repo+'/releases/tag/v1.3.0'}>Desktop Freedom · v1.3.0 <ArrowUpRight size={15}/></a></b>
+<h2>One clock here. Another in Tokyo.</h2>
+<p>Duplicate a clock, pick a second city and drag each clock to its own screen. Keep just the floating widgets visible or let clicks pass through to the apps underneath.</p>
+<p>Switch profiles with <strong>Ctrl + Alt + P</strong> and share layouts without sharing your notes or account details.</p>
+<a class="guide" href="/docs/#desktop-freedom">Learn how to detach widgets <ArrowRight size={17}/></a></div>
+<div class="floating-clocks">
+<img src="/docs/clock-local.png" width="820" height="490" alt="Floating Lahore clock" loading="lazy"/>
+<img src="/docs/clock-tokyo.png" width="820" height="490" alt="Duplicate clock set to Tokyo" loading="lazy"/>
+</div></section>
 <section id="github-activity" class="wrap block split">
-<div><b><a href={repo+'/releases/tag/v1.2.2'}>New in v1.2.2 <ArrowUpRight size={15}/></a></b>
+<div><b><a href={repo+'/releases/tag/v1.2.2'}>GitHub activity <ArrowUpRight size={15}/></a></b>
 <h2>Track GitHub issues and pull requests.</h2>
 <p>Follow a personal profile or an organization. See open counts beside 28 days of activity, then browse recent issues and pull requests and open one on GitHub.</p>
 <a class="guide" href="/docs/#github">Set up GitHub activity <ArrowRight size={17}/></a></div>

@@ -31,6 +31,30 @@
 
 *Dashboard with the 11 original widgets enabled. Screenshots use sample data.*
 
+## [v1.3.0 Desktop Freedom](https://github.com/msrbuilds/Rozora/releases/tag/v1.3.0)
+
+<p align="center"><img src="site/public/docs/clock-local.png" width="42%" alt="Floating Lahore clock"> <img src="site/public/docs/clock-tokyo.png" width="42%" alt="Floating copy set to Tokyo"></p>
+
+[Desktop Freedom guide](https://rozora.msrbuilds.com/docs/#desktop-freedom) · [Profiles and shortcuts](https://rozora.msrbuilds.com/docs/#profiles)
+
+Open **Settings → Desktop Freedom** or right-click a dashboard widget to get started. Existing dashboards become the **Default** profile.
+
+- **Detach** a widget, drag its background and resize it from the lower-right corner. Right-click it to move it to another screen, pin it above other apps or return it to the dashboard. Choose **Show only floating widgets** to clear the rest of the screen. Restore the dashboard from a floating widget or the tray.
+- **Duplicate** any of the 42 widget types. Each profile supports 32 additional copies. For example, duplicate Weather and right-click the copy to choose a second city. Copies can have their own content, size, color and opacity. Removing a copy deletes its saved content.
+- **New profile** starts from the current dashboard. Changes save automatically. Switch profiles from settings or the tray. Layout, visibility, appearance and copies belong to the profile. Original widget data, primary city, connected accounts and startup preferences are shared.
+- **Export** saves a layout as JSON without widget content, city, account details or launcher paths. **Import** previews the widget types and creates a new named profile using local data and connections.
+- **Click-through mode** lets clicks reach the windows underneath Rozora. Right-click the tray icon and choose **Restore mouse input** to turn it off. Click-through and floating-only mode reset when Rozora restarts.
+
+| Global shortcut | Action |
+| --- | --- |
+| Ctrl + Alt + R | Show or hide Rozora and its floating widgets |
+| Ctrl + Alt + E | Edit the dashboard |
+| Ctrl + Alt + D | Toggle click-through |
+| Ctrl + Alt + P | Cycle through profiles alphabetically |
+| Ctrl + Alt + S | Open Desktop Freedom settings |
+
+Disable shortcuts or check for conflicts under **Settings → Desktop Freedom**.
+
 ## New in v1.2.2
 
 GitHub activity now shows open issues alongside pull requests for public profiles and organizations. Select **Next** to browse recently updated items and **Open** to view the selected issue or pull request on GitHub.
@@ -66,7 +90,7 @@ Select **Edit** beside the gear to move and resize widgets. Give the forecast mo
 | **Appearance** | Choose individual card colors and adjust the opacity of the dashboard, cards and foreground separately. |
 | **Multiple displays** | Start with Windows on your preferred screen. If it connects late, Rozora waits in the tray and opens when it becomes available. |
 
-## Widget gallery (development build)
+## Widget gallery
 
 Open **Settings → Widgets → Browse widget gallery** or right-click empty dashboard space and choose **Widget gallery**. Search 42 previews or filter by category. Utility (3/8) means three of its eight widgets are on your dashboard. The 31 additional widgets start disabled. Add a card, close the gallery and use its controls to configure it. Right-click to hide it. Existing column presets and freeform editing work with the new cards. Crowded columns scroll to keep cards readable.
 

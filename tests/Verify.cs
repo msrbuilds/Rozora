@@ -17,6 +17,7 @@ class Verify {
             new Application();
             if(args.Length==1 && args[0]=="--speed-test")Clock.VerifyNetworkSpeed();
             else if(args.Length==1 && args[0]=="--system-test")Clock.VerifySystem();
+            else if(args.Length==1 && args[0]=="--freedom")Clock.VerifyFreedom(true);
             else Clock.VerifyRelease();
             return 0;
         }
@@ -88,18 +89,7 @@ partial class Clock {
             Press(categories[i]);
             Require(settingsPage==i,"Sidebar navigation");
             settingsWindow.UpdateLayout();
-            var body=(DockPanel)settingsWindow.Content;
-            var bmp=new RenderTargetBitmap((int)body.ActualWidth,(int)body.ActualHeight,96,96,System.Windows.Media.PixelFormats.Pbgra32);
-            var visual=new System.Windows.Media.DrawingVisual();
-            using(var ctx=visual.RenderOpen()){
-                var rect=new Rect(0,0,bmp.PixelWidth,bmp.PixelHeight);
-                ctx.DrawRectangle(settingsWindow.Background,null,rect);
-                ctx.DrawRectangle(new System.Windows.Media.VisualBrush(body),null,rect);
-            }
-            bmp.Render(visual);
-            var png=new PngBitmapEncoder();
-            png.Frames.Add(BitmapFrame.Create(bmp));
-            using(var output=File.Create(Path.Combine(dist,"panel"+i+".png")))png.Save(output);
+            CapturePanel(Path.Combine(dist,"panel"+i+".png"));
         }
         OpenSettings();
         var group=settingsBody.Children.OfType<Border>().First();
@@ -245,7 +235,7 @@ partial class Clock {
         foreach(var card in new[]{Card.Currency,Card.News,Card.Sports,Card.Cricket,Card.Watch,Card.Memories,Card.GitHub,Card.Pulse}){
             try{
                 string input=card==Card.GitHub?"octocat":card==Card.Pulse?"dotnet/runtime":DefaultInput(card);
-                var rows=LoadFeed(card,input,Now,false).GetAwaiter().GetResult();
+                var rows=LoadFeed(card,input,DateTime.UtcNow,false).GetAwaiter().GetResult();
                 Require(rows.Any(r=>!String.IsNullOrWhiteSpace(r.title)),"Empty response");
                 if(card==Card.Watch)Require(rows.Any(r=>r.source.StartsWith("Apple")) && rows.Any(r=>r.source.StartsWith("TVmaze")),"Movie or TV source missing");
                 report.Add(card+" "+rows.Count+" items"+(card==Card.GitHub?" "+rows.First().detail:""));
@@ -425,7 +415,7 @@ partial class Clock {
         w.opt=new Options{layout=3,freeform=true,hidden=widgetIds,added=new[]{"Network"}};
         w.Width=2520;w.Height=1418;
         w.opt.positions["Network"]=new[]{0d,0d,572d,270d};
-        w.Draw(Now);
+        w.Draw(w.Now);
         var body=w.surfaces[Card.Network];
         Action<string> click=name=>Press(body.Children.OfType<Button>().Single(b=>Equals(b.Content,name)));
         var frame=new DispatcherFrame();
@@ -586,6 +576,113 @@ partial class Clock {
         var png=new PngBitmapEncoder();png.Frames.Add(BitmapFrame.Create(bmp));
         using(var file=File.Create(Path.Combine(dist,(columns==6?"small-"+size.Width:"wide-"+size.Width+"-"+page)+".png")))png.Save(file);
     }
+    internal static void VerifyFreedom(bool standalone=false){
+        var w=new Clock(true){Opacity=0,ShowActivated=false};
+        try{w.TestDesktop();}finally{w.CloseDesktop();w.Close();if(standalone && Directory.Exists(folder))Directory.Delete(folder,true);}
+    }
+    void TestDesktop(){
+        opt=json.Deserialize<Options>("{\"layout\":3,\"hidden\":[\"Outlook\"],\"added\":[\"Notes\"],\"data\":{\"Notes\":\"secret\"}}");
+        NormalizeAppearance();
+        Require(opt.activeProfile=="Default" && opt.desktop.copies.Count==0 && !Enabled("Outlook"),"Legacy profile defaults");
+        Width=1260;Height=709;Left=0;Top=0;
+        IsVisibleChanged+=(s,e)=>SyncWindows();
+        Draw(Now);
+        Show();
+        var copy=(Card)100;
+        foreach(Card kind in Enum.GetValues(typeof(Card))){
+            Duplicate(kind);
+            Require(copies[copy].copyFrame.Children.Count==1 && Kind(copy)==kind,"Render copy "+kind);
+            ContextFor(copy);
+            FloatCard(copy);
+            Require(floats[copy].IsVisible,"Detached "+kind);
+            DockCard(copy);
+            RemoveCopy(copy);
+            Require(floats.Count==0 && copies.Count==0,"Release "+kind);
+        }
+        Duplicate(Card.Notes);
+        copies[copy].Record("Notes","other secret");
+        Require(ReadValue("Notes")=="secret","Separate notes");
+        Duplicate(Card.Weather);
+        var city=copies[(Card)101];
+        var original=zone;
+        city.ApplyCity(new City{name="Tokyo",timezone="Asia/Tokyo",latitude=35,longitude=139},1,1);
+        Require(zone==original && city.copyZone.Id!=zone.Id,"Independent time zone");
+        FloatCard(Card.Weather);
+        FloatCard(copy);
+        Require(floats.Count==2 && floats.Values.All(w=>w.Owner==this),"Multiple owned windows");
+        var offscreen=opt.desktop.floating[copy.ToString()];
+        offscreen.x=-99000;offscreen.y=-99000;
+        CheckFloatDisplays();
+        Require(offscreen.x>-99000 && floats[copy].Left==offscreen.x,"Recover floating window");
+        SetThrough(true);
+        foreach(var window in floats.Values.Concat(new Window[]{this}))
+            Require((GetWindowLong(new System.Windows.Interop.WindowInteropHelper(window).Handle,-20)&32)!=0,"Click through");
+        Shortcut(2);
+        Require(!clickThrough && (GetWindowLong(new System.Windows.Interop.WindowInteropHelper(this).Handle,-20)&32)==0,"Input recovery");
+        SetFloatsOnly(true);
+        Require(floatsOnly && floats.Values.All(w=>w.IsVisible && (GetWindowLong(new System.Windows.Interop.WindowInteropHelper(w).Handle,-20)&32)==0),"Floating widgets remain interactive");
+        Hide();Require(floats.Values.All(f=>!f.IsVisible),"Hide windows");Show();
+        StartEdit();Require(!floatsOnly && draft.ContainsKey((Card)101)&&!draft.ContainsKey(Card.Weather)&&!draft.ContainsKey(copy),"Edit docked copies");
+        FinishEdit(true);
+        var text=json.Serialize(Shareable());
+        Require(!text.Contains("secret")&&!text.Contains("Tokyo"),"Export privacy");
+        var imported=ReadLayout(text);
+        Require(imported.desktop.copies.Count==2 && imported.desktop.copies.All(r=>r.data.Count==0),"Layout import");
+        bool rejected=false;
+        try{ReadLayout(text.Replace("\"type\":\"Notes\"","\"type\":\"Bogus\""));}catch(InvalidDataException){rejected=true;}
+        Require(rejected,"Invalid import");
+        LoadProfile("Work",imported);
+        DockAll();
+        SetCardColor(copy,"#123456");
+        Require(floats.Count==0 && opt.activeProfile=="Work","Switch to imported profile");
+        Shortcut(3);
+        Require(opt.activeProfile=="Default" && floats.Count==2 && OverrideFor(copy)==null &&
+            copies[copy].ReadValue("Notes")=="other secret","Restore original profile");
+        var saved=json.Deserialize<Options>(File.ReadAllText(settings));
+        Require(saved.profiles.ContainsKey("Work")&&saved.desktop.floating.Count==2,"Persist profiles");
+        DockAll();StartEdit();Require(draft.ContainsKey(copy)&&draft.ContainsKey(Card.Weather),"Return detached cards");
+        FinishEdit(false);
+        ConnectShortcuts();
+        Shortcut(0);Require(!IsVisible,"Hide shortcut");Shortcut(0);
+        Require(IsVisible && floats.Values.All(w=>w.IsVisible),"Show shortcut");
+        opt.shortcuts=false;BindShortcuts();Require(registered.Count==0,"Opt out of global shortcuts");
+        CaptureFreedom();
+        CloseDesktop();
+    }
+    void CapturePanel(string path){
+        var body=(DockPanel)settingsWindow.Content;
+        var bmp=new RenderTargetBitmap((int)body.ActualWidth,(int)body.ActualHeight,96,96,System.Windows.Media.PixelFormats.Pbgra32);
+        var visual=new System.Windows.Media.DrawingVisual();
+        using(var ctx=visual.RenderOpen()){
+            var rect=new Rect(0,0,bmp.PixelWidth,bmp.PixelHeight);
+            ctx.DrawRectangle(settingsWindow.Background,null,rect);
+            ctx.DrawRectangle(new System.Windows.Media.VisualBrush(body),null,rect);
+        }
+        bmp.Render(visual);
+        var png=new PngBitmapEncoder();
+        png.Frames.Add(BitmapFrame.Create(bmp));
+        using(var output=File.Create(path))png.Save(output);
+    }
+    void CaptureFreedom(){
+        var dist=AppDomain.CurrentDomain.BaseDirectory;
+        Duplicate(Card.Clock);
+        var copy=(Card)102;
+        copies[copy].ApplyCity(new City{name="Tokyo",timezone="Asia/Tokyo",latitude=35,longitude=139},1,1);
+        SetCardColor(copy,"#174944");
+        FloatCard(Card.Clock);FloatCard(copy);
+        foreach(var pair in floats){
+            var grid=(Grid)pair.Value.Content;
+            pair.Value.UpdateLayout();
+            var bmp=new RenderTargetBitmap((int)pair.Value.Width*2,(int)pair.Value.Height*2,192,192,System.Windows.Media.PixelFormats.Pbgra32);
+            bmp.Render(grid);
+            var png=new PngBitmapEncoder();png.Frames.Add(BitmapFrame.Create(bmp));
+            using(var file=File.Create(Path.Combine(dist,pair.Key==copy?"clock-tokyo.png":"clock-local.png")))png.Save(file);
+        }
+        OpenSettings(7);
+        settingsWindow.UpdateLayout();
+        CapturePanel(Path.Combine(dist,"profiles.png"));
+        settingsWindow.Close();
+    }
     internal static void VerifyRelease(){
         var dist=AppDomain.CurrentDomain.BaseDirectory;
         var stage=Path.Combine(folder,"staged");
@@ -603,16 +700,17 @@ partial class Clock {
             Require(w.cardLayer.Children.Count==1,"Clock only");
             foreach(var id in widgetIds){
                 w.opt.hidden=widgetIds.Where(v=>v!=id).ToArray();
-                w.Draw(Now);
+                w.Draw(w.Now);
                 Require(w.cardLayer.Children.Count==1,id);
             }
-            w.opt.hidden=null;w.Draw(Now);
+            w.opt.hidden=null;w.Draw(w.Now);
             Require(w.cardLayer.Children.Count==9,"Legacy layout");
             w.VerifySettings(dist);
             w.VerifyLayouts(dist);
             w.VerifyWidgets(dist);
             w.VerifyCompactFocus(dist);
             w.VerifyActionLinks(dist);
+            VerifyFreedom();
 #if STORE
             w.Width=1920;w.Height=1080;
             w.Preset(0);

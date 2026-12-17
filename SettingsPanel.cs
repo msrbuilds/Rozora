@@ -14,10 +14,10 @@ partial class Clock {
     ScrollViewer settingsScroll;
     StackPanel settingsBody, settingsGroup;
     int settingsPage;
-    readonly Button[] categories=new Button[7];
-    static readonly string[] pages={"Widgets","Appearance","Display","Location","General","Updates","Layout"};
-    static readonly string[] symbols={"\uECA5","\uE790","\uE7F8","\uE707","\uE713","\uE895","\uE8A9"};
-    static readonly string[] tones={"#16897B","#8C5ED3","#3282E5","#EB7742","#617386","#26955B","#267C99"};
+    readonly Button[] categories=new Button[8];
+    static readonly string[] pages={"Widgets","Appearance","Display","Location","General","Updates","Layout","Desktop Freedom"};
+    static readonly string[] symbols={"\uECA5","\uE790","\uE7F8","\uE707","\uE713","\uE895","\uE8A9","\uE7F4"};
+    static readonly string[] tones={"#16897B","#8C5ED3","#3282E5","#EB7742","#617386","#26955B","#267C99","#006D64"};
     static readonly ControlTemplate pill=(ControlTemplate)XamlReader.Parse(@"
       <ControlTemplate xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation'
         xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml' TargetType='ToggleButton'>
@@ -142,7 +142,7 @@ partial class Clock {
         AutomationProperties.SetName(slider,title);
         slider.ValueChanged+=(s,e)=>{
             var v=slider.Value/100;set(v);pct.Text=v.ToString("0%");
-            if(min==0 && (opt.cardColors.Count>0||opt.cardColor!=null))SaveView();
+            if(opt.desktop.floating.Count>0 || opt.desktop.copies.Count>0 || min==0 && (opt.cardColors.Count>0||opt.cardColor!=null))SaveView();
             else{if(cardFills!=null)ApplyLayers();Save();}
         };
         box.Children.Add(slider);box.Children.Add(pct);Row(title,box);
@@ -184,7 +184,8 @@ partial class Clock {
         settingsBody=new StackPanel{Margin=new Thickness(28,23,28,28)};
         settingsScroll.Content=settingsBody;settingsScroll.ScrollToTop();
         settingsBody.Children.Add(CopyText(pages[page],26,"#102639",true));
-        if(page==6)LayoutPage();
+        if(page==7)FreedomPage();
+        else if(page==6)LayoutPage();
         else if(page==0){
             settingsBody.Children.Add(Note(opt.layout==3?"Choose what appears on your dashboard. Keep at least one widget on.":"These switches apply to Dashboard. Smaller clocks have fixed content."));
             if(opt.layout!=3)settingsBody.Children.Add(PanelButton("Switch to Dashboard",()=>ChangeLayout(3)));
@@ -270,7 +271,7 @@ partial class Clock {
         }
     }
     void MoveTo(Forms.Screen screen){
-        if(screen!=null){Center(screen);settingsWindow.Activate();}
+        if(screen!=null){Center(screen);if(settingsWindow!=null)settingsWindow.Activate();}
         RefreshSettings();
     }
     void ChangeLayout(int layout){

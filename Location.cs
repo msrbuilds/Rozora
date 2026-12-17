@@ -34,8 +34,8 @@ partial class Clock {
     int locationVersion;
     string cityName {get{return opt.city.name.ToUpperInvariant();}}
     string cityHeading {get{return cityName+"   /   "+ZoneLabel(Now);}}
-    static string ZoneLabel(DateTime local){
-        var offset=zone.GetUtcOffset(local);
+    string ZoneLabel(DateTime local){
+        var offset=(copyZone??zone).GetUtcOffset(local);
         return "UTC"+(offset<TimeSpan.Zero?"−":"+")+offset.Duration().ToString(@"hh\:mm");
     }
     string MethodLabel {get{return methods[Array.IndexOf(methodIds,opt.method)]+"   ·   "+(opt.school==1?"Hanafi":"Standard");}}
@@ -73,10 +73,11 @@ partial class Clock {
         string body=await client.GetStringAsync(url);
         return (json.Deserialize<CityResults>(body).results??new City[0]).Where(ValidCity).ToArray();
     }
+    void SetZone(TimeZoneInfo value){if(host==null)zone=value;else copyZone=value;}
     void RestoreLocation(){
         if(!ValidCity(opt.city)) opt.city=Lahore();
-        try{zone=ResolveZone(opt.city.timezone);}
-        catch(Exception){opt.city=Lahore();zone=ResolveZone(opt.city.timezone);}
+        try{SetZone(ResolveZone(opt.city.timezone));}
+        catch(Exception){opt.city=Lahore();SetZone(ResolveZone(opt.city.timezone));}
         if(Array.IndexOf(methodIds,opt.method)<0) opt.method=1;
         if(opt.school!=0 && opt.school!=1) opt.school=1;
         try{LoadPrayers(File.ReadAllText(prayerCache),Now.Date);}catch(Exception){}
@@ -86,7 +87,7 @@ partial class Clock {
         var target=ResolveZone(city.timezone);
         locationVersion++;
         opt.city=city;opt.method=method;opt.school=school;
-        zone=target;
+        SetZone(target);
         Save();
         weather=null; days=null; times=null;
         observed=next=retry=prayerDay=DateTime.MinValue;
@@ -95,7 +96,7 @@ partial class Clock {
         codexAt=claudeAt=DateTime.MinValue;
         desktopClaude=grok=null;
         codex=claude=new Usage[0];
-        if(!boardStarted) return;
+        if(!boardStarted){if(host!=null)Draw(Now);return;}
         CheckLimits();
         var now=Now;
         if(WantsPrayer) FetchPrayers(now.Date);
