@@ -411,15 +411,18 @@ partial class Clock {
         Exception failure=null;
         w.Dispatcher.InvokeAsync(new Action(async ()=>{
             try{
+                w.opt.data["speedDown"]="42 Mbps";
                 click("Speed test");click("Cancel");
                 while(w.speedRun!=null)await System.Threading.Tasks.Task.Delay(50);
-                Require(w.speedStatus==null,"Cancel returns to live traffic");
+                Require(w.speedStatus==null && w.ReadValue("speedDown")=="42 Mbps","Cancel keeps prior result");
+                var duration=System.Diagnostics.Stopwatch.StartNew();
                 click("Speed test");
                 while(w.speedRun!=null)await System.Threading.Tasks.Task.Delay(50);
-                Require(w.speedDown!=null && w.speedUp!=null,w.speedStatus);
-                File.WriteAllText(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"speed.log"),w.speedDown+" down, "+w.speedUp+" up");
-                click("Live traffic");
-                Require(w.speedStatus==null,"Restore live traffic");
+                Require(w.ReadValue("speedAt")!="" && w.ReadValue("speedUp")!="",w.speedStatus);
+                Require(duration.Elapsed.TotalSeconds>=2*SpeedSeconds,"Sustained test duration");
+                var saved=json.Deserialize<Options>(File.ReadAllText(settings));
+                Require(saved.data["speedDown"]==w.ReadValue("speedDown"),"Saved speed");
+                File.WriteAllText(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"speed.log"),w.ReadValue("speedDown")+" down, "+w.ReadValue("speedUp")+" up in "+duration.Elapsed);
             }catch(Exception ex){failure=ex;}
             finally{frame.Continue=false;}
         }));
@@ -428,7 +431,7 @@ partial class Clock {
         if(failure!=null)throw failure;
     }
     void VerifySmallCards(string dist){
-        Require(SpeedSampleSize(.001)==10000000 && SpeedSampleSize(1)==192000,"Adaptive transfer size");
+        Require(SpeedSampleSize(64000,.001)==MaxChunk && SpeedSampleSize(64000,1)==28800,"Adaptive transfer size");
         Require(SpeedMbps(1000000,.5)==16,"Convert bytes to Mbps");
         opt=new Options{layout=3,freeform=true,cardOpacity=1,outlook=true};
         Width=2520;Height=1418;
@@ -440,6 +443,8 @@ partial class Clock {
             Require(surfaces[c].Width>1500,"Wide default state "+c);
         }
         inbox=Enumerable.Range(1,3).Select(i=>new Mail{sender="Team "+i,subject="Plans for the next sprint"}).ToArray();
+        opt.data["speedDown"]="321.45 Mbps";opt.data["speedUp"]="108.21 Mbps";opt.data["speedAt"]="17 Dec 13:20";
+        down="2.7 KB/s";up="1.3 KB/s";latency="20 ms  ·  Cloudflare HTTPS";
         opt.data["Tasks"]="Write release notes";
         opt.data["Notes"]="Review the changes before the next team meeting.";
         opt.data["Habits"]="Morning walk";opt.data["growth"]="12";
@@ -479,7 +484,12 @@ partial class Clock {
                 var card=board.Children.OfType<Canvas>().Single(x=>Equals(x.Tag,c));
                 var body=c>Card.Azan?surfaces[c]:card;
                 if(c>Card.Azan)Require(body.Tag is Card && body.Height==card.Height,"Keep compact layout after refresh "+c);
-                if(c==Card.Network)Require(body.Children.OfType<Button>().Select(b=>b.Content).SequenceEqual(new object[]{"Check latency","Speed test"}),"Network actions");
+                if(c==Card.Network){
+                    Require(body.Children.OfType<Button>().Select(b=>b.Content).SequenceEqual(new object[]{"Check latency","Speed test"}),"Network actions");
+                    var readings=body.Children.OfType<Grid>().Select(g=>CardText(g).Text).ToArray();
+                    foreach(var value in new[]{down,up,ReadValue("speedDown"),ReadValue("speedUp")})
+                        Require(readings.Any(t=>t.Contains(value)),"Live and tested speeds together "+size);
+                }
                 if(wide){
                     double scale=card.RenderTransform.Value.M11;
                     Require(Math.Abs(scale*body.Width-size.Width)<5,"Fill width "+c+" at "+size);
@@ -511,6 +521,13 @@ partial class Clock {
         sheet.Measure(bounds);sheet.Arrange(new Rect(bounds));sheet.UpdateLayout();
         var bmp=new RenderTargetBitmap((int)bounds.Width,(int)bounds.Height,96,96,System.Windows.Media.PixelFormats.Pbgra32);
         bmp.Render(sheet);
+        if(page==1 && (size.Width==488 || size.Width==720)){
+            int index=(int)Card.Network;
+            var region=new Int32Rect(index%columns*(int)(size.Width+10),index/columns*(int)(size.Height+10),(int)size.Width+10,(int)size.Height+10);
+            var sample=new PngBitmapEncoder();
+            sample.Frames.Add(BitmapFrame.Create(new CroppedBitmap(bmp,region)));
+            using(var file=File.Create(Path.Combine(dist,"network-"+size.Width+".png")))sample.Save(file);
+        }
         var png=new PngBitmapEncoder();png.Frames.Add(BitmapFrame.Create(bmp));
         using(var file=File.Create(Path.Combine(dist,(columns==6?"small-"+size.Width:"wide-"+size.Width+"-"+page)+".png")))png.Save(file);
     }

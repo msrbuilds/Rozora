@@ -260,6 +260,7 @@ partial class Clock {
         if(card==Card.Games){CompactGame(body,content,title);return;}
         Actions(footer,h-10,button,Limit(button*.61,26,30));
         var rows=content.OfType<Grid>().ToArray();
+        if(card==Card.Network){NetworkRows(rows,12,top,532,space);return;}
         var inline=content.OfType<Button>().Where(b=>b.Tag!=FooterAction).ToArray();
         if(card==Card.Spectrum || card==Card.Garden || card==Card.Sky){
             // Scale each illustration as one object, including the live spectrum bars.

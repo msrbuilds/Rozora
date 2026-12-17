@@ -218,6 +218,13 @@ partial class Clock {
         }else TypeRow(tag,w-270,9,248,52,23,TextAlignment.Right);
         Place(divider,22,71,span,1);
         const double y=82,height=128;
+        if(card==Card.Network){
+            double group=span*.35;
+            for(int i=0;i<6;i++)TypeRow(rows[i],22+i/3*group,76+i%3*48,group,48,i%3==0?25:34);
+            CardText(rows[6]).TextWrapping=TextWrapping.Wrap;
+            TypeRow(rows[6],22+2*group,y,span-2*group,height,27);
+            return;
+        }
         if(card==Card.World){
             var cities=rows.GroupBy(r=>Canvas.GetTop(r)).ToArray();
             double cell=span/Math.Max(1,cities.Length);
