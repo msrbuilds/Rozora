@@ -15,6 +15,7 @@ class Verify {
         try{
             new Application();
             if(args.Length==1 && args[0]=="--speed-test")Clock.VerifyNetworkSpeed();
+            else if(args.Length==1 && args[0]=="--system-test")Clock.VerifySystem();
             else Clock.VerifyRelease();
             return 0;
         }
@@ -430,7 +431,17 @@ partial class Clock {
         w.Close();
         if(failure!=null)throw failure;
     }
+    internal static void VerifySystem(){
+        var clock=new Clock(true);
+        var values=clock.ReadSystem();
+        var specs=clock.systemSpecs.Value;
+        File.WriteAllText(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"system.log"),
+            values[3]+" MHz, "+specs.Ram+" RAM, "+specs.GpuName+" "+specs.Video+" VRAM, "+values[2]+"% engine");
+        clock.Close();
+    }
     void VerifySmallCards(string dist){
+        Require(MemorySize(12UL<<30)=="12 GB" && MemorySize(512UL<<20)=="512 MB","Dedicated memory sizes");
+        systemValues=new[]{"3.37 GHz","32 GB","11.7 GB"};
         Require(SpeedSampleSize(64000,.001)==MaxChunk && SpeedSampleSize(64000,1)==28800,"Adaptive transfer size");
         Require(SpeedMbps(1000000,.5)==16,"Convert bytes to Mbps");
         opt=new Options{layout=3,freeform=true,cardOpacity=1,outlook=true};
@@ -454,7 +465,7 @@ partial class Clock {
         opt.data["pins"]="Sample snippet";
         devices=new[]{"Laptop · 95%","Headphones · 34%"};
         drives=new[]{"C   235 / 512 GB free","D   700 / 1024 GB free"};
-        for(int i=0;i<48;i++)foreach(var metric in metrics)SampleValue(metric,50+20*Math.Sin(i*.3));
+        for(int i=0;i<48;i++)for(int j=0;j<3;j++)SampleValue(metrics[j],new[]{26,68,15}[j]+10*Math.Sin(i*.3+j)+4*Math.Sin(i*1.7));
         Example(Card.News,"A new telescope gives astronomers a closer look at the night sky","Science","RSS");
         Example(Card.GitHub,"3 open pull requests","Public activity","GitHub");
         CurrentStory(Card.GitHub).heat=Enumerable.Range(0,28).Select(i=>i%4).ToArray();
@@ -465,7 +476,7 @@ partial class Clock {
         Example(Card.Currency,"280.00 PKR","1 USD","ExchangeRate-API");
         Example(Card.Memories,"1969 · The first crewed Moon landing","History","Wikipedia");
         foreach(var f in feeds.Values){f.rows[0].url="https://example.org";f.rows.Add(f.rows[0]);}
-        foreach(var size in new[]{new Size(310,135),new Size(250,250),new Size(390,215),new Size(488,265),
+        foreach(var size in new[]{new Size(566,450),new Size(310,135),new Size(250,250),new Size(390,215),new Size(488,265),
             new Size(610,210),new Size(720,200),new Size(1256,174),new Size(2100,135)}){
             bool wide=size.Width>=600;
             opt.light=size.Width==250;
@@ -484,6 +495,10 @@ partial class Clock {
                 var card=board.Children.OfType<Canvas>().Single(x=>Equals(x.Tag,c));
                 var body=c>Card.Azan?surfaces[c]:card;
                 if(c>Card.Azan)Require(body.Tag is Card && body.Height==card.Height,"Keep compact layout after refresh "+c);
+                if(c==Card.SystemStats){
+                    var fields=body.Children.OfType<Grid>().Where(g=>g.Visibility==Visibility.Visible).ToArray();
+                    foreach(var value in systemValues)Require(fields.Any(g=>CardText(g).Text==value),"Hardware details "+value+" "+size);
+                }
                 if(c==Card.Network){
                     Require(body.Children.OfType<Button>().Select(b=>b.Content).SequenceEqual(new object[]{"Check latency","Speed test"}),"Network actions");
                     var readings=body.Children.OfType<Grid>().Select(g=>CardText(g).Text).ToArray();
@@ -521,12 +536,14 @@ partial class Clock {
         sheet.Measure(bounds);sheet.Arrange(new Rect(bounds));sheet.UpdateLayout();
         var bmp=new RenderTargetBitmap((int)bounds.Width,(int)bounds.Height,96,96,System.Windows.Media.PixelFormats.Pbgra32);
         bmp.Render(sheet);
-        if(page==1 && (size.Width==488 || size.Width==720)){
-            int index=(int)Card.Network;
+        if(page==1)foreach(var card in new[]{Card.Network,Card.SystemStats}){
+            bool network=card==Card.Network;
+            if(size.Width!=720 && size.Width!=(network?488:566))continue;
+            int index=(int)card;
             var region=new Int32Rect(index%columns*(int)(size.Width+10),index/columns*(int)(size.Height+10),(int)size.Width+10,(int)size.Height+10);
             var sample=new PngBitmapEncoder();
             sample.Frames.Add(BitmapFrame.Create(new CroppedBitmap(bmp,region)));
-            using(var file=File.Create(Path.Combine(dist,"network-"+size.Width+".png")))sample.Save(file);
+            using(var file=File.Create(Path.Combine(dist,(network?"network-":"system-")+size.Width+".png")))sample.Save(file);
         }
         var png=new PngBitmapEncoder();png.Frames.Add(BitmapFrame.Create(bmp));
         using(var file=File.Create(Path.Combine(dist,(columns==6?"small-"+size.Width:"wide-"+size.Width+"-"+page)+".png")))png.Save(file);

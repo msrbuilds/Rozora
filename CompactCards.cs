@@ -299,7 +299,9 @@ partial class Clock {
                     if(x<200)TypeRow(grid,16,top+n*row,196,row,29,TextAlignment.Left);
                     else if(x<370)TypeRow(grid,214,top+n*row,168,row,29);
                     else TypeRow(grid,384,top+n*row,156,row,24,TextAlignment.Right);
-                }else TypeRow(grid,x<100?16:106,top+n*row,x<100?84:110,row,x<100?27:31);
+                }else if(x<90)TypeRow(grid,14,top+n*row,70,row,26);
+                else if(x<180)TypeRow(grid,86,top+n*row,88,row,29);
+                else TypeRow(grid,178,top+n*row,150,row,26);
             }
             foreach(var bar in content.OfType<Border>()){
                 double end=Canvas.GetTop(bar)+bar.Height;

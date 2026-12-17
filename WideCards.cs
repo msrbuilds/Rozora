@@ -244,16 +244,17 @@ partial class Clock {
             double cell=span/3;
             for(int i=0;i<3;i++){
                 double x=22+i*cell;
-                TypeRow(rows[2*i],x,y,cell*.45,50,29);
-                TypeRow(rows[2*i+1],x+cell*.45,y,cell*.55,50,33);
+                TypeRow(rows[3*i],x,y,cell*.46,42,28);
+                TypeRow(rows[3*i+1],x+cell*.46,y,cell*.54,42,31);
+                TypeRow(rows[3*i+2],x,124,cell,36,26);
             }
             rows.Last().Visibility=Visibility.Collapsed;
             title.ToolTip=CardText(rows.Last()).Text;
             foreach(var bar in shapes){
                 int n=(int)Math.Round((Canvas.GetTop(bar)+bar.Height-140)/68);
                 double bw=(cell-32)/48;
-                double bh=bar.Height/48*70;
-                Place(bar,38+cell*n+(Canvas.GetLeft(bar)-226)/6*bw,207-bh,bw*.8,bh);
+                double bh=bar.Height/48*48;
+                Place(bar,38+cell*n+(Canvas.GetLeft(bar)-338)/4*bw,207-bh,bw*.8,bh);
             }
             return;
         }

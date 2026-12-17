@@ -144,6 +144,7 @@ partial class Clock {
         preview.down="3.4 MB/s";preview.up="255 KB/s";preview.latency="46 ms  ·  Cloudflare HTTPS";
         preview.devices=new[]{"Laptop  ·  84%","Headphones  ·  62%"};
         preview.drives=new[]{"C   128 / 512 GB free","D   640 / 1024 GB free"};
+        preview.systemValues=new[]{"3.70 GHz","32 GB","12 GB"};
         for(int i=0;i<48;i++)for(int j=0;j<3;j++)preview.SampleValue(metrics[j],42+24*Math.Sin(i*.54+j)+11*Math.Cos(i*2.9));
         preview.days=new Forecast{time=new[]{DayKey(Now)},weather_code=new[]{1},temperature_2m_max=new[]{24d},temperature_2m_min=new[]{14d},sunrise=new[]{DayKey(Now)+"T06:30"},sunset=new[]{DayKey(Now)+"T18:00"}};
         preview.opt.data["history"]=String.Join("\n",Enumerable.Range(0,48).Select(i=>(DateTime.UtcNow.Ticks/TimeSpan.TicksPerMinute-i*30)+","+(i==18?-1:100+i*59%220)));

@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Management;
+using System.Runtime.InteropServices;
 using System.Net.NetworkInformation;
 using System.Net.Http;
 using System.Threading;
@@ -28,29 +29,106 @@ partial class Clock {
             Box(x+(48-values.Count+i)*step,y+h-height,step-1,height,color,2);
         }
     }
-    static double CounterValue(string query,string field){
+    static double CounterValue(string query,string field,string engineId=null){
         using(var search=new ManagementObjectSearcher(query))
         using(var results=search.Get()){
             double max=-1;
-            foreach(ManagementObject obj in results)using(obj)max=Math.Max(max,Convert.ToDouble(obj[field]));
+            foreach(ManagementObject obj in results)using(obj){
+                if(engineId!=null && Convert.ToString(obj["Name"]).IndexOf(engineId,StringComparison.OrdinalIgnoreCase)<0)continue;
+                max=Math.Max(max,Convert.ToDouble(obj[field]));
+            }
             return max;
         }
     }
+    // DXGI reports pointer-sized dedicated memory, unlike the 32-bit WMI AdapterRAM.
+    [StructLayout(LayoutKind.Sequential,CharSet=CharSet.Unicode)]
+    struct AdapterInfo {
+        [MarshalAs(UnmanagedType.ByValTStr,SizeConst=128)] public string Name;
+        public uint Vendor,Device,Subsystem,Revision;
+        public UIntPtr Video,SystemMemory,Shared;
+        public uint Low,High;
+    }
+    // Keep the inherited IDXGIObject slots in native order.
+    [ComImport,Guid("7b7166ec-21c7-44ae-b21a-c9ae321ae369"),InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    interface GraphicsFactory {
+        void SetPrivateData();void SetPrivateDataInterface();void GetPrivateData();void GetParent();
+        [PreserveSig] int EnumAdapters(uint index,out GraphicsAdapter adapter);
+    }
+    [ComImport,Guid("2411e7e1-12ac-4ccf-bd14-9798e8534dc0"),InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    interface GraphicsAdapter {
+        void SetPrivateData();void SetPrivateDataInterface();void GetPrivateData();void GetParent();
+        void EnumOutputs();
+        void GetDesc(out AdapterInfo info);
+    }
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    [DllImport("dxgi.dll",ExactSpelling=true,PreserveSig=false)]
+    static extern void CreateDXGIFactory(ref Guid id,out GraphicsFactory factory);
+    static AdapterInfo MainAdapter(){
+        GraphicsFactory factory;
+        Guid id=typeof(GraphicsFactory).GUID;
+        CreateDXGIFactory(ref id,out factory);
+        var best=new AdapterInfo();
+        try{
+            GraphicsAdapter adapter;
+            for(uint i=0;factory.EnumAdapters(i,out adapter)==0;i++){
+                try{
+                    AdapterInfo info;
+                    adapter.GetDesc(out info);
+                    if(info.Vendor==0x1414 && info.Device==0x8c)continue;
+                    if(best.Name==null || info.Video.ToUInt64()>best.Video.ToUInt64())best=info;
+                }finally{Marshal.ReleaseComObject(adapter);}
+            }
+        }finally{Marshal.ReleaseComObject(factory);}
+        return best;
+    }
+    static string MemorySize(ulong bytes){
+        if(bytes==0)return "—";
+        return bytes<1073741824?(bytes/1048576.0).ToString("0")+" MB":(bytes/1073741824.0).ToString("0.#")+" GB";
+    }
+    sealed class SystemSpecs {
+        public string Ram="—",Video="—",GpuName,EngineId;
+        public SystemSpecs(){
+            try{
+                ulong total=0;
+                using(var query=new ManagementObjectSearcher("SELECT Capacity FROM Win32_PhysicalMemory"))
+                using(var modules=query.Get())foreach(ManagementObject module in modules)using(module)total+=Convert.ToUInt64(module["Capacity"]);
+                Ram=MemorySize(total);
+            }catch(Exception){}
+            try{
+                var gpu=MainAdapter();
+                if(gpu.Name==null)return;
+                GpuName=gpu.Name;
+                Video=gpu.Video.ToUInt64()==0?"Shared":MemorySize(gpu.Video.ToUInt64());
+                EngineId=String.Format("_luid_0x{0:X8}_0x{1:X8}_",gpu.High,gpu.Low);
+            }catch(Exception){}
+        }
+    }
+    readonly Lazy<SystemSpecs> systemSpecs=new Lazy<SystemSpecs>(()=>new SystemSpecs());
+    string[] systemValues={"—","—","—"};
+    string gpuHint="Dedicated GPU memory";
     bool collecting,testing;
+    double[] ReadSystem(){
+        var specs=systemSpecs.Value;
+        var n=new[]{-1d,-1d,-1d,-1d};
+        try{n[0]=CounterValue("SELECT PercentProcessorTime FROM Win32_PerfFormattedData_PerfOS_Processor WHERE Name='_Total'","PercentProcessorTime");}catch(ManagementException){}
+        try{n[3]=CounterValue("SELECT ProcessorFrequency FROM Win32_PerfFormattedData_Counters_ProcessorInformation WHERE Name='_Total'","ProcessorFrequency");}catch(ManagementException){}
+        try{
+            var ram=new Microsoft.VisualBasic.Devices.ComputerInfo();
+            n[1]=100-100.0*ram.AvailablePhysicalMemory/ram.TotalPhysicalMemory;
+        }catch(Exception){}
+        try{
+            n[2]=CounterValue("SELECT Name,UtilizationPercentage FROM Win32_PerfFormattedData_GPUPerformanceCounters_GPUEngine","UtilizationPercentage",specs.EngineId);
+        }catch(ManagementException){}
+        return n;
+    }
     async void SystemSample(){
         if(collecting)return;
         collecting=true;
         try{
-            var values=await Task.Run(()=>{
-                var n=new[]{-1d,-1d,-1d};
-                try{n[0]=CounterValue("SELECT PercentProcessorTime FROM Win32_PerfFormattedData_PerfOS_Processor WHERE Name='_Total'","PercentProcessorTime");}catch(ManagementException){}
-                try{
-                    var ram=new Microsoft.VisualBasic.Devices.ComputerInfo();
-                    n[1]=100-100.0*ram.AvailablePhysicalMemory/ram.TotalPhysicalMemory;
-                }catch(Exception){}
-                try{n[2]=CounterValue("SELECT UtilizationPercentage FROM Win32_PerfFormattedData_GPUPerformanceCounters_GPUEngine","UtilizationPercentage");}catch(ManagementException){}
-                return n;
-            });
+            var values=await Task.Run(()=>ReadSystem());
+            var specs=systemSpecs.Value;
+            systemValues=new[]{values[3]>0?(values[3]/1000).ToString("0.00")+" GHz":"—",specs.Ram,specs.Video};
+            gpuHint=specs.GpuName==null?"Dedicated memory unavailable":specs.GpuName+" · "+specs.Video+" VRAM";
             for(int i=0;i<3;i++)SampleValue(metrics[i],values[i]);
             UpdateCard(Card.SystemStats);
         }catch(Exception){}finally{collecting=false;}
@@ -324,11 +402,13 @@ partial class Clock {
             for(int i=0;i<3;i++){
                 string key=metrics[i];
                 double v=samples.ContainsKey(key)?samples[key].Last():-1;
-                Txt(key,30,91+68*i,86,51,26,muted,true);
-                Txt(v<0?"—":v.ToString("0")+"%",124,91+68*i,100,51,29,ink,true);
-                Graph(key,226,92+68*i,294,48,new[]{green,blue,lavender}[i]);
+                string tone=new[]{green,blue,lavender}[i];
+                Txt(key,22,91+68*i,70,51,25,muted,true);
+                Txt(v<0?"—":v.ToString("0")+"%",96,91+68*i,86,51,27,ink,true);
+                Txt(systemValues[i],186,91+68*i,148,51,24,tone,true).ToolTip=i==0?"Windows processor frequency":i==1?"Installed physical memory":gpuHint;
+                Graph(key,338,92+68*i,192,48,tone);
             }
-            Txt("GPU shows the busiest reported engine",30,283,500,30,20,muted);return;
+            Txt("GPU · busiest engine and dedicated VRAM",30,283,500,30,20,muted);return;
         }
         var rows=c==Card.Storage?drives:devices;
         if(rows.Length==0)Line("Waiting for Windows…");
