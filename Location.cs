@@ -41,7 +41,7 @@ partial class Clock {
     string MethodLabel {get{return methods[Array.IndexOf(methodIds,opt.method)]+"   ·   "+(opt.school==1?"Hanafi":"Standard");}}
     string Coordinates {get{return String.Format(CultureInfo.InvariantCulture,"latitude={0:0.######}&longitude={1:0.######}",opt.city.latitude,opt.city.longitude);}}
     string Endpoint {get{return "https://api.open-meteo.com/v1/forecast?"+Coordinates+
-        "&timezone="+Uri.EscapeDataString(opt.city.timezone)+"&current=temperature_2m,weather_code,is_day,apparent_temperature,relative_humidity_2m&daily=weather_code,temperature_2m_max,temperature_2m_min&forecast_days=7";}}
+        "&timezone="+Uri.EscapeDataString(opt.city.timezone)+"&current=temperature_2m,weather_code,is_day,apparent_temperature,relative_humidity_2m&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset&forecast_days=7";}}
     string PrayerUrl(DateTime date){
         return "https://api.aladhan.com/v1/timings/"+date.ToString("dd-MM-yyyy")+"?"+Coordinates+
             "&method="+opt.method+"&school="+opt.school+"&timezonestring="+Uri.EscapeDataString(opt.city.timezone);

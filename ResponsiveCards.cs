@@ -58,31 +58,71 @@ partial class Clock {
         }
     }
     void PrayerCard(DateTime now,double ratio){
-        bool list=ratio<3.3;
-        int width=list?540:1260;
-        Surface(0,0,width,list?380:180,Paint(panelColor));
-        Label("AZAN TIMES",35,14,175,37,22,accent,true);
-        Label(MethodLabel,width-(list?312:465),14,list?290:430,37,21,muted,false,true);
-        if(prayerDay!=now.Date){Label(requesting?"Updating prayer times…":"Prayer times unavailable",0,list?158:76,width,60,25,muted,false,true);return;}
+        // Match the slot before placing labels so short banners use their full width.
+        int width=Math.Max(556,(int)Math.Round(180*ratio));
+        int height=Math.Min(640,(int)Math.Round(width/ratio));
+        Surface(0,0,width,height,Paint(panelColor));
+        PrayerContent(now,width,height);
+    }
+    void PrayerContent(DateTime now,int width,int height){
+        bool list=height>=344;
+        double pad=Math.Min(26,width*.025),head=Math.Min(60,height*.29);
+        double usable=width-2*pad;
+        Label("AZAN TIMES",pad,2,usable*.42,head,25,accent,true);
+        var method=Label(MethodLabel,width-pad-usable*.56,2,usable*.56,head,23,muted);
+        ((Viewbox)method.Children[0]).HorizontalAlignment=HorizontalAlignment.Right;
+        if(prayerDay!=now.Date){
+            Label(requesting?"Updating prayer times…":"Prayer times unavailable",pad,head,usable,height-head,28,muted,false,true);
+            return;
+        }
         int upcoming=Array.FindIndex(times,t=>t>now);
-        for(int i=0;i<5;i++){
-            int x=list?36:55+i*230,y=list?65+59*i:63;
+        double cell=usable/(list?1:prayers.Length);
+        double row=(height-head-Math.Min(12,height*.06))/(list?prayers.Length:1);
+        for(int i=0;i<prayers.Length;i++){
+            double x=pad+(list?0:i*cell),y=head+(list?i*row:0);
             bool active=i==upcoming;
-            if(active)Put(new Border{Width=list?486:218,Height=list?55:94,Background=Paint(accent),Opacity=.12,CornerRadius=new CornerRadius(16)},list?27:x+6,y-3);
-            Label(prayers[i],x,y,230,list?48:36,list?27:23,active?accent:muted,true,!list);
-            Label(times[i].ToString(opt.military?"HH:mm":"h:mm tt"),list?278:x,list?y:y+34,230,50,32,active?accent:ink,true,true);
+            if(active)Put(new Border{Width=cell-6,Height=row-2,Background=Paint(accent),Opacity=.14,CornerRadius=new CornerRadius(14)},x+3,y);
+            Label(prayers[i],x,y,list?cell*.46:cell,list?row:row*.45,list?31:25,active?accent:muted,true,true);
+            string time=times[i].ToString(opt.military?"HH:mm":"h:mm tt",CultureInfo.InvariantCulture);
+            Label(time,list?x+cell*.46:x+4,list?y:y+row*.42,list?cell*.54:cell-8,list?row:row*.53,list?34:32,active?accent:ink,true,true);
+        }
+    }
+    static void CompactFocus(Canvas widget,double aspect){
+        // Keep the timer and the button row on the same centerline at every aspect ratio.
+        double w=widget.Width=Limit(218*aspect,324,448);
+        double h=widget.Height=Limit(w/aspect,174,306);
+        double font=Limit(w/25,15,18);
+        double gap=8,buttonHeight=36;
+        double side=Limit(w*.24,76,112),mode=Limit(w*.35,128,158);
+        double left=(w-2*side-mode-2*gap)/2;
+        var buttons=widget.Children.OfType<Button>().ToArray();
+        for(int i=0;i<buttons.Length;i++){
+            var b=buttons[i];
+            b.Width=i==2?mode:side;
+            b.Height=buttonHeight;
+            b.FontSize=font;
+            b.Padding=new Thickness(0);
+            SetActionTemplate(b);
+            Canvas.SetLeft(b,left+i*(side+gap));
+            Canvas.SetTop(b,h*.91-buttonHeight);
+        }
+        var rows=widget.Children.OfType<Grid>().ToArray();
+        double[] centers={.14,.39,.61};
+        double[] sizes={font*.91,Limit(h*.26,45,62),font};
+        for(int i=0;i<rows.Length;i++){
+            var row=rows[i];
+            var text=(TextBlock)row.Children[0];
+            text.TextAlignment=TextAlignment.Center;
+            text.FontSize=sizes[i];
+            row.Width=w;row.Height=sizes[i]*1.4;
+            Canvas.SetLeft(row,0);
+            Canvas.SetTop(row,h*centers[i]-row.Height/2);
         }
     }
     void AdaptWidget(Card card,Canvas widget,double aspect){
-        // On narrower timers, move the controls below the countdown.
         if(card==Card.Focus && aspect<3.2){
-            widget.Width=780;widget.Height=410;
-            foreach(FrameworkElement e in widget.Children){
-                if(e is Button){
-                    Canvas.SetLeft(e,Canvas.GetLeft(e)-477);
-                    Canvas.SetTop(e,292);
-                }else Canvas.SetLeft(e,Canvas.GetLeft(e)+92);
-            }
+            CompactFocus(widget,aspect);
+            return;
         }
         // Keep typography and icons proportional. Reflow rows and stretch meters into extra space.
         double w=widget.Width,h=widget.Height;

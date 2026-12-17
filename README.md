@@ -29,11 +29,17 @@
 
 ![Rozora dashboard showing a Lahore clock, forecast and prayer times between productivity widgets and AI usage cards](previews/Lahore6.png)
 
-*Dashboard with all 11 widgets enabled. Screenshots use sample data.*
+*Dashboard with the 11 original widgets enabled. Screenshots use sample data.*
 
-## New in [v1.1.0](https://github.com/msrbuilds/Rozora/releases/tag/v1.1.0)
+## New in [v1.2.0](https://github.com/msrbuilds/Rozora/releases/tag/v1.2.0)
 
-Select **Edit** beside the gear to move and resize all 11 widgets. Give the forecast more room, separate prayer times from the clock or swap the music player with your focus timer. Hold **Alt** for fine placement. **Undo** reverses the last move, **Cancel** discards the draft and **Done** saves it.
+Browse **42 widgets** in the [widget gallery](https://rozora.msrbuilds.com/docs/#gallery). The 31 additions are optional. Search by name, check how many cards you use in each category and add a preview to your dashboard.
+
+![Searchable widget gallery](site/public/docs/gallery.png)
+
+Track CPU frequency, installed RAM and dedicated GPU memory beside usage graphs. Network monitor keeps your last speed test alongside live traffic. A manual test uses three parallel connections for six seconds each way after warm-up and can transfer hundreds of MB.
+
+Select **Edit** beside the gear to move and resize widgets. Give the forecast more room, separate prayer times from the clock or swap the music player with your focus timer. Hold **Alt** for fine placement. **Undo** reverses the last move, **Cancel** discards the draft and **Done** saves it.
 
 ![Edit mode showing each widget with its own resize handles](site/public/docs/editor.png)
 
@@ -56,6 +62,34 @@ Select **Edit** beside the gear to move and resize all 11 widgets. Give the fore
 | **Appearance** | Choose individual card colors and adjust the opacity of the dashboard, cards and foreground separately. |
 | **Multiple displays** | Start with Windows on your preferred screen. If it connects late, Rozora waits in the tray and opens when it becomes available. |
 
+## Widget gallery (development build)
+
+Open **Settings → Widgets → Browse widget gallery** or right-click empty dashboard space and choose **Widget gallery**. Search 42 previews or filter by category. Utility (3/8) means three of its eight widgets are on your dashboard. The 31 additional widgets start disabled. Add a card, close the gallery and use its controls to configure it. Right-click to hide it. Existing column presets and freeform editing work with the new cards. Crowded columns scroll to keep cards readable.
+
+Smaller widgets automatically adjust spacing, text and controls in both columns and freeform layouts. Resize a card in **Edit** and release it to see the new layout. Wide, shallow cards spread readings and controls across the available width while keeping artwork and puzzle tiles in proportion. Tall forecasts and prayer schedules switch to lists. Short agenda cards put the time beside the event title. Hover over a shortened appointment for its full date and title. The gallery category is hidden on compact cards to leave more space for content.
+
+| Category | Cards |
+| --- | --- |
+| Utility | System monitor, Network monitor, World clocks, Quick launcher, Battery & devices, Currency converter, Storage monitor, Clipboard manager |
+| Productivity | Today’s tasks, Calendar & agenda, Sticky notes, Habit tracker, Event countdown, GitHub activity, Break reminder, Work sessions |
+| Entertainment | Photo frame, Live sports, Audio visualizer, Ambient sounds, News feed, Movie & TV tracker, Daily discovery, Mini games |
+| Signature | Developer Pulse, Internet Health, Desk Garden, Meeting Mode, On This Day, Sky Watch, Cricket Companion |
+
+### Getting started with the new cards
+
+- **Plan your day.** Put one task, habit or project on each line. Start a task with `!` to give it priority. Task checks reset daily. Enable Desk Garden to earn growth points for completed focus sessions and tasks. Break reminders and project timers run while the dashboard is visible.
+- **Schedule.** Calendar and Meeting Mode share a local agenda. Enter one appointment per line, such as `2027-05-12 14:30 | Design review | https://example.org/meeting`. The HTTPS link is optional. Event countdown uses its own list in the same format. Times use the dashboard city. For World clocks, enter IANA names like `Asia/Karachi`, one per line.
+- **Media.** Select a JPEG or PNG folder for Photo frame or On This Day. Anniversaries use file modification dates. Mini games includes 4×4 Sudoku and sliding tiles. The five ambient loops are synthesized locally. Start the visualizer to analyze the default playback device in memory. It requires a supported floating-point mix format. Hiding the dashboard stops audio and clears unpinned clipboard history.
+- **Monitoring.** System monitor shows Windows-reported CPU frequency, installed RAM and dedicated GPU memory alongside usage. On multi-GPU systems it tracks the busiest engine on the adapter with the most dedicated memory. Hover over the VRAM value for the adapter name. A dash indicates an unavailable reading. Network monitor and Internet Health time HTTPS requests to Cloudflare about once a minute. The 24-hour graph marks failed checks in amber and leaves unmeasured intervals blank. A failed request may also mean the endpoint is blocked.
+- **Speed test.** Network monitor shows current adapter activity alongside your last completed test. Choose **Speed test** to measure download and upload through Cloudflare. After warming up three parallel connections, Rozora transfers data for six seconds per direction and includes the time to finish outstanding requests. Uploads use generated data. Fast connections can transfer hundreds of MB or more per test. The result is an estimate in Mbps, saved locally with the test time. Canceling or losing connectivity preserves the previous result.
+- **Developer tools.** Enter a public username for GitHub activity or `owner/repository` for Developer Pulse. The heatmap uses public contributions and falls back to recent public events. Optional notifications require a token with notifications read access in the `ROZORA_GITHUB_TOKEN` environment variable. Restart Rozora, then select **Alerts**. The token is used only for the GitHub notifications request and is never saved in Rozora settings.
+
+### Data and privacy
+
+Widget configuration, agenda links, task history, notes, pinned snippets and project totals are stored as plain text in `%LOCALAPPDATA%\LahoreClock\settings.json`. Hiding a card preserves its configuration. Clipboard history requires **Start capture** and is held in memory unless you choose to pin text. Avoid storing passwords or private keys. Photo files and audio samples stay on the PC.
+
+Enabled connected cards request data from their respective providers. Currency converter uses [ExchangeRate-API](https://www.exchangerate-api.com/) reference rates. Enter an amount and two codes such as `25 USD PKR`. Live sports and Cricket Companion use ESPN scoreboards, prioritize Pakistan in Cricket Companion and show available live innings details for the first live cricket match. Coverage varies. News accepts up to five direct HTTPS RSS or Atom feeds and defaults to BBC Technology. Movie & TV tracker combines a local watchlist with US Apple movie listings and the next day's [TVmaze](https://www.tvmaze.com/) schedule. Add a release reminder with `2027-05-12 | Title`. On This Day includes Wikipedia history via Wikimedia. Sky Watch uses the city's Open-Meteo forecast and estimates the lunar phase. Public feeds can change or become unavailable. Stale results are labeled.
+
 ## Clock layouts
 
 Switch from the full dashboard to a smaller, draggable clock. Each layout has a light and dark theme.
@@ -75,7 +109,7 @@ Screen time, Outlook and AI usage readers are off by default. Widget selection a
 
 ## Using Rozora
 
-Open **Settings** with the gear or **F10**. Outside edit mode, press **Esc** to hide Rozora and click its tray icon to bring it back.
+Click the gear to open **Settings**, or press **F10** while Rozora has keyboard focus and edit mode is closed. Outside edit mode, press **Esc** to hide Rozora and click its tray icon to bring it back.
 
 
 <details>
@@ -138,11 +172,13 @@ Use **Check for updates** under **Settings → Updates** or in the tray menu. Th
 
 Install .NET Framework 4.8 and a Windows 11 SDK. Close Rozora, then run `build.cmd` from the project directory. Run `rozora.exe --preview previews` to regenerate the screenshots. See the [release guide](https://github.com/msrbuilds/Rozora/blob/main/RELEASING.md) for tests and packaging.
 
+After a verification build, run `dist\Verify.exe --feeds` for an optional network smoke test with public examples. The results are written to `dist\feeds.log`. The regular widget tests use isolated settings and sample data.
+
 The brand folder contains the scalable icon, small tray variant and outlined wordmark. Run build-icons.cmd after editing the SVG files, then run build.cmd with Rozora closed. Brand.cs reads the filled paths and linear gradients used by these assets. The executable embeds both the dashboard vectors and the Windows icon, with ten sizes from 16 to 256 pixels.
 
 ## Code signing policy
 
-[@wpacademy](https://github.com/wpacademy) maintains Rozora, reviews contributions and approves signing requests. Versions 1.0.0 and 1.1.0 are unsigned. We are applying to SignPath Foundation for future releases. See the [code signing policy](https://rozora.msrbuilds.com/policies/) and [privacy policy](https://rozora.msrbuilds.com/policies/#privacy).
+[@wpacademy](https://github.com/wpacademy) maintains Rozora, reviews contributions and approves signing requests. Versions 1.0.0, 1.1.0 and 1.2.0 are unsigned. We are applying to SignPath Foundation for future releases. See the [code signing policy](https://rozora.msrbuilds.com/policies/) and [privacy policy](https://rozora.msrbuilds.com/policies/#privacy).
 
 ## License
 

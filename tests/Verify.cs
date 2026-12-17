@@ -9,9 +9,16 @@ using System.Windows.Media.Imaging;
 class Verify {
     [STAThread] static int Main(string[] args){
 #if !STORE
+        if(args.Length==1 && args[0]=="--feeds")return Clock.VerifyFeeds();
         if(args.Length==2) return Clock.VerifyRestart(args);
 #endif
-        try{new Application();Clock.VerifyRelease();return 0;}
+        try{
+            new Application();
+            if(args.Length==1 && args[0]=="--speed-test")Clock.VerifyNetworkSpeed();
+            else if(args.Length==1 && args[0]=="--system-test")Clock.VerifySystem();
+            else Clock.VerifyRelease();
+            return 0;
+        }
         catch(Exception ex){File.WriteAllText(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"failure.txt"),ex.ToString());return 1;}
     }
 }
@@ -64,9 +71,18 @@ partial class Clock {
     }
 #endif
     void VerifySettings(string dist){
+        Require(SettingsShortcut(System.Windows.Input.Key.System,System.Windows.Input.Key.F10,System.Windows.Input.ModifierKeys.None),"System F10");
+        Require(!SettingsShortcut(System.Windows.Input.Key.System,System.Windows.Input.Key.F10,System.Windows.Input.ModifierKeys.Shift),"Preserve Shift+F10");
+        Require(!SettingsShortcut(System.Windows.Input.Key.System,System.Windows.Input.Key.F4,System.Windows.Input.ModifierKeys.Alt),"Preserve Alt+F4");
         var dashboard=(Canvas)((Viewbox)foregroundLayer).Child;
         Press(dashboard.Children.OfType<Button>().Single(b=>System.Windows.Automation.AutomationProperties.GetName(b)=="Dashboard settings"));
         Require(settingsWindow!=null && widgetSwitches.Count==11,"Gear opens all widget switches");
+        var keyEvent=new System.Windows.Input.KeyEventArgs(System.Windows.Input.Keyboard.PrimaryDevice,
+            PresentationSource.FromVisual(settingsWindow),Environment.TickCount,System.Windows.Input.Key.F10){
+            RoutedEvent=System.Windows.Input.Keyboard.PreviewKeyDownEvent};
+        settingsWindow.Close();
+        dashboard.RaiseEvent(keyEvent);
+        Require(keyEvent.Handled && settingsWindow!=null && settingsPage==0,"F10 opens Widgets from dashboard");
         for(int i=0;i<categories.Length;i++){
             Press(categories[i]);
             Require(settingsPage==i,"Sidebar navigation");
@@ -167,7 +183,7 @@ partial class Clock {
         Press(board.Children.OfType<Button>().Single(b=>System.Windows.Automation.AutomationProperties.GetName(b)=="Edit dashboard"));
         Require(Editing && cardLayer.Children.Count==11,"Edit button");
         RenderBoard(Path.Combine(dist,"editor.png"));
-        foreach(Card card in Enum.GetValues(typeof(Card))){
+        foreach(Card card in draft.Keys.ToArray()){
             var before=draft[card];
             var resized=SnapRect(before,-36,-24,1,1,false);
             Require(DropCard(card,resized,false),"Resize "+card);
@@ -202,6 +218,336 @@ partial class Clock {
         Preset(0);
         Require(!opt.freeform && opt.positions.Count==11,"Keep custom layout");
     }
+    internal static int VerifyFeeds(){
+        // Explicit network smoke test with public examples and no account credentials.
+        var report=new System.Collections.Generic.List<string>();
+        int failures=0;
+        foreach(var card in new[]{Card.Currency,Card.News,Card.Sports,Card.Cricket,Card.Watch,Card.Memories,Card.GitHub,Card.Pulse}){
+            try{
+                string input=card==Card.GitHub?"octocat":card==Card.Pulse?"dotnet/runtime":DefaultInput(card);
+                var rows=LoadFeed(card,input,Now,false).GetAwaiter().GetResult();
+                Require(rows.Any(r=>!String.IsNullOrWhiteSpace(r.title)),"Empty response");
+                if(card==Card.Watch)Require(rows.Any(r=>r.source.StartsWith("Apple")) && rows.Any(r=>r.source.StartsWith("TVmaze")),"Movie or TV source missing");
+                report.Add(card+" "+rows.Count+" items"+(card==Card.GitHub?" "+rows.First().detail:""));
+            }catch(Exception ex){report.Add(card+" "+ex.GetBaseException().Message);failures++;}
+        }
+        File.WriteAllLines(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"feeds.log"),report);
+        return failures;
+    }
+    void VerifyActionLinks(string dist){
+        var original=opt;
+        opt=new Options{layout=3,cardOpacity=1,hidden=widgetIds.Where(id=>id!="Codex" && id!="Claude" && id!="Grok").ToArray()};
+        Draw(Now);
+        var board=(Canvas)((Viewbox)foregroundLayer).Child;
+        var stack=new StackPanel{Background=Paint(dashboardColor)};
+        foreach(var card in new[]{Card.Codex,Card.Claude,Card.Grok}){
+            var canvas=board.Children.OfType<Canvas>().Single(x=>Equals(x.Tag,card));
+            var link=canvas.Children.OfType<Button>().Single();
+            Require(link.Background==System.Windows.Media.Brushes.Transparent && link.Content is TextBlock && link.Focusable,"Text link "+card);
+            board.Children.Remove(canvas);canvas.RenderTransform=System.Windows.Media.Transform.Identity;
+            stack.Children.Add(new Border{Child=canvas,Background=Paint(panelColor),CornerRadius=new CornerRadius(26),Margin=new Thickness(8)});
+        }
+        stack.Measure(new Size(572,1000));stack.Arrange(new Rect(stack.DesiredSize));stack.UpdateLayout();
+        var bmp=new RenderTargetBitmap(572,(int)stack.ActualHeight,96,96,System.Windows.Media.PixelFormats.Pbgra32);
+        bmp.Render(stack);
+        var png=new PngBitmapEncoder();png.Frames.Add(BitmapFrame.Create(bmp));
+        using(var file=File.Create(Path.Combine(dist,"usage-links.png")))png.Save(file);
+        opt=original;Draw(Now);
+    }
+    void VerifyCompactFocus(string dist){
+        var original=opt;
+        opt=new Options{layout=3,cardOpacity=1,hidden=widgetIds.Where(s=>s!="Focus").ToArray()};
+        foreach(var size in new[]{new Size(488,265),new Size(310,135),new Size(275,275),new Size(480,155)}){
+            foreach(bool onBreak in new[]{false,true}){
+                rest=onBreak;running=false;remaining=rest?300:1500;
+                Draw(Now);
+                var board=(Canvas)((Viewbox)foregroundLayer).Child;
+                var widget=board.Children.OfType<Canvas>().Single(x=>x.Tag is Card);
+                board.Children.Remove(widget);widget.RenderTransform=System.Windows.Media.Transform.Identity;
+                AdaptWidget(Card.Focus,widget,size.Width/size.Height);
+                var view=new Border{Background=Paint(panelColor),CornerRadius=new CornerRadius(22),Child=new Viewbox{Child=widget}};
+                view.Measure(size);view.Arrange(new Rect(size));view.UpdateLayout();
+                var buttons=widget.Children.OfType<Button>().ToArray();
+                var rows=widget.Children.OfType<Grid>().ToArray();
+                Require(rows.Length==3 && rows.All(row=>((TextBlock)row.Children[0]).TextAlignment==TextAlignment.Center && Canvas.GetLeft(row)+row.Width/2==widget.Width/2),"Centered timer text");
+                Require(Math.Abs(Canvas.GetLeft(buttons[0])+Canvas.GetLeft(buttons[2])+buttons[2].Width-widget.Width)<.01,"Centered timer controls");
+                Require(Canvas.GetTop(rows[2])+rows[2].Height<Canvas.GetTop(buttons[0]),"Timer text clears controls");
+                foreach(var b in buttons){
+                    var label=new TextBlock{Text=(string)b.Content,FontFamily=b.FontFamily,FontSize=b.FontSize,FontWeight=b.FontWeight};
+                    label.Measure(new Size(double.PositiveInfinity,double.PositiveInfinity));
+                    Require(label.DesiredSize.Width+8<=b.Width && label.DesiredSize.Height<=b.Height,"Timer label fits "+b.Content);
+                }
+                var bitmap=new RenderTargetBitmap((int)size.Width,(int)size.Height,96,96,System.Windows.Media.PixelFormats.Pbgra32);
+                bitmap.Render(view);
+                var png=new PngBitmapEncoder();png.Frames.Add(BitmapFrame.Create(bitmap));
+                using(var file=File.Create(Path.Combine(dist,(rest?"break-":"focus-")+size.Width+"x"+size.Height+".png")))png.Save(file);
+            }
+        }
+        rest=false;remaining=1500;opt=original;Draw(Now);
+    }
+    void VerifyWidgets(string dist){
+        var original=opt;
+        opt=new Options{layout=3,cardOpacity=1};
+        Require(AllIds.Distinct().Count()==42 && AllIds.Count(Enabled)==11,"Existing layout stays unchanged");
+        Require(Extras.All(x=>cardNames[(int)x.id]==x.title),"Catalog order");
+        foreach(var x in Extras){
+            opt.hidden=widgetIds;opt.added=new[]{x.id.ToString()};Draw(Now);
+            Require(cardLayer.Children.Count==1 && surfaces[x.id].Children.Count>3,"Solo "+x.id);
+            ContextFor(x.id);
+            Require(!SetWidgets(opt.added,false),"Keep only widget "+x.id);
+        }
+        SetWidgets(AllIds.ToArray(),true);
+        for(int i=0;i<splits.Length;i++){
+            Preset(i);
+            Require(cardLayer.Children.Count==40 && cardLayer.Children.Cast<Border>().All(b=>b.Height>0),"Full preset "+i);
+            StartEdit();
+            Require(draft.Count==42 && draft.All(p=>Fits(draft,p.Key,p.Value)),"Full edit "+i);
+            FinishEdit(false);
+        }
+        Preset(5);
+        opt.data["Tasks"]="! Review release\nWrite notes";
+        opt.data["Habits"]="Evening walk";
+        opt.data["Agenda"]=DayKey(Now.AddDays(1))+" 10:00 | Design review | https://example.org";
+        opt.data["Notes"]="Check the launch checklist and send the updated mockups.";
+        opt.data["growth"]="6";
+        opt.hidden=widgetIds;
+        opt.added=new[]{"World","Tasks","Agenda","Notes","Habits","Games","Garden","Sky","Ambient","Meeting","Discovery","Work"};
+        opt.dashboard.widths=new[]{25,25,25,25};
+        for(int k=0;k<opt.added.Length;k++)opt.dashboard.columns[opt.added[k]]=k%4;
+        Draw(Now);
+        Press(surfaces[Card.Tasks].Children.OfType<Button>().First());
+        Require(Number("growth")==7,"Garden credit");
+        Press(surfaces[Card.Tasks].Children.OfType<Button>().First());
+        Press(surfaces[Card.Tasks].Children.OfType<Button>().First());
+        Require(Number("growth")==7,"No duplicate growth");
+        Require(ParseEvent(ReadValue("Agenda"))!=null && ParseEvent("bad")==null,"Agenda parsing");
+        Require(Headlines("<rss><channel><item><title>A</title><link>https://example.org</link></item><item><title>B</title><link>file:///a</link></item></channel></rss>","https://example.org").Count()==1,"Feed links");
+        Require(ValidInput(Card.Currency,"1 USD PKR") && !ValidInput(Card.Currency,"1 ../ USD"),"Rates");
+        for(int i=0;i<5;i++)using(var sound=Landscape(i))Require(sound.Length==44+22050*24,"Audio "+i);
+        days.sunrise=days.time.Select(d=>d+"T06:54").ToArray();
+        days.sunset=days.time.Select(d=>d+"T17:03").ToArray();
+        UpdateCard(Card.Sky);
+        RenderBoard(Path.Combine(dist,"widgets.png"));
+        var saved=json.Deserialize<Options>(File.ReadAllText(settings));
+        Require(saved.added.Length==12 && saved.data["growth"]=="7","Persist widgets");
+        OpenSettings();
+        Exception failure=null;
+        Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle,new Action(()=>{
+            var gallery=Application.Current.Windows.OfType<Window>().First(w=>w.Title.Contains("gallery"));
+            try{
+                var root=(DockPanel)gallery.Content;
+                var tiles=(WrapPanel)((ScrollViewer)root.Children[1]).Content;
+                var heading=(WrapPanel)((StackPanel)root.Children[0]).Children[0];
+                var count=(TextBlock)((Border)heading.Children[1]).Child;
+                Require(tiles.Children.Count==42 && count.Text=="42 widgets  ·  12 on dashboard","Gallery count");
+                var filters=(DockPanel)((StackPanel)root.Children[0]).Children.OfType<DockPanel>().Single();
+                var dropdown=(ComboBox)filters.Children[0];
+                Func<int,string> option=i=>(string)((ComboBoxItem)dropdown.Items[i]).Content;
+                Require(Enumerable.Range(0,dropdown.Items.Count).Select(option).SequenceEqual(new[]{
+                    "All widgets (12/42)","On dashboard (12/42)","Essentials (0/11)","Utility (1/8)","Productivity (5/8)","Entertainment (3/8)","Signature (3/7)"}),"Category counts");
+                ((TextBox)filters.Children[2]).Text="garden";
+                Require(option(0)=="All widgets (12/42)" && option(2)=="Essentials (0/11)" && option(6)=="Signature (3/7)","Search category counts");
+                dropdown.SelectedIndex=1;
+                Require(tiles.Children.Count==1 && count.Text=="1 of 42 widgets  ·  12 on dashboard","Gallery search");
+                var row=(DockPanel)((StackPanel)((Border)tiles.Children[0]).Child).Children[1];
+                Press((Button)row.Children[0]);
+                Require(!Enabled("Garden") && count.Text.EndsWith("11 on dashboard"),"Gallery remove");
+                Require(dropdown.SelectedIndex==1 && option(1)=="On dashboard (11/42)" && option(6)=="Signature (2/7)","Live dashboard category count");
+                ((TextBox)filters.Children[2]).Text="no matching widget";
+                Require(count.Text.StartsWith("0 of 42 widgets"),"Empty search count");
+                ((TextBox)filters.Children[2]).Text="";
+                Require(option(1)=="On dashboard (11/42)" && tiles.Children.Count==11,"Restore category counts");
+                dropdown.SelectedIndex=6;
+                Require(tiles.Children.Count==7 && count.Text=="7 of 42 widgets  ·  11 on dashboard","Signature category");
+                ((TextBox)filters.Children[2]).Text="garden";
+                Press((Button)((DockPanel)((StackPanel)((Border)tiles.Children[0]).Child).Children[1]).Children[0]);
+                Require(option(6)=="Signature (3/7)" && dropdown.SelectedIndex==6,"Restore active category count");
+                ((TextBox)filters.Children[2]).Text="";
+                root.UpdateLayout();
+                var shot=new RenderTargetBitmap((int)root.ActualWidth,(int)root.ActualHeight,96,96,System.Windows.Media.PixelFormats.Pbgra32);
+                var canvas=new System.Windows.Media.DrawingVisual();
+                using(var dc=canvas.RenderOpen()){
+                    var rect=new Rect(0,0,shot.PixelWidth,shot.PixelHeight);
+                    dc.DrawRectangle(gallery.Background,null,rect);
+                    dc.DrawRectangle(new System.Windows.Media.VisualBrush(root),null,rect);
+                }
+                shot.Render(canvas);
+                var png=new PngBitmapEncoder();
+                png.Frames.Add(BitmapFrame.Create(shot));
+                using(var output=File.Create(Path.Combine(dist,"gallery.png")))png.Save(output);
+            }catch(Exception ex){failure=ex;}finally{gallery.Close();}
+        }));
+        Gallery();settingsWindow.Close();if(failure!=null)throw failure;
+        opt=original;Draw(Now);
+    }
+    void VerifyWidePrayer(string dist){
+        opt=new Options{layout=3,freeform=true,cardOpacity=1,hidden=widgetIds.Where(x=>x!="Azan").ToArray()};
+        Width=2520;Height=1418;
+        opt.positions["Azan"]=new[]{0d,0d,1256d,174d};
+        Draw(Now);
+        var board=(Canvas)((Viewbox)foregroundLayer).Child;
+        var card=board.Children.OfType<Canvas>().Single(x=>Equals(x.Tag,Card.Azan));
+        var names=card.Children.OfType<Grid>().Where(g=>prayers.Contains(CardText(g).Text)).ToArray();
+        Require(names.Length==5 && card.Width*((System.Windows.Media.ScaleTransform)card.RenderTransform).ScaleX>1250,"Wide prayer card fills slot");
+        Require(Canvas.GetLeft(names.First())<card.Width*.04 && Canvas.GetLeft(names.Last())+names.Last().Width>card.Width*.96,"Prayers span both edges");
+        board.Children.Remove(card);card.RenderTransform=System.Windows.Media.Transform.Identity;
+        var view=new Border{Background=Paint(panelColor),CornerRadius=new CornerRadius(20),Child=new Viewbox{Child=card}};
+        var size=new Size(1256,174);
+        view.Measure(size);view.Arrange(new Rect(size));view.UpdateLayout();
+        var bmp=new RenderTargetBitmap(1256,174,96,96,System.Windows.Media.PixelFormats.Pbgra32);
+        bmp.Render(view);
+        var png=new PngBitmapEncoder();png.Frames.Add(BitmapFrame.Create(bmp));
+        using(var file=File.Create(Path.Combine(dist,"wide-azan.png")))png.Save(file);
+    }
+    // Opt-in live test. The normal layout suite never transfers speed test data.
+    internal static void VerifyNetworkSpeed(){
+        var w=new Clock(true);
+        w.opt=new Options{layout=3,freeform=true,hidden=widgetIds,added=new[]{"Network"}};
+        w.Width=2520;w.Height=1418;
+        w.opt.positions["Network"]=new[]{0d,0d,572d,270d};
+        w.Draw(Now);
+        var body=w.surfaces[Card.Network];
+        Action<string> click=name=>Press(body.Children.OfType<Button>().Single(b=>Equals(b.Content,name)));
+        var frame=new DispatcherFrame();
+        Exception failure=null;
+        w.Dispatcher.InvokeAsync(new Action(async ()=>{
+            try{
+                w.opt.data["speedDown"]="42 Mbps";
+                click("Speed test");click("Cancel");
+                while(w.speedRun!=null)await System.Threading.Tasks.Task.Delay(50);
+                Require(w.speedStatus==null && w.ReadValue("speedDown")=="42 Mbps","Cancel keeps prior result");
+                var duration=System.Diagnostics.Stopwatch.StartNew();
+                click("Speed test");
+                while(w.speedRun!=null)await System.Threading.Tasks.Task.Delay(50);
+                Require(w.ReadValue("speedAt")!="" && w.ReadValue("speedUp")!="",w.speedStatus);
+                Require(duration.Elapsed.TotalSeconds>=2*SpeedSeconds,"Sustained test duration");
+                var saved=json.Deserialize<Options>(File.ReadAllText(settings));
+                Require(saved.data["speedDown"]==w.ReadValue("speedDown"),"Saved speed");
+                File.WriteAllText(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"speed.log"),w.ReadValue("speedDown")+" down, "+w.ReadValue("speedUp")+" up in "+duration.Elapsed);
+            }catch(Exception ex){failure=ex;}
+            finally{frame.Continue=false;}
+        }));
+        Dispatcher.PushFrame(frame);
+        w.Close();
+        if(failure!=null)throw failure;
+    }
+    internal static void VerifySystem(){
+        var clock=new Clock(true);
+        var values=clock.ReadSystem();
+        var specs=clock.systemSpecs.Value;
+        File.WriteAllText(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"system.log"),
+            values[3]+" MHz, "+specs.Ram+" RAM, "+specs.GpuName+" "+specs.Video+" VRAM, "+values[2]+"% engine");
+        clock.Close();
+    }
+    void VerifySmallCards(string dist){
+        Require(MemorySize(12UL<<30)=="12 GB" && MemorySize(512UL<<20)=="512 MB","Dedicated memory sizes");
+        systemValues=new[]{"3.37 GHz","32 GB","11.7 GB"};
+        Require(SpeedSampleSize(64000,.001)==MaxChunk && SpeedSampleSize(64000,1)==28800,"Adaptive transfer size");
+        Require(SpeedMbps(1000000,.5)==16,"Convert bytes to Mbps");
+        opt=new Options{layout=3,freeform=true,cardOpacity=1,outlook=true};
+        Width=2520;Height=1418;
+        foreach(Card c in Enum.GetValues(typeof(Card))){
+            if(c<=Card.Azan)continue;
+            opt.hidden=widgetIds;opt.added=new[]{c.ToString()};
+            opt.positions[c.ToString()]=new[]{0d,0d,1256d,174d};
+            Draw(Now);RefreshExtras();
+            Require(surfaces[c].Width>1500,"Wide default state "+c);
+        }
+        inbox=Enumerable.Range(1,3).Select(i=>new Mail{sender="Team "+i,subject="Plans for the next sprint"}).ToArray();
+        opt.data["speedDown"]="321.45 Mbps";opt.data["speedUp"]="108.21 Mbps";opt.data["speedAt"]="17 Dec 13:20";
+        down="2.7 KB/s";up="1.3 KB/s";latency="20 ms  ·  Cloudflare HTTPS";
+        opt.data["Tasks"]="Write release notes";
+        opt.data["Notes"]="Review the changes before the next team meeting.";
+        opt.data["Habits"]="Morning walk";opt.data["growth"]="12";
+        opt.data["Launcher"]="https://example.org\nhttps://github.com\nhttps://www.microsoft.com";
+        opt.data["Agenda"]=String.Join("\n",Enumerable.Range(1,3).Select(i=>DayKey(Now)+" "+(20+i)+":30 | Review "+i+" | https://example.org"));
+        opt.data["Countdown"]=DayKey(Now.AddDays(3))+" 12:00 | Launch";
+        opt.data["pins"]="Sample snippet";
+        devices=new[]{"Laptop · 95%","Headphones · 34%"};
+        drives=new[]{"C   235 / 512 GB free","D   700 / 1024 GB free"};
+        for(int i=0;i<48;i++)for(int j=0;j<3;j++)SampleValue(metrics[j],new[]{26,68,15}[j]+10*Math.Sin(i*.3+j)+4*Math.Sin(i*1.7));
+        Example(Card.News,"A new telescope gives astronomers a closer look at the night sky","Science","RSS");
+        Example(Card.GitHub,"3 open pull requests","Public activity","GitHub");
+        CurrentStory(Card.GitHub).heat=Enumerable.Range(0,28).Select(i=>i%4).ToArray();
+        Example(Card.Pulse,"Build Windows app","main · success","GitHub Actions");
+        Example(Card.Sports,"ARS  2     LIV  1","Full time","ESPN");
+        Example(Card.Cricket,"PAK  154/3     NZ  167/6","Pakistan need 14 runs","ESPN · Stand 46");
+        Example(Card.Watch,"Movie night","Personal watchlist","Saved locally");
+        Example(Card.Currency,"280.00 PKR","1 USD","ExchangeRate-API");
+        Example(Card.Memories,"1969 · The first crewed Moon landing","History","Wikipedia");
+        foreach(var f in feeds.Values){f.rows[0].url="https://example.org";f.rows.Add(f.rows[0]);}
+        foreach(var size in new[]{new Size(566,450),new Size(310,135),new Size(250,250),new Size(390,215),new Size(488,265),
+            new Size(610,210),new Size(720,200),new Size(1256,174),new Size(2100,135)}){
+            bool wide=size.Width>=600;
+            opt.light=size.Width==250;
+            opt.military=size.Width==390;
+            sudoku=opt.light||size.Width==720;ResetPuzzle();
+            int columns=wide?2:6;
+            var sheet=new System.Windows.Controls.Primitives.UniformGrid{Columns=columns,Rows=7,Background=Paint(dashboardColor)};
+            int page=0;
+            foreach(Card c in Enum.GetValues(typeof(Card))){
+                opt.added=c>Card.Azan?new[]{c.ToString()}:new string[0];
+                opt.hidden=widgetIds.Where(x=>x!=c.ToString()).ToArray();
+                opt.positions[c.ToString()]=new[]{0d,0d,size.Width,size.Height};
+                Draw(Now);
+                RefreshExtras();
+                var board=(Canvas)((Viewbox)foregroundLayer).Child;
+                var card=board.Children.OfType<Canvas>().Single(x=>Equals(x.Tag,c));
+                var body=c>Card.Azan?surfaces[c]:card;
+                if(c>Card.Azan)Require(body.Tag is Card && body.Height==card.Height,"Keep compact layout after refresh "+c);
+                if(c==Card.SystemStats){
+                    var fields=body.Children.OfType<Grid>().Where(g=>g.Visibility==Visibility.Visible).ToArray();
+                    foreach(var value in systemValues)Require(fields.Any(g=>CardText(g).Text==value),"Hardware details "+value+" "+size);
+                }
+                if(c==Card.Network){
+                    Require(body.Children.OfType<Button>().Select(b=>b.Content).SequenceEqual(new object[]{"Check latency","Speed test"}),"Network actions");
+                    var readings=body.Children.OfType<Grid>().Select(g=>CardText(g).Text).ToArray();
+                    foreach(var value in new[]{down,up,ReadValue("speedDown"),ReadValue("speedUp")})
+                        Require(readings.Any(t=>t.Contains(value)),"Live and tested speeds together "+size);
+                }
+                if(wide){
+                    double scale=card.RenderTransform.Value.M11;
+                    Require(Math.Abs(scale*body.Width-size.Width)<5,"Fill width "+c+" at "+size);
+                    Require(Math.Abs(scale*body.Height-size.Height)<2,"Fill height "+c+" at "+size);
+                    var children=body.Children.OfType<FrameworkElement>().Where(e=>e.Visibility==Visibility.Visible && !(e is Canvas)).ToArray();
+                    Require(children.Min(e=>Canvas.GetLeft(e))<body.Width*.14 && children.Max(e=>Canvas.GetLeft(e)+e.Width)>body.Width*.86,"Use both sides "+c+" at "+size);
+                }
+                var controls=body.Children.OfType<Button>().ToArray();
+                foreach(var b in controls){
+                    var r=new Rect(Canvas.GetLeft(b),Canvas.GetTop(b),b.Width,b.Height);
+                    Require(r.Left>=0 && r.Top>=0 && r.Right<=body.Width+.001 && r.Bottom<=body.Height+.001,"Bounds "+c+" "+r);
+                    var caption=b.Content as TextBlock??new TextBlock{Text=(string)b.Content,FontFamily=b.FontFamily,FontWeight=b.FontWeight,FontSize=b.FontSize};
+                    caption.Measure(new Size(double.PositiveInfinity,double.PositiveInfinity));
+                    Require(caption.DesiredSize.Width<=r.Width+.1 && caption.DesiredSize.Height<=r.Height+.1,"Label fits "+c+" "+caption.Text);
+                    Require(!controls.Any(other=>other!=b && Overlap(r,new Rect(Canvas.GetLeft(other),Canvas.GetTop(other),other.Width,other.Height))),"Action overlap "+c);
+                }
+                board.Children.Remove(card);card.RenderTransform=System.Windows.Media.Transform.Identity;
+                sheet.Children.Add(new Border{Background=Paint(panelColor),Margin=new Thickness(5),CornerRadius=new CornerRadius(13),Child=new Viewbox{Child=card}});
+                if(sheet.Children.Count==columns*7){
+                    if(!wide || size.Width==1256 || size.Width==720)
+                        RenderCards(sheet,dist,size,columns,++page);
+                    sheet.Children.Clear();
+                }
+            }
+        }
+    }
+    static void RenderCards(System.Windows.Controls.Primitives.UniformGrid sheet,string dist,Size size,int columns,int page){
+        var bounds=new Size((size.Width+10)*columns,(size.Height+10)*7);
+        sheet.Measure(bounds);sheet.Arrange(new Rect(bounds));sheet.UpdateLayout();
+        var bmp=new RenderTargetBitmap((int)bounds.Width,(int)bounds.Height,96,96,System.Windows.Media.PixelFormats.Pbgra32);
+        bmp.Render(sheet);
+        if(page==1)foreach(var card in new[]{Card.Network,Card.SystemStats}){
+            bool network=card==Card.Network;
+            if(size.Width!=720 && size.Width!=(network?488:566))continue;
+            int index=(int)card;
+            var region=new Int32Rect(index%columns*(int)(size.Width+10),index/columns*(int)(size.Height+10),(int)size.Width+10,(int)size.Height+10);
+            var sample=new PngBitmapEncoder();
+            sample.Frames.Add(BitmapFrame.Create(new CroppedBitmap(bmp,region)));
+            using(var file=File.Create(Path.Combine(dist,(network?"network-":"system-")+size.Width+".png")))sample.Save(file);
+        }
+        var png=new PngBitmapEncoder();png.Frames.Add(BitmapFrame.Create(bmp));
+        using(var file=File.Create(Path.Combine(dist,(columns==6?"small-"+size.Width:"wide-"+size.Width+"-"+page)+".png")))png.Save(file);
+    }
     internal static void VerifyRelease(){
         var dist=AppDomain.CurrentDomain.BaseDirectory;
         var stage=Path.Combine(folder,"staged");
@@ -226,6 +572,9 @@ partial class Clock {
             Require(w.cardLayer.Children.Count==9,"Legacy layout");
             w.VerifySettings(dist);
             w.VerifyLayouts(dist);
+            w.VerifyWidgets(dist);
+            w.VerifyCompactFocus(dist);
+            w.VerifyActionLinks(dist);
 #if STORE
             w.Width=1920;w.Height=1080;
             w.Preset(0);
@@ -275,6 +624,8 @@ partial class Clock {
             System.Threading.Thread.Sleep(300);
 
 #endif
+            var compact=new Clock(true){days=w.days,weather=w.weather,observed=w.observed,prayerDay=w.prayerDay,times=w.times,claude=w.claude,codex=w.codex,claudeAt=w.claudeAt,codexAt=w.codexAt,grok=w.grok};
+            compact.VerifyWidePrayer(dist);compact.VerifySmallCards(dist);compact.Close();
             w.Close();
         }finally{Directory.Delete(folder,true);}
     }

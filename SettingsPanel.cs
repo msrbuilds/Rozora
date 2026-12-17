@@ -119,7 +119,7 @@ partial class Clock {
     }
     readonly System.Collections.Generic.List<ToggleButton> widgetSwitches=new System.Collections.Generic.List<ToggleButton>();
     void UpdateSwitches(){
-        int count=widgetIds.Count(Enabled);
+        int count=AllIds.Count(Enabled);
         foreach(var control in widgetSwitches){
             bool last=control.IsChecked==true && count==1;
             control.IsEnabled=!last;
@@ -188,6 +188,7 @@ partial class Clock {
         else if(page==0){
             settingsBody.Children.Add(Note(opt.layout==3?"Choose what appears on your dashboard. Keep at least one widget on.":"These switches apply to Dashboard. Smaller clocks have fixed content."));
             if(opt.layout!=3)settingsBody.Children.Add(PanelButton("Switch to Dashboard",()=>ChangeLayout(3)));
+            settingsBody.Children.Add(PanelButton("Browse widget gallery  ·  "+AllIds.Count()+" widgets",Gallery));
             string[] groups={"Time and focus","Music and productivity","AI usage"};
             int[] first={0,5,8,11};
             for(int g=0;g<3;g++){
@@ -199,6 +200,11 @@ partial class Clock {
                         else UpdateSwitches();
                     });
                 }
+            }
+            if(opt.added.Length>0){
+                Group("Added widgets");
+                foreach(var x in Extras.Where(x=>Enabled(x.id.ToString())))
+                    Switch(x.title,true,on=>SetWidgets(new[]{x.id.ToString()},on),x.hint);
             }
             UpdateSwitches();
             settingsBody.Children.Add(Note("Screen time tracks active app use. AI cards read local reports. Outlook requires a separate sign-in."));
@@ -236,7 +242,7 @@ partial class Clock {
             Row("Calculation method",PanelButton("Edit…",LocationDialog),methods[Math.Max(0,Array.IndexOf(methodIds,opt.method))]);
             Row("Asr calculation",CopyText(opt.school==1?"Hanafi":"Standard"));
             Group("Forecast");
-            Row("Weather by Open-Meteo",PanelButton("Refresh",Refresh));
+            Row("Weather by Open-Meteo",TextAction("Refresh","#00665D",14,Refresh));
         }else if(page==4){
             Group("Startup");
 #if STORE

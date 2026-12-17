@@ -8,7 +8,9 @@ using Forms=System.Windows.Forms;
 partial class Clock {
     static readonly string[] widgetIds={"Clock","Weather","Azan","Focus","Day","Spotify","Activity","Outlook","Codex","Claude","Grok"};
     static readonly string[] widgetTitles={"Clock and date","Weather and forecast","Azan times","Focus timer","Day progress","Spotify player","Screen time","Priority Outlook mail","Codex usage","Claude usage","Grok Bot usage"};
-    bool Enabled(string id){return opt.hidden==null || Array.IndexOf(opt.hidden,id)<0;}
+    bool Enabled(string id){
+        return Array.IndexOf(widgetIds,id)>=0 ? opt.hidden==null || Array.IndexOf(opt.hidden,id)<0 : opt.added.Contains(id);
+    }
     bool WantsWeather {get{return opt.layout!=3 || Enabled("Weather");}}
     bool WantsPrayer {get{return opt.layout==3 && Enabled("Azan");}}
     bool HasCenter {get{return Enabled("Clock") || Enabled("Weather") || Enabled("Azan");}}
@@ -45,7 +47,7 @@ partial class Clock {
         screen.Children.Add(Note("On one screen the taskbar stays accessible. If your chosen screen is disconnected, Rozora waits in the system tray."));
         var widgets=new StackPanel();
         widgets.Children.Add(new TextBlock{Text="Choose your widgets",FontSize=24,FontWeight=FontWeights.SemiBold});
-        widgets.Children.Add(Note("Pick at least one. You can run setup again from Settings."));
+        widgets.Children.Add(Note("Pick a starting set. Find 31 more widgets in Settings → Widgets → Gallery."));
         var grid=new System.Windows.Controls.Primitives.UniformGrid{Columns=2};
         var boxes=new CheckBox[widgetIds.Length];
         for(int i=0;i<boxes.Length;i++){
@@ -65,7 +67,7 @@ partial class Clock {
         int page=0;
         Action validate=()=>{
             if(page==1) next.IsEnabled=choices.SelectedItem!=null;
-            if(page==2) next.IsEnabled=boxes.Any(b=>b.IsChecked==true);
+            if(page==2) next.IsEnabled=opt.added.Length>0 || boxes.Any(b=>b.IsChecked==true);
         };
         foreach(var box in boxes){box.Checked+=(s,e)=>validate(); box.Unchecked+=(s,e)=>validate();}
         choices.SelectionChanged+=(s,e)=>validate();

@@ -21,10 +21,16 @@ partial class Clock {
     string[] CardWidgets(Card card){
         return card==Card.Clock && !Freeform ? new[]{"Clock","Weather","Azan"} : new[]{card.ToString()};
     }
-    bool CanHide(string[] ids){return widgetIds.Any(id=>Enabled(id) && !ids.Contains(id));}
+    bool CanHide(string[] ids){return AllIds.Any(id=>Enabled(id) && !ids.Contains(id));}
     bool SetWidgets(string[] ids,bool visible,bool refreshPanel=true){
         if(!visible && !CanHide(ids)) return false;
         opt.hidden=widgetIds.Where(id=>ids.Contains(id)?!visible:!Enabled(id)).ToArray();
+        opt.added=Extras.Select(x=>x.id.ToString()).Where(id=>ids.Contains(id)?visible:Enabled(id)).ToArray();
+        if(!Enabled("Spectrum"))StopSpectrum();
+        if(!Enabled("Ambient"))StopAmbient();
+        if(!Enabled("Clips"))ClearClips();
+        if(!Enabled("Work"))CommitWork(false);
+        foreach(var key in feeds.Keys.Where(c=>!Enabled(c.ToString())).ToArray())feeds.Remove(key);
         if(!Enabled("Outlook")) inbox=new Mail[0];
         SaveView();
         if(boardStarted && visible){
@@ -62,6 +68,7 @@ partial class Clock {
                 menu.Items.Add(show);
             }
             Command(menu,"Edit dashboard",StartEdit);
+            Command(menu,"Widget gallery…",Gallery);
             Command(menu,"Manage widgets…",OpenSettings);
             Command(menu,"Dashboard layout…",()=>OpenSettings(6));
             Command(menu,"Appearance…",()=>OpenSettings(1));
@@ -94,7 +101,8 @@ partial class Clock {
             if(opt.outlook) Command(menu,"Stop sync",StopMail,false,!mailBusy);
         }else if(card==Card.Day || card==Card.Activity){
             Command(menu,"Change city and time zone…",()=>Dispatcher.BeginInvoke(new Action(LocationDialog)));
-        }else Command(menu,"Refresh usage",CheckLimits,false,!checking);
+        }else if(card>Card.Azan)Command(menu,"Widget gallery…",Gallery);
+        else Command(menu,"Refresh usage",CheckLimits,false,!checking);
 
         menu.Items.Add(new Separator());
         AddOpacity(menu,"Card opacity",CardAlpha(card),v=>opt.cardOpacities[card.ToString()]=v);

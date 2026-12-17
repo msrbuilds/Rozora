@@ -157,7 +157,8 @@ partial class Clock {
             var r=boxes[card];
             var widget=widgets[card];
             var bounds=new Rect(42+r.X,137+r.Y*sy,r.Width,r.Height*sy);
-            AdaptWidget(card,widget,bounds.Width/bounds.Height);
+            if(card!=Card.Azan && !FitCompact(card,widget,bounds.Width,bounds.Height))
+                AdaptWidget(card,widget,bounds.Width/bounds.Height);
             PlaceFree(panel,widget,bounds);
             if(Editing)EditHandles(face,panel,widget,card,sy);
         }
