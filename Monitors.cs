@@ -3,6 +3,8 @@ using System.IO;
 using System.Linq;
 using System.Management;
 using System.Net.NetworkInformation;
+using System.Net.Http;
+using System.Threading;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.Windows;
@@ -92,6 +94,87 @@ partial class Clock {
             UpdateCard(Card.Health);
         }
         UpdateCard(Card.Network);
+    }
+    CancellationTokenSource speedRun;
+    string speedDown,speedUp,speedStatus;
+    static int SpeedSampleSize(double seconds){
+        // Aim for a 1.5 second sample, bounded for metered connections.
+        return (int)Math.Min(10000000,Math.Max(128000,128000*1.5/Math.Max(.001,seconds)));
+    }
+    static double SpeedMbps(int bytes,double seconds){
+        return bytes*8.0/1000000/Math.Max(.001,seconds);
+    }
+    static async Task<double> SpeedTransfer(HttpClient http,bool upload,int bytes,CancellationToken token){
+        const string root="https://speed.cloudflare.com/";
+        string path=upload?"__up":"__down?bytes="+bytes+"&nonce="+Guid.NewGuid().ToString("N");
+        using(var request=new HttpRequestMessage(upload?HttpMethod.Post:HttpMethod.Get,root+path)){
+            if(upload){
+                var payload=new byte[bytes];
+                new Random().NextBytes(payload);
+                request.Content=new ByteArrayContent(payload);
+                request.Content.Headers.ContentType=new System.Net.Http.Headers.MediaTypeHeaderValue("application/octet-stream");
+                request.Headers.ExpectContinue=false;
+            }
+            var timer=System.Diagnostics.Stopwatch.StartNew();
+            using(var response=await http.SendAsync(request,token).ConfigureAwait(false)){
+                response.EnsureSuccessStatusCode();
+                if(!upload && (await response.Content.ReadAsByteArrayAsync().ConfigureAwait(false)).Length!=bytes)
+                    throw new InvalidDataException("Incomplete speed sample");
+                return timer.Elapsed.TotalSeconds;
+            }
+        }
+    }
+    static async Task<double> MeasureSpeed(HttpClient http,bool upload,CancellationToken token){
+        double elapsed=await SpeedTransfer(http,upload,128000,token).ConfigureAwait(false);
+        if(elapsed>=1.5)return SpeedMbps(128000,elapsed);
+        int bytes=SpeedSampleSize(elapsed);
+        return SpeedMbps(bytes,await SpeedTransfer(http,upload,bytes,token).ConfigureAwait(false));
+    }
+    void StopSpeedTest(){
+        if(speedRun!=null)speedRun.Cancel();
+    }
+    void LiveTraffic(){
+        speedStatus=null;
+        UpdateCard(Card.Network);
+    }
+    async void SpeedTest(){
+        if(speedRun!=null)return;
+        speedRun=new CancellationTokenSource();
+        var token=speedRun.Token;
+        speedDown=speedUp=null;speedStatus="Testing download…";
+        UpdateCard(Card.Network);
+        try{
+            using(var http=new HttpClient(new HttpClientHandler{AllowAutoRedirect=false,UseCookies=false})){
+                http.Timeout=TimeSpan.FromSeconds(15);
+                http.MaxResponseContentBufferSize=10000000;
+                // Establish the HTTPS connection before timing the samples.
+                await SpeedTransfer(http,false,10000,token);
+                double result=await MeasureSpeed(http,false,token);
+                speedDown=result.ToString("0.##")+" Mbps";
+                speedStatus="Testing upload…";
+                UpdateCard(Card.Network);
+                result=await MeasureSpeed(http,true,token);
+                speedUp=result.ToString("0.##")+" Mbps";
+                speedStatus="Cloudflare test  ·  "+DateTime.Now.ToString("HH:mm");
+            }
+        }catch(OperationCanceledException){speedStatus="Test timed out";}
+        catch(HttpRequestException){speedStatus="Speed test unavailable";}
+        catch(IOException){speedStatus="Incomplete speed test";}
+        finally{
+            if(token.IsCancellationRequested)speedStatus=null;
+            speedRun.Dispose();speedRun=null;
+            UpdateCard(Card.Network);
+        }
+    }
+    void NetworkCard(){
+        bool live=speedStatus==null;
+        Line("↓   "+(live?down:speedDown??(speedRun==null?"—":"Testing…")),0,green,33);
+        Line("↑   "+(live?up:speedUp??(speedRun==null?"—":speedDown==null?"Waiting…":"Testing…")),1,blue,33);
+        Line(live?latency:speedStatus,2,muted,23);
+        if(speedRun!=null){Controls("Cancel",(Action)StopSpeedTest);return;}
+        Controls(live?"Check latency":"Live traffic",live?(Action)Probe:(Action)LiveTraffic,
+            live?"Speed test":"Test again",(Action)SpeedTest);
+        ((Button)face.Children[face.Children.Count-1]).ToolTip="Estimate download and upload via Cloudflare (up to 21 MB of test data)";
     }
     void HealthChart(){
         long minute=DateTime.UtcNow.Ticks/TimeSpan.TicksPerMinute;
@@ -194,7 +277,7 @@ partial class Clock {
         if(c==Card.Launcher){Launcher();return;}
         if(c==Card.Clips){ClipBoardCard();return;}
         if(c==Card.Health){HealthChart();return;}
-        if(c==Card.Network){Line("↓   "+down,0,green,33);Line("↑   "+up,1,blue,33);Line(latency,2,muted,23);Controls("Check latency",(Action)Probe);return;}
+        if(c==Card.Network){NetworkCard();return;}
         if(c==Card.SystemStats){
             for(int i=0;i<3;i++){
                 string key=metrics[i];
@@ -213,7 +296,7 @@ partial class Clock {
     }
     void TickMonitors(){
         if(Enabled("SystemStats") && counter%4==1)SystemSample();
-        if(Enabled("Network"))Traffic();
+        if(Enabled("Network"))Traffic();else StopSpeedTest();
         if((Enabled("Network") || Enabled("Health")) && (counter%60==1 || latency.StartsWith("Checking")&&!testing))Probe();
         if((Enabled("Storage")||Enabled("Battery")) && (counter%60==1 || Enabled("Storage")&&drives.Length==0 || Enabled("Battery")&&devices.Length==0))Hardware();
         if(Enabled("Clips"))ClipSample();else ClearClips();

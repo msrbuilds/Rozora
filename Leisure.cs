@@ -180,6 +180,6 @@ partial class Clock {
         if(!Enabled("Ambient"))StopAmbient();
     }
     void StopWidgets(){
-        StopAmbient();StopSpectrum();ClearClips();CommitWork(false);
+        StopSpeedTest();StopAmbient();StopSpectrum();ClearClips();CommitWork(false);
     }
 }

@@ -13,7 +13,7 @@ partial class Clock {
         public Extra(Card c,string name,string text,string group){id=c;title=name;hint=text;category=group;}
         public static readonly Extra[] catalog={
             new Extra(Card.SystemStats,"System monitor","CPU, memory and GPU history","Utility"),
-            new Extra(Card.Network,"Network monitor","Transfer speeds and latency","Utility"),
+            new Extra(Card.Network,"Network monitor","Live traffic, latency and speed test","Utility"),
             new Extra(Card.World,"World clocks","Local hours and time differences","Utility"),
             new Extra(Card.Launcher,"Quick launcher","Open pinned apps, folders and websites","Utility"),
             new Extra(Card.Battery,"Battery & devices","PC and supported Bluetooth batteries","Utility"),

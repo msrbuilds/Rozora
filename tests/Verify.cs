@@ -12,7 +12,12 @@ class Verify {
         if(args.Length==1 && args[0]=="--feeds")return Clock.VerifyFeeds();
         if(args.Length==2) return Clock.VerifyRestart(args);
 #endif
-        try{new Application();Clock.VerifyRelease();return 0;}
+        try{
+            new Application();
+            if(args.Length==1 && args[0]=="--speed-test")Clock.VerifyNetworkSpeed();
+            else Clock.VerifyRelease();
+            return 0;
+        }
         catch(Exception ex){File.WriteAllText(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"failure.txt"),ex.ToString());return 1;}
     }
 }
@@ -393,7 +398,38 @@ partial class Clock {
         var png=new PngBitmapEncoder();png.Frames.Add(BitmapFrame.Create(bmp));
         using(var file=File.Create(Path.Combine(dist,"wide-azan.png")))png.Save(file);
     }
+    // Opt-in live test. The normal layout suite never transfers speed test data.
+    internal static void VerifyNetworkSpeed(){
+        var w=new Clock(true);
+        w.opt=new Options{layout=3,freeform=true,hidden=widgetIds,added=new[]{"Network"}};
+        w.Width=2520;w.Height=1418;
+        w.opt.positions["Network"]=new[]{0d,0d,572d,270d};
+        w.Draw(Now);
+        var body=w.surfaces[Card.Network];
+        Action<string> click=name=>Press(body.Children.OfType<Button>().Single(b=>Equals(b.Content,name)));
+        var frame=new DispatcherFrame();
+        Exception failure=null;
+        w.Dispatcher.InvokeAsync(new Action(async ()=>{
+            try{
+                click("Speed test");click("Cancel");
+                while(w.speedRun!=null)await System.Threading.Tasks.Task.Delay(50);
+                Require(w.speedStatus==null,"Cancel returns to live traffic");
+                click("Speed test");
+                while(w.speedRun!=null)await System.Threading.Tasks.Task.Delay(50);
+                Require(w.speedDown!=null && w.speedUp!=null,w.speedStatus);
+                File.WriteAllText(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"speed.log"),w.speedDown+" down, "+w.speedUp+" up");
+                click("Live traffic");
+                Require(w.speedStatus==null,"Restore live traffic");
+            }catch(Exception ex){failure=ex;}
+            finally{frame.Continue=false;}
+        }));
+        Dispatcher.PushFrame(frame);
+        w.Close();
+        if(failure!=null)throw failure;
+    }
     void VerifySmallCards(string dist){
+        Require(SpeedSampleSize(.001)==10000000 && SpeedSampleSize(1)==192000,"Adaptive transfer size");
+        Require(SpeedMbps(1000000,.5)==16,"Convert bytes to Mbps");
         opt=new Options{layout=3,freeform=true,cardOpacity=1,outlook=true};
         Width=2520;Height=1418;
         foreach(Card c in Enum.GetValues(typeof(Card))){
@@ -443,6 +479,7 @@ partial class Clock {
                 var card=board.Children.OfType<Canvas>().Single(x=>Equals(x.Tag,c));
                 var body=c>Card.Azan?surfaces[c]:card;
                 if(c>Card.Azan)Require(body.Tag is Card && body.Height==card.Height,"Keep compact layout after refresh "+c);
+                if(c==Card.Network)Require(body.Children.OfType<Button>().Select(b=>b.Content).SequenceEqual(new object[]{"Check latency","Speed test"}),"Network actions");
                 if(wide){
                     double scale=card.RenderTransform.Value.M11;
                     Require(Math.Abs(scale*body.Width-size.Width)<5,"Fill width "+c+" at "+size);
