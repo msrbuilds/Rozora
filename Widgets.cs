@@ -25,7 +25,7 @@ partial class Clock {
             new Extra(Card.Notes,"Sticky notes","Keep a note on your desktop","Productivity"),
             new Extra(Card.Habits,"Habit tracker","Seven days of check-ins and streaks","Productivity"),
             new Extra(Card.Countdown,"Event countdown","Time left until your next milestone","Productivity"),
-            new Extra(Card.GitHub,"GitHub activity","Public events, contributions and pull requests","Productivity"),
+            new Extra(Card.GitHub,"GitHub activity","Public activity, open issues and pull requests","Productivity"),
             new Extra(Card.Breaks,"Break reminder","Stretch, hydrate and rest your eyes","Productivity"),
             new Extra(Card.Work,"Work sessions","Daily project timers","Productivity"),
             new Extra(Card.Photos,"Photo frame","Slideshow from a local folder","Entertainment"),
@@ -150,7 +150,7 @@ partial class Clock {
         preview.opt.data["history"]=String.Join("\n",Enumerable.Range(0,48).Select(i=>(DateTime.UtcNow.Ticks/TimeSpan.TicksPerMinute-i*30)+","+(i==18?-1:100+i*59%220)));
         preview.Example(Card.News,"A closer look at the night sky","Science","RSS");
         preview.Example(Card.Currency,"280.00 PKR","1 USD","ExchangeRate-API");
-        preview.Example(Card.GitHub,"3 open pull requests","Public activity","GitHub");
+        preview.Example(Card.GitHub,"2 open issues  ·  3 open PRs","28 days of contributions","octocat");
         preview.Example(Card.Pulse,"Build Windows app","main  ·  success","GitHub Actions");
         preview.Example(Card.Watch,"Weekend movie night","Personal watchlist","Saved locally");
         preview.Example(Card.Memories,"1969  ·  The first crewed Moon landing","History","Wikipedia");

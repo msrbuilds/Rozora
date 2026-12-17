@@ -148,10 +148,19 @@ partial class Clock {
                 caption=(count==0?"No":count==100?"100+":count.ToString())+
                     (org?" public org event":" public event")+(count==1?"":"s")+" · 28 days";
             }
-            var pulls=await FetchJson(api+"search/issues?q=is:pr+is:open+"+(org?"org:":"author:")+target+"&per_page=5");
-            string total=Value(pulls,"total_count");
-            rows.Add(new Story(target+"  ·  "+total+(total=="1"?" open PR":" open PRs"),caption,"GitHub","https://github.com/"+target){heat=heat});
-            foreach(var pr in Rows(pulls,"items"))rows.Add(new Story(Value(pr,"title"),"Open pull request","GitHub",Value(pr,"html_url")));
+            string scope=(org?"org:":"author:")+target+"&sort=updated&order=desc&per_page=5";
+            object issues=null,pulls=null;
+            // A failed search should not hide the heatmap or look like a zero count.
+            try{issues=await FetchJson(api+"search/issues?q=is:issue+is:open+"+scope);}catch(Exception){}
+            try{pulls=await FetchJson(api+"search/issues?q=is:pr+is:open+"+scope);}catch(Exception){}
+            string title=GitCount(issues,"issue")+"  ·  "+GitCount(pulls,"PR");
+            rows.Add(new Story(title,caption,target,"https://github.com/"+target){heat=heat});
+            var tickets=Rows(issues,"items").ToArray();
+            var requests=Rows(pulls,"items").ToArray();
+            for(int i=0;i<Math.Max(tickets.Length,requests.Length);i++){
+                if(i<tickets.Length)rows.Add(GitItem(tickets[i],"Open issue"));
+                if(i<requests.Length)rows.Add(GitItem(requests[i],"Open PR"));
+            }
             if(token){
                 try{
                     foreach(var notice in Rows(await FetchJson(api+"notifications?per_page=10",true)))
@@ -160,6 +169,15 @@ partial class Clock {
             }
         }
         return rows;
+    }
+    static string GitCount(object result,string kind){
+        string count=Value(result,"total_count");
+        if(count=="")return kind=="issue"?"Issues unavailable":"PRs unavailable";
+        return count+" open "+kind+(count=="1"?"":"s");
+    }
+    static Story GitItem(object item,string kind){
+        string repo=Value(item,"repository_url").Split('/').Last();
+        return new Story(Value(item,"title"),kind+" · "+repo+" #"+Value(item,"number"),"GitHub",Value(item,"html_url"));
     }
     const string defaultRss="https://feeds.bbci.co.uk/news/technology/rss.xml";
     static string DefaultInput(Card c){

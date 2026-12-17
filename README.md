@@ -31,6 +31,10 @@
 
 *Dashboard with the 11 original widgets enabled. Screenshots use sample data.*
 
+## New in v1.2.2
+
+GitHub activity now shows open issues alongside pull requests for public profiles and organizations. Select **Next** to browse recently updated items and **Open** to view the selected issue or pull request on GitHub.
+
 ## New in [v1.2.0](https://github.com/msrbuilds/Rozora/releases/tag/v1.2.0)
 
 Browse **42 widgets** in the [widget gallery](https://rozora.msrbuilds.com/docs/#gallery). The 31 additions are optional. Search by name, check how many cards you use in each category and add a preview to your dashboard.
@@ -82,7 +86,7 @@ Smaller widgets automatically adjust spacing, text and controls in both columns 
 - **Media.** Select a JPEG or PNG folder for Photo frame or On This Day. Anniversaries use file modification dates. Mini games includes 4×4 Sudoku and sliding tiles. The five ambient loops are synthesized locally. Start the visualizer to analyze the default playback device in memory. It requires a supported floating-point mix format. Hiding the dashboard stops audio and clears unpinned clipboard history.
 - **Monitoring.** System monitor shows Windows-reported CPU frequency, installed RAM and dedicated GPU memory alongside usage. On multi-GPU systems it tracks the busiest engine on the adapter with the most dedicated memory. Hover over the VRAM value for the adapter name. A dash indicates an unavailable reading. Network monitor and Internet Health time HTTPS requests to Cloudflare about once a minute. The 24-hour graph marks failed checks in amber and leaves unmeasured intervals blank. A failed request may also mean the endpoint is blocked.
 - **Speed test.** Network monitor shows current adapter activity alongside your last completed test. Choose **Speed test** to measure download and upload through Cloudflare. After warming up three parallel connections, Rozora transfers data for six seconds per direction and includes the time to finish outstanding requests. Uploads use generated data. Fast connections can transfer hundreds of MB or more per test. The result is an estimate in Mbps, saved locally with the test time. Canceling or losing connectivity preserves the previous result.
-- **Developer tools.** Enter a username or organization name for GitHub activity or `owner/repository` for Developer Pulse. Personal profiles show contributions or recent public events. Organizations show up to 100 recent public events across their repositories over 28 days and open pull requests in those repositories. Optional notifications require a token with notifications read access in the `ROZORA_GITHUB_TOKEN` environment variable. Restart Rozora, then select **Alerts**. The token is used only for the GitHub notifications request and is never saved in Rozora settings.
+- **Developer tools.** Enter a username or organization name for GitHub activity or `owner/repository` for Developer Pulse. Personal profiles show contributions or recent public events and count open issues and pull requests authored by that user. Organizations show up to 100 public events from the last 28 days and count open issues and pull requests across their public repositories. Select **Next** to browse the five most recently updated items of each kind and **Open** to view an item on GitHub. Optional notifications require a token with notifications read access in the `ROZORA_GITHUB_TOKEN` environment variable. Restart Rozora, then select **Alerts**. The token is used only for the GitHub notifications request and is never saved in Rozora settings.
 
 ### Data and privacy
 

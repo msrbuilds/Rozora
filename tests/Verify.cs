@@ -228,8 +228,11 @@ partial class Clock {
                 var summary=rows.First();
                 report.Add(summary.title+" | "+summary.detail+" | active days "+summary.heat.Count(n=>n>0));
                 Require(summary.heat.Length==28 && summary.detail.Contains("public org event")==(name=="msrbuilds"),"Wrong activity source");
+                Require(summary.source==name && summary.title.Contains(" open issue") && summary.title.Contains(" open PR"),"Missing issue or PR counts");
+                Require(rows.Skip(1).All(r=>r.detail.StartsWith("Open issue")?r.url.Contains("/issues/"):r.detail.StartsWith("Open PR") && r.url.Contains("/pull/")),"Wrong GitHub item link");
+                if(!summary.title.StartsWith("0 open issue"))Require(rows[1].detail.StartsWith("Open issue"),"Issue missing from Next");
                 if(name=="msrbuilds")
-                    Require(rows.Skip(1).All(r=>r.url.StartsWith("https://github.com/msrbuilds/",StringComparison.OrdinalIgnoreCase)),"PR outside organization");
+                    Require(rows.Skip(1).All(r=>r.url.StartsWith("https://github.com/msrbuilds/",StringComparison.OrdinalIgnoreCase)),"Item outside organization");
             }catch(Exception ex){report.Add(name+" "+ex.GetBaseException().Message);failures++;}
         }
         File.WriteAllLines(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"github.log"),report);
@@ -484,7 +487,7 @@ partial class Clock {
         drives=new[]{"C   235 / 512 GB free","D   700 / 1024 GB free"};
         for(int i=0;i<48;i++)for(int j=0;j<3;j++)SampleValue(metrics[j],new[]{26,68,15}[j]+10*Math.Sin(i*.3+j)+4*Math.Sin(i*1.7));
         Example(Card.News,"A new telescope gives astronomers a closer look at the night sky","Science","RSS");
-        Example(Card.GitHub,"3 open pull requests","Public activity","GitHub");
+        Example(Card.GitHub,"2 open issues  ·  3 open PRs","28 days of contributions","octocat");
         CurrentStory(Card.GitHub).heat=Enumerable.Range(0,28).Select(i=>i%4).ToArray();
         Example(Card.Pulse,"Build Windows app","main · success","GitHub Actions");
         Example(Card.Sports,"ARS  2     LIV  1","Full time","ESPN");
