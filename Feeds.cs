@@ -31,7 +31,7 @@ partial class Clock {
     static async Task<string> Download(string url,bool personal=false){
         if(!Https(url))throw new FormatException();
         using(var req=new HttpRequestMessage(HttpMethod.Get,url)){
-            req.Headers.UserAgent.ParseAdd("Rozora/1.1 (+https://github.com/msrbuilds/Rozora)");
+            req.Headers.UserAgent.ParseAdd("Rozora/"+ReleaseVersion+" (+https://github.com/msrbuilds/Rozora)");
             if(personal && req.RequestUri.Host=="api.github.com")
                 req.Headers.Authorization=new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer",Environment.GetEnvironmentVariable("ROZORA_GITHUB_TOKEN"));
             using(var res=await reader.SendAsync(req).ConfigureAwait(false)){

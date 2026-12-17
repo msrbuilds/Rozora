@@ -19,10 +19,44 @@ const sections = [
     images:[['docs/step0','1 · City and prayer settings'],['docs/step1','2 · Preferred screen'],['docs/step2','3 · Widgets and updates']]
   },
   {
+    id:'gallery',title:'Widget gallery',
+    text:'Press F10 with Rozora focused, then choose Widgets → Browse widget gallery. You can also right-click empty dashboard space and select Widget gallery. The 31 new widgets start off.',
+    items:[
+      ['Find a widget','Search by name or choose a category. Signature (3/7) means three of seven are on your dashboard. Search filters the previews without changing category totals.'],
+      ['Add or remove','Choose Add, then configure the card on your dashboard. Remove hides it and keeps its settings. Choose On dashboard to see active widgets.'],
+      ['Resize a card','In Edit, drag a corner and release it. Wide cards spread readings across the available width. Compact cards reduce padding and rearrange controls.']
+    ],
+    images:[['docs/gallery','Signature widgets and active counts']]
+  },
+  {
+    id:'monitors',title:'System and network monitors',
+    text:'Choose Utility in the gallery to add either monitor. Both work in columns and freeform layouts.',
+    items:[
+      ['System monitor','Read CPU frequency, installed RAM and dedicated VRAM beside each usage graph. Rozora tracks the busiest engine on the GPU with the most dedicated memory. Hover over VRAM for its name. A dash means Windows did not supply a value.'],
+      ['Network monitor','Live traffic shows adapter activity in KB/s or MB/s. Last test shows estimated internet throughput in Mbps. Hover over its time for the date. Check latency times an HTTPS request to Cloudflare.'],
+      ['Speed test','Three connections transfer data through Cloudflare for six seconds each way after warm-up. This can use hundreds of MB or more. Cancel keeps the previous result. Completed results stay on this PC after restart.'],
+      ['Internet Health','Add this Signature card for a day of connection checks. Gaps mark unmeasured minutes. Amber means a check failed, which can also happen if Cloudflare is blocked.']
+    ],
+    images:[['docs/system-566','Hardware readings and usage'],['docs/network-488','Live traffic alongside the last test']]
+  },
+  {
+    id:'new-widgets',title:'Using the new widgets',
+    text:'Start with one or two cards. Use each card’s controls to enter your own data after closing the gallery.',
+    items:[
+      ['Utility','Set World clocks with one time zone per line, such as Asia/Karachi. Add local shortcuts to Quick launcher, check Battery & devices or Storage monitor, or enter 25 USD PKR in Currency converter. Clipboard manager requires Start capture. Pin only text you want saved.'],
+      ['Productivity','Enter one item per line in Today’s tasks, Habit tracker or Work sessions. Prefix priority tasks with !. Sticky notes, Break reminder and Event countdown help organize the day.'],
+      ['Calendar & agenda','Enter 2027-05-12 14:30 | Design review | https://example.org/meeting on one line. Times follow your dashboard city. The optional link appears in Meeting Mode. Event countdown uses a separate list in the same format.'],
+      ['Developer tools','Enter a public username for GitHub activity or owner/repository for Developer Pulse. For optional alerts, set ROZORA_GITHUB_TOKEN with notifications read access, restart and choose Alerts.'],
+      ['Entertainment','Choose a local folder for Photo frame, start Ambient sounds or analyze playback with Audio visualizer. Try Mini games or Daily discovery. Follow Live sports, Movie & TV tracker or up to five HTTPS RSS or Atom feeds in News feed.'],
+      ['Signature','Finish tasks and focus sessions to grow Desk Garden. On This Day matches local photos by modification date. Sky Watch shows daylight and lunar phase. Cricket Companion prioritizes Pakistan matches.']
+    ],
+    images:[['docs/widgets','Sample dashboard with optional widgets']]
+  },
+  {
     id:'settings',title:'Settings and widgets',
     text:'Select the gear beside Edit or press F10 with Rozora focused. You can also open Settings from the system tray.',
     items:[
-      ['Widgets','Switch any of the 11 widgets on or off. Changes appear immediately. Keep at least one enabled. If you use a small clock, select Switch to Dashboard first.'],
+      ['Widgets','Use the switches for the original widgets or select Browse widget gallery to manage all 42. Changes appear immediately. Keep at least one enabled. If you use a small clock, select Switch to Dashboard first.'],
       ['Right-click a card','Open actions for that widget, such as Spotify playback. Change its opacity or background color, move or resize it in columns, or choose Hide this card. In columns the clock, weather and Azan share a card. Use Widgets to hide just one of them.'],
       ['Right-click empty space','Adjust dashboard opacity, restore a hidden widget with Show widget, or open the layout, widget and appearance controls.'],
       ['Hide or exit','Outside edit mode, press Esc to hide Rozora. Click its tray icon to restore it. Choose Exit from the tray menu to close it completely.']
@@ -38,7 +72,7 @@ const sections = [
       ['Spacing and fit','Choose Tight, Regular or Wide. Turn off Fit columns to screen to allow larger cards and vertical scrolling.'],
       ['Card placement and size','Scroll down to assign each card to a column and choose 50–100% in 10% steps. You can also right-click the card. Reset to Classic restores the default grid.']
     ],
-    images:[['docs/panel6','Layout presets and width controls'],['docs/preset5','Four columns with all widgets enabled']]
+    images:[['docs/panel6','Layout presets and width controls'],['docs/preset5','Four columns with the original 11 widgets enabled']]
   },
   {
     id:'editor',title:'Edit the dashboard',
@@ -64,13 +98,13 @@ const sections = [
   },
   {
     id:'clocks',title:'Dashboard and clocks',
-    text:'Choose Settings → Display → Window style → Dashboard for all 11 optional widgets. In Classic the center column holds the clock, weather, prayer times and focus timer. Productivity cards sit on the left and AI usage and day progress on the right.',
+    text:'Choose Settings → Display → Window style → Dashboard to access all 42 widgets. In Classic the center column holds the clock, weather, prayer times and focus timer. Productivity cards sit on the left and AI usage and day progress on the right.',
     items:[
       ['Panorama','A wide clock with weather alongside the time.'],
       ['Portrait','A tall card for a narrow strip of desktop space.'],
       ['Compact','A short horizontal clock with a weather summary. Smaller layouts have fixed content and use the clock card’s color and opacity.']
     ],
-    images:[['Lahore6','Dashboard · all widgets enabled'],['Lahore0','Panorama · dark'],['Lahore4','Portrait · light'],['Lahore2','Compact · dark']]
+    images:[['Lahore6','Dashboard · the original 11 widgets enabled'],['Lahore0','Panorama · dark'],['Lahore4','Portrait · light'],['Lahore2','Compact · dark']]
   },
   {
     id:'location',title:'City, weather and Azan',
@@ -157,7 +191,7 @@ const sections = [
 <body id="top">
 <header class="wrap"><a href="/"><img src="/Logo.png" width="145" height="32" alt="Rozora"/></a><a class="btn small" href={download}><Download size={17}/>Download</a></header>
 <main>
-<div class="mast"><div class="wrap"><a href="/"><ArrowLeft size={16}/>Home</a><h1>Rozora <span>documentation</span></h1><p>Windows 11 · Version 1.1.0 · Screenshots show sample settings and data.</p></div></div>
+<div class="mast"><div class="wrap"><a href="/"><ArrowLeft size={16}/>Home</a><h1>Rozora <span>documentation</span></h1><p>Windows 11 · Version 1.2.0 · Screenshots show sample settings and data.</p></div></div>
 <div class="wrap manual">
 <aside>
 <label><Search size={18}/><input type="search" aria-label="Find a setting" placeholder="Find a setting"/></label>

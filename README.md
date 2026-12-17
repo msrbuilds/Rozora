@@ -31,9 +31,15 @@
 
 *Dashboard with the 11 original widgets enabled. Screenshots use sample data.*
 
-## New in [v1.1.0](https://github.com/msrbuilds/Rozora/releases/tag/v1.1.0)
+## New in [v1.2.0](https://github.com/msrbuilds/Rozora/releases/tag/v1.2.0)
 
-Select **Edit** beside the gear to move and resize all 11 widgets. Give the forecast more room, separate prayer times from the clock or swap the music player with your focus timer. Hold **Alt** for fine placement. **Undo** reverses the last move, **Cancel** discards the draft and **Done** saves it.
+Browse **42 widgets** in the [widget gallery](https://rozora.msrbuilds.com/docs/#gallery). The 31 additions are optional. Search by name, check how many cards you use in each category and add a preview to your dashboard.
+
+![Searchable widget gallery](site/public/docs/gallery.png)
+
+Track CPU frequency, installed RAM and dedicated GPU memory beside usage graphs. Network monitor keeps your last speed test alongside live traffic. A manual test uses three parallel connections for six seconds each way after warm-up and can transfer hundreds of MB.
+
+Select **Edit** beside the gear to move and resize widgets. Give the forecast more room, separate prayer times from the clock or swap the music player with your focus timer. Hold **Alt** for fine placement. **Undo** reverses the last move, **Cancel** discards the draft and **Done** saves it.
 
 ![Edit mode showing each widget with its own resize handles](site/public/docs/editor.png)
 
@@ -58,7 +64,7 @@ Select **Edit** beside the gear to move and resize all 11 widgets. Give the fore
 
 ## Widget gallery (development build)
 
-Open **Settings → Widgets → Browse widget gallery** or right-click empty dashboard space and choose **Widget gallery**. Search 42 previews or filter by category. The 31 additional widgets start disabled. Add a card, close the gallery and use its controls to configure it. Right-click to hide it. Existing column presets and freeform editing work with the new cards. Crowded columns scroll to keep cards readable.
+Open **Settings → Widgets → Browse widget gallery** or right-click empty dashboard space and choose **Widget gallery**. Search 42 previews or filter by category. Utility (3/8) means three of its eight widgets are on your dashboard. The 31 additional widgets start disabled. Add a card, close the gallery and use its controls to configure it. Right-click to hide it. Existing column presets and freeform editing work with the new cards. Crowded columns scroll to keep cards readable.
 
 Smaller widgets automatically adjust spacing, text and controls in both columns and freeform layouts. Resize a card in **Edit** and release it to see the new layout. Wide, shallow cards spread readings and controls across the available width while keeping artwork and puzzle tiles in proportion. Tall forecasts and prayer schedules switch to lists. Short agenda cards put the time beside the event title. Hover over a shortened appointment for its full date and title. The gallery category is hidden on compact cards to leave more space for content.
 
@@ -172,7 +178,7 @@ The brand folder contains the scalable icon, small tray variant and outlined wor
 
 ## Code signing policy
 
-[@wpacademy](https://github.com/wpacademy) maintains Rozora, reviews contributions and approves signing requests. Versions 1.0.0 and 1.1.0 are unsigned. We are applying to SignPath Foundation for future releases. See the [code signing policy](https://rozora.msrbuilds.com/policies/) and [privacy policy](https://rozora.msrbuilds.com/policies/#privacy).
+[@wpacademy](https://github.com/wpacademy) maintains Rozora, reviews contributions and approves signing requests. Versions 1.0.0, 1.1.0 and 1.2.0 are unsigned. We are applying to SignPath Foundation for future releases. See the [code signing policy](https://rozora.msrbuilds.com/policies/) and [privacy policy](https://rozora.msrbuilds.com/policies/#privacy).
 
 ## License
 
