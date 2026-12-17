@@ -18,7 +18,7 @@ Use the searchable gallery to add tasks, world clocks, system graphs, network sp
 
 ## Features
 
-- Arrange 42 widgets using six presets or drag and resize individual cards.
+- Search 42 widgets, choose a layout preset or drag and resize individual cards.
 - Choose a city for local time, seven-day weather and prayer times.
 - Use a dedicated monitor or switch to a smaller clock.
 - Set card colors and control background, card and text opacity.

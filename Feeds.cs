@@ -124,25 +124,33 @@ partial class Clock {
             if(rows.Count==0)rows.Add(new Story("No runs or deployments",target,"GitHub",link));
         }else{
             var heat=new int[28];
-            string caption="28 days of contributions";
-            try{
+            bool org=Value(await FetchJson(api+"users/"+target),"type")=="Organization";
+            var today=DateTime.UtcNow.Date;
+            string caption=null;
+            if(!org)try{
                 string html=await Download("https://github.com/users/"+target+"/contributions");
                 var cells=Regex.Matches(html,@"<td[^>]+data-date=""(\d{4}-\d\d-\d\d)""[^>]*data-level=""(\d)""");
                 if(cells.Count==0)throw new FormatException();
                 foreach(Match m in cells){
                     var date=DateTime.ParseExact(m.Groups[1].Value,"yyyy-MM-dd",CultureInfo.InvariantCulture);
-                    int age=(DateTime.UtcNow.Date-date).Days;
+                    int age=(today-date).Days;
                     if(age>=0&&age<28)heat[27-age]=int.Parse(m.Groups[2].Value);
                 }
-            }catch(Exception){caption="Latest 100 public events";}
-            if(caption.StartsWith("Latest")){
-                foreach(var x in Rows(await FetchJson(api+"users/"+target+"/events/public?per_page=100"))){
-                    int age=(DateTime.UtcNow.Date-DateTime.Parse(Value(x,"created_at"),null,DateTimeStyles.AdjustToUniversal).Date).Days;
+                caption="28 days of contributions";
+            }catch(Exception){Array.Clear(heat,0,heat.Length);}
+            if(caption==null){
+                string events=org?"orgs/"+target+"/events":"users/"+target+"/events/public";
+                foreach(var x in Rows(await FetchJson(api+events+"?per_page=100"))){
+                    int age=(today-DateTime.Parse(Value(x,"created_at"),CultureInfo.InvariantCulture,DateTimeStyles.AdjustToUniversal).Date).Days;
                     if(age>=0&&age<28)heat[27-age]++;
                 }
+                int count=heat.Sum();
+                caption=(count==0?"No":count==100?"100+":count.ToString())+
+                    (org?" public org event":" public event")+(count==1?"":"s")+" · 28 days";
             }
-            var pulls=await FetchJson(api+"search/issues?q=is:pr+is:open+author:"+target+"&per_page=5");
-            rows.Add(new Story(target+"  ·  "+Value(pulls,"total_count")+" open PRs",caption,"GitHub","https://github.com/"+target){heat=heat});
+            var pulls=await FetchJson(api+"search/issues?q=is:pr+is:open+"+(org?"org:":"author:")+target+"&per_page=5");
+            string total=Value(pulls,"total_count");
+            rows.Add(new Story(target+"  ·  "+total+(total=="1"?" open PR":" open PRs"),caption,"GitHub","https://github.com/"+target){heat=heat});
             foreach(var pr in Rows(pulls,"items"))rows.Add(new Story(Value(pr,"title"),"Open pull request","GitHub",Value(pr,"html_url")));
             if(token){
                 try{
@@ -258,7 +266,7 @@ partial class Clock {
         Feed feed;
         feeds.TryGetValue(c,out feed);
         var story=CurrentStory(c);
-        var hint=c==Card.GitHub?"Public GitHub username":c==Card.Pulse?"Public GitHub owner/repository":c==Card.Currency?"Amount and currency codes, e.g. 25 USD PKR":c==Card.News?"One HTTPS RSS or Atom URL per line, up to five.":"One movie or series per line. For a release countdown, use YYYY-MM-DD | Title.";
+        var hint=c==Card.GitHub?"GitHub username or organization":c==Card.Pulse?"Public GitHub owner/repository":c==Card.Currency?"Amount and currency codes, e.g. 25 USD PKR":c==Card.News?"One HTTPS RSS or Atom URL per line, up to five.":"One movie or series per line. For a release countdown, use YYYY-MM-DD | Title.";
         Action edit=()=>ConfigureText(c,hint,DefaultInput(c),s=>ValidInput(c,s));
         Action refresh=()=>{if(feed!=null)feed.due=DateTime.MinValue;Fetch(c);UpdateCard(c);};
         if(story==null){

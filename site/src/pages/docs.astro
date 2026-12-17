@@ -5,15 +5,16 @@ import { ArrowLeft, Download, Search, Expand, ArrowUp } from '@lucide/astro';
 import '../style.css';
 import '../docs.css';
 const repo = 'https://github.com/msrbuilds/Rozora';
+const store="https://apps.microsoft.com/detail/9N9LBQTR4HFB";
 const download = repo+'/releases/latest/download/Rozora-win-x64.zip';
 const sections = [
   {
     id:'setup', title:'First-time setup',
-    text:'Download the Windows 11 x64 ZIP. Extract all five files to a writable folder, then open rozora.exe. Rozora is portable and unsigned, so Windows may show a SmartScreen warning.',
+    text:'On Windows 11 x64, install Rozora from Microsoft Store (recommended). Select Install, then Open. Exit any running portable copy first. For a portable installation, download the ZIP instead. Extract all five files to a writable folder, then open rozora.exe. Rozora is portable and unsigned, so Windows may show a SmartScreen warning.',
     items:[
       ['City','Start with Lahore or type a city, select Search and choose a result. Check the region and local time. Set the prayer calculations, then select Next.'],
       ['Screen','Select a connected display by name and resolution. On a single screen, Rozora leaves the Windows taskbar accessible.'],
-      ['Widgets','Select at least one widget. Screen time, Outlook and all three AI readers start off. Choose whether to check for updates daily, then select Open dashboard.'],
+      ['Widgets','Select at least one widget. Screen time, Outlook and all three AI readers start off. In the portable edition, choose whether to check for updates daily. Select Open dashboard.'],
       ['Change your choices','Select Settings → General → Run setup…. Back revisits a step. Cancel discards changes. Completing setup switches you to Dashboard.']
     ],
     images:[['docs/step0','1 · City and prayer settings'],['docs/step1','2 · Preferred screen'],['docs/step2','3 · Widgets and updates']]
@@ -46,7 +47,7 @@ const sections = [
       ['Utility','Set World clocks with one time zone per line, such as Asia/Karachi. Add local shortcuts to Quick launcher, check Battery & devices or Storage monitor, or enter 25 USD PKR in Currency converter. Clipboard manager requires Start capture. Pin only text you want saved.'],
       ['Productivity','Enter one item per line in Today’s tasks, Habit tracker or Work sessions. Prefix priority tasks with !. Sticky notes, Break reminder and Event countdown help organize the day.'],
       ['Calendar & agenda','Enter 2027-05-12 14:30 | Design review | https://example.org/meeting on one line. Times follow your dashboard city. The optional link appears in Meeting Mode. Event countdown uses a separate list in the same format.'],
-      ['Developer tools','Enter a public username for GitHub activity or owner/repository for Developer Pulse. For optional alerts, set ROZORA_GITHUB_TOKEN with notifications read access, restart and choose Alerts.'],
+      ['Developer tools','Enter a username or organization name for GitHub activity or owner/repository for Developer Pulse. Organizations show recent public events and open pull requests across their repositories. For optional alerts, set ROZORA_GITHUB_TOKEN with notifications read access, restart and choose Alerts.'],
       ['Entertainment','Choose a local folder for Photo frame, start Ambient sounds or analyze playback with Audio visualizer. Try Mini games or Daily discovery. Follow Live sports, Movie & TV tracker or up to five HTTPS RSS or Atom feeds in News feed.'],
       ['Signature','Finish tasks and focus sessions to grow Desk Garden. On This Day matches local photos by modification date. Sky Watch shows daylight and lunar phase. Cricket Companion prioritizes Pakistan matches.']
     ],
@@ -90,7 +91,7 @@ const sections = [
     text:'Select Settings → Display for monitors and Always on top, or General for startup. Use the tray menu if the dashboard is on an unavailable display or has become transparent.',
     items:[
       ['Move to screen','Pick a connected Windows display. Selected marks the saved screen. On a new multi-monitor setup, Rozora prefers DISPLAY2, then another secondary screen.'],
-      ['Start with Windows','Launch at sign-in for your Windows account. After moving the app folder, turn startup off and on again from the new location.'],
+      ['Start with Windows','For the Store edition, enable Rozora in Windows Settings → Apps → Startup. The portable edition offers a sign-in toggle in General. After moving the app folder, turn startup off and on again from the new location.'],
       ['When a monitor is missing','Rozora waits in the tray until the display connects, even after 30 seconds. Click the tray icon and use Move to screen to switch sooner. A manually hidden dashboard stays hidden.'],
       ['Reset position','Recenter the current layout on its display. Drag any smaller clock to reposition it.']
     ],
@@ -168,7 +169,7 @@ const sections = [
   },
   {
     id:'updates',title:'Updates and local data',
-    text:'Right-click the tray icon to see the installed version beside Check for updates… even while waiting for a monitor.',
+    text:'Microsoft Store manages updates for the Store edition. The GitHub update controls below apply only to the portable edition.',
     items:[
       ['Check daily for updates','Enable automatic checks for stable releases on GitHub. A tray notification tells you when a newer version is available. Turn this off to check manually.'],
       ['Check for updates…','Confirm the download to install and restart. Rozora checks the ZIP against GitHub’s SHA-256 digest. Saved preferences remain, but an active focus timer ends.'],
@@ -189,9 +190,9 @@ const sections = [
 <meta property="og:image" content={new URL('/social-preview.png',Astro.site)}/>
 </head>
 <body id="top">
-<header class="wrap"><a href="/"><img src="/Logo.png" width="145" height="32" alt="Rozora"/></a><a class="btn small" href={download}><Download size={17}/>Download</a></header>
+<header class="wrap"><a href="/"><img src="/Logo.png" width="145" height="32" alt="Rozora"/></a><a class="btn small" href={store}><Download size={17}/>Get Rozora</a></header>
 <main>
-<div class="mast"><div class="wrap"><a href="/"><ArrowLeft size={16}/>Home</a><h1>Rozora <span>documentation</span></h1><p>Windows 11 · Version 1.2.0 · Screenshots show sample settings and data.</p></div></div>
+<div class="mast"><div class="wrap"><a href="/"><ArrowLeft size={16}/>Home</a><h1>Rozora <span>documentation</span></h1><p>Windows 11 · Version 1.2.1 · Screenshots show sample settings and data.</p></div></div>
 <div class="wrap manual">
 <aside>
 <label><Search size={18}/><input type="search" aria-label="Find a setting" placeholder="Find a setting"/></label>
@@ -201,6 +202,7 @@ const sections = [
 <p role="status" hidden>No matching settings. Try “screen”, “opacity” or “Claude”.</p>
 {sections.map(s=><section id={s.id}>
 <h2><a href={'#'+s.id}>{s.title}</a></h2><p>{s.text}</p>
+{s.id==="setup" && <div class="actions"><a href={store}><img src="/store-badge.svg" width="205" height="56" alt="Get it from Microsoft Store"/></a><a href={download}><Download size={16}/>Portable ZIP</a></div>}
 <div class:list={['gallery',{pair:s.images.length===1 && s.id!=='editor',duo:s.images.length===2}]}>
 <div>
 <dl>{s.items.map(([title,body])=><><dt>{title}</dt><dd>{body}</dd></>)}</dl>

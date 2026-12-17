@@ -10,6 +10,7 @@ class Verify {
     [STAThread] static int Main(string[] args){
 #if !STORE
         if(args.Length==1 && args[0]=="--feeds")return Clock.VerifyFeeds();
+        if(args.Length==1 && args[0]=="--github")return Clock.VerifyGitHub();
         if(args.Length==2) return Clock.VerifyRestart(args);
 #endif
         try{
@@ -217,6 +218,22 @@ partial class Clock {
         RenderBoard(Path.Combine(dist,"custom.png"));
         Preset(0);
         Require(!opt.freeform && opt.positions.Count==11,"Keep custom layout");
+    }
+    internal static int VerifyGitHub(){
+        var report=new System.Collections.Generic.List<string>();
+        int failures=0;
+        foreach(string name in new[]{"msrbuilds","wpacademy"}){
+            try{
+                var rows=GitStories(false,name,false).GetAwaiter().GetResult();
+                var summary=rows.First();
+                report.Add(summary.title+" | "+summary.detail+" | active days "+summary.heat.Count(n=>n>0));
+                Require(summary.heat.Length==28 && summary.detail.Contains("public org event")==(name=="msrbuilds"),"Wrong activity source");
+                if(name=="msrbuilds")
+                    Require(rows.Skip(1).All(r=>r.url.StartsWith("https://github.com/msrbuilds/",StringComparison.OrdinalIgnoreCase)),"PR outside organization");
+            }catch(Exception ex){report.Add(name+" "+ex.GetBaseException().Message);failures++;}
+        }
+        File.WriteAllLines(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"github.log"),report);
+        return failures;
     }
     internal static int VerifyFeeds(){
         // Explicit network smoke test with public examples and no account credentials.

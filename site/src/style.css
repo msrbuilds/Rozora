@@ -58,7 +58,7 @@ details[open] svg{transform:rotate(45deg)}
 details p{padding-bottom:24px}
 #faq a{color:var(--teal)}
 .end{text-align:center;background:linear-gradient(#021e31d9,#031d31a8),url(/valley.webp) center 65%/cover;color:white}
-.end .btn{background:#74ebd2;color:#082237;margin:10px 0 16px}
+.end>a{margin:10px 0 16px}.end p a{text-decoration:underline;text-underline-offset:3px}.end p a:hover{color:#74ebd2}
 .end p{color:#dbf3ef;font-size:14px}
 footer{padding:38px 0;gap:24px;font-size:14px;flex-wrap:wrap}
 footer a:first-of-type{margin-right:auto}

@@ -11,8 +11,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/msrbuilds/Rozora/releases/latest/download/Rozora-win-x64.zip"><img src="brand/download.svg" width="320" alt="Download Rozora for Windows 11 x64 (ZIP)"></a><br>
-  <sub>Portable ZIP · Windows 11 x64 · No installer required</sub>
+  <a href="https://apps.microsoft.com/detail/9N9LBQTR4HFB"><img src="site/public/store-badge.svg" width="220" alt="Get Rozora from Microsoft Store"></a><br>
+  <sub>Windows 11 x64 · Recommended · <a href="https://github.com/msrbuilds/Rozora/releases/latest/download/Rozora-win-x64.zip">Portable ZIP</a></sub>
 </p>
 
 <p align="center">
@@ -82,7 +82,7 @@ Smaller widgets automatically adjust spacing, text and controls in both columns 
 - **Media.** Select a JPEG or PNG folder for Photo frame or On This Day. Anniversaries use file modification dates. Mini games includes 4×4 Sudoku and sliding tiles. The five ambient loops are synthesized locally. Start the visualizer to analyze the default playback device in memory. It requires a supported floating-point mix format. Hiding the dashboard stops audio and clears unpinned clipboard history.
 - **Monitoring.** System monitor shows Windows-reported CPU frequency, installed RAM and dedicated GPU memory alongside usage. On multi-GPU systems it tracks the busiest engine on the adapter with the most dedicated memory. Hover over the VRAM value for the adapter name. A dash indicates an unavailable reading. Network monitor and Internet Health time HTTPS requests to Cloudflare about once a minute. The 24-hour graph marks failed checks in amber and leaves unmeasured intervals blank. A failed request may also mean the endpoint is blocked.
 - **Speed test.** Network monitor shows current adapter activity alongside your last completed test. Choose **Speed test** to measure download and upload through Cloudflare. After warming up three parallel connections, Rozora transfers data for six seconds per direction and includes the time to finish outstanding requests. Uploads use generated data. Fast connections can transfer hundreds of MB or more per test. The result is an estimate in Mbps, saved locally with the test time. Canceling or losing connectivity preserves the previous result.
-- **Developer tools.** Enter a public username for GitHub activity or `owner/repository` for Developer Pulse. The heatmap uses public contributions and falls back to recent public events. Optional notifications require a token with notifications read access in the `ROZORA_GITHUB_TOKEN` environment variable. Restart Rozora, then select **Alerts**. The token is used only for the GitHub notifications request and is never saved in Rozora settings.
+- **Developer tools.** Enter a username or organization name for GitHub activity or `owner/repository` for Developer Pulse. Personal profiles show contributions or recent public events. Organizations show up to 100 recent public events across their repositories over 28 days and open pull requests in those repositories. Optional notifications require a token with notifications read access in the `ROZORA_GITHUB_TOKEN` environment variable. Restart Rozora, then select **Alerts**. The token is used only for the GitHub notifications request and is never saved in Rozora settings.
 
 ### Data and privacy
 
@@ -101,9 +101,11 @@ Switch from the full dashboard to a smaller, draggable clock. Each layout has a 
 
 ## Get started
 
-1. [Download the latest Windows ZIP](https://github.com/msrbuilds/Rozora/releases/latest/download/Rozora-win-x64.zip) and extract all five files into a writable folder.
-2. Run **`rozora.exe`**. The executable is unsigned, so Windows may show a SmartScreen warning.
-3. Choose your city, display and widgets, then select **Open dashboard**. You can revisit the wizard in **Settings → General → Run setup**.
+**Recommended** — [Get Rozora from Microsoft Store](https://apps.microsoft.com/detail/9N9LBQTR4HFB), select **Install**, then **Open**. Exit any running portable copy first. Microsoft Store manages updates.
+
+**Portable option** — [Download the Windows ZIP](https://github.com/msrbuilds/Rozora/releases/latest/download/Rozora-win-x64.zip), extract all five files to a writable folder and run `rozora.exe`. The portable build is unsigned and may trigger a SmartScreen warning.
+
+Choose your city, display and widgets, then select **Open dashboard**. You can revisit the wizard in **Settings → General → Run setup**.
 
 Screen time, Outlook and AI usage readers are off by default. Widget selection applies to the full dashboard. The smaller clock layouts have fixed content.
 
@@ -115,7 +117,7 @@ Click the gear to open **Settings**, or press **F10** while Rozora has keyboard 
 <details>
 <summary><strong>Display, startup and appearance</strong></summary>
 
-Keep `rozora.exe.config` beside `rozora.exe`. Rozora runs once per Windows session. Open **Settings → General** or right-click the tray icon and toggle **Start with Windows** to launch Rozora automatically when you sign in. This setting applies only to your Windows account. If you move the app, enable startup again from its new location.
+For the Store edition, use **Windows Settings → Apps → Startup**. For the portable edition, keep `rozora.exe.config` beside `rozora.exe`. Rozora runs once per Windows session. Open **Settings → General** or right-click the tray icon and toggle **Start with Windows** to launch Rozora automatically when you sign in. This setting applies only to your Windows account. If you move the app, enable startup again from its new location.
 
 Drag a smaller layout to move it. Press Esc to hide the dashboard. Right-click the notification area icon for Panorama, Portrait, Compact, light theme, 24-hour time, always on top, reset position, weather refresh, hide or exit. Click the tray icon to restore a hidden window.
 
@@ -166,7 +168,7 @@ Codex, Claude and Grok countdowns tick every second. Hover over a countdown for 
 
 ## Updates
 
-Use **Check for updates** under **Settings → Updates** or in the tray menu. The optional daily check contacts GitHub and notifies you when a newer stable version is available. Installation requires confirmation and restarts Rozora. It verifies the package against the SHA-256 digest in GitHub's release metadata. Settings stay outside the install folder. The package is currently unsigned.
+Microsoft Store handles Store updates. For the portable edition, use **Check for updates** under **Settings → Updates** or in the tray menu. The optional daily check contacts GitHub and notifies you when a newer stable version is available. Installation requires confirmation and restarts Rozora. It verifies the package against the SHA-256 digest in GitHub's release metadata. Settings stay outside the install folder. The package is currently unsigned.
 
 ## Build from source
 
@@ -178,7 +180,7 @@ The brand folder contains the scalable icon, small tray variant and outlined wor
 
 ## Code signing policy
 
-[@wpacademy](https://github.com/wpacademy) maintains Rozora, reviews contributions and approves signing requests. Versions 1.0.0, 1.1.0 and 1.2.0 are unsigned. We are applying to SignPath Foundation for future releases. See the [code signing policy](https://rozora.msrbuilds.com/policies/) and [privacy policy](https://rozora.msrbuilds.com/policies/#privacy).
+[@wpacademy](https://github.com/wpacademy) maintains Rozora, reviews contributions and approves signing requests. Microsoft Store packages are signed. Portable GitHub builds are currently unsigned. We are applying to SignPath Foundation for future releases. See the [code signing policy](https://rozora.msrbuilds.com/policies/) and [privacy policy](https://rozora.msrbuilds.com/policies/#privacy).
 
 ## License
 
