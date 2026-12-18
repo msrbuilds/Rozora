@@ -6,6 +6,16 @@ import '../style.css';
 const repo='https://github.com/msrbuilds/Rozora';
 const store="https://apps.microsoft.com/detail/9N9LBQTR4HFB";
 const download=repo+'/releases/latest/download/Rozora-win-x64.zip';
+const everyday=[
+ ['mediaplayer','Universal media player','Switch between music and browser video.'],
+ ['mixer','Audio mixer','Mute one app while another keeps playing.'],
+ ['quickcontrols','Quick controls','Adjust your mic, speakers and display.'],
+ ['calculator','Smart calculator','Calculate percentages and convert units.'],
+ ['airquality','Air quality','See US AQI and PM2.5 for your city.'],
+ ['hourly','Hourly weather','Check the next 24 hours before heading out.'],
+ ['processes','Process monitor','Find which apps use the most CPU or RAM.'],
+ ['search','Quick search','Find an app, file or folder, or search the web.']
+];
 const githubViews=[
  ['summary','Overview','Two open issues, three pull requests and a 28-day contribution history'],
  ['issue','Issue','Open issue 24 in dashboard about the forecast on small screens'],
@@ -15,12 +25,12 @@ const features=[
  [CloudSun,'Time & weather','Set your city for local time, current conditions and a seven-day forecast with daily highs and lows.'],
  [ChartNoAxesColumn,'AI usage limits','See Codex, Claude and Grok Bot usage and reset countdowns when their local reports provide them.'],
  [Timer,'Focus & screen time','Run a 25-minute focus session, take a five-minute break and see how much active time you spend in AI apps.'],
- [AudioLines,'Music & priority mail','Control Spotify playback and see flagged or important unread messages from Outlook.'],
+ [AudioLines,'Music & priority mail','Switch media sources, adjust app volume and see important unread messages from Outlook.'],
  [MoonStar,'Prayer times','Follow five daily prayers with the next one highlighted. Choose your calculation method and Asr convention.'],
- [PanelsTopLeft,'Flexible layouts','Arrange 42 widgets across one to four columns or drag and resize each card in the dashboard editor.']
+ [PanelsTopLeft,'Flexible layouts','Arrange 50 widgets across one to four columns or drag and resize each card in the dashboard editor.']
 ] as const;
 const tour=[
- ['gallery','Browse the gallery','Search 42 previews, see how many widgets you use in each category and add a card with one click.'],
+ ['gallery','Browse the gallery','Search 50 previews, see how many widgets you use in each category and add a card with one click.'],
  ['system-566','Check your hardware','See CPU speed, installed RAM and dedicated GPU memory beside live usage graphs.'],
  ['network-488','Test your connection','Compare live traffic with your last download and upload test. A test can use hundreds of MB.'],
  ['editor','Move and resize','Drag a widget to move it, drop it on another to swap places, or pull a corner to resize. Select Done to save.'],
@@ -37,7 +47,7 @@ const faqs=[
  ['How do updates work?', 'Microsoft Store manages updates for Store installations. For portable copies, choose Settings → Updates → Check for updates or enable daily checks. Rozora checks GitHub Releases, asks before installing and verifies the ZIP against GitHub’s SHA-256 digest.']
 ];
 const title='Rozora — Desktop dashboard for Windows 11';
-const description='Build a Windows 11 dashboard with 42 widgets for weather, focus sessions, music, prayer times, GitHub issues, pull requests and AI usage.';
+const description='Build a Windows 11 dashboard with 50 widgets for hourly weather, air quality, media playback, per-app volume, system monitoring, prayer times and AI usage.';
 ---
 <!doctype html>
 <html lang="en">
@@ -58,13 +68,24 @@ const description='Build a Windows 11 dashboard with 42 widgets for weather, foc
 <button id="menu" aria-expanded="false" aria-controls="links" aria-label="Toggle navigation"><Menu/></button>
 </header>
 <section class="hero">
-<a class="version" href="#desktop-freedom"><i></i>v1.3.0 · Desktop Freedom <ArrowRight size={14}/></a>
+<a class="version" href="#everyday"><i></i>v1.4.0 · Everyday Essentials <ArrowRight size={14}/></a>
 <h1>Your day, <span>at a glance.</span></h1>
-<p>Float individual widgets on your Windows 11 desktop or build a dashboard from 42 widgets. Save a layout for work and another for home. Free and open source.</p>
-<div class="actions"><a href={store}><img src="/store-badge.svg" width="205" height="56" alt="Get it from Microsoft Store"/></a><a class="btn light" href={download}><Download size={18}/>Portable ZIP · v1.3.0</a></div>
+<p>Float individual widgets on your Windows 11 desktop or build a dashboard from 50 widgets. Save a layout for work and another for home. Free and open source.</p>
+<div class="actions"><a href={store}><img src="/store-badge.svg" width="205" height="56" alt="Get it from Microsoft Store"/></a><a class="btn light" href={download}><Download size={18}/>Portable ZIP · v1.4.0</a></div>
 <button id="dashboard" aria-label="Enlarge dashboard screenshot"><img src="/Lahore6.png" width="1680" height="945" fetchpriority="high" alt="Rozora dashboard with clock, weather, prayer times, Spotify, focus timer and AI usage using sample data"/><span><Expand size={19}/></span></button>
 </section>
 </div>
+<section id="everyday" class="wrap block">
+<b><a href={repo+'/releases/tag/v1.4.0'}>New in v1.4.0 · Everyday Essentials <ArrowUpRight size={15}/></a></b>
+<h2>Eight new widgets for your desktop.</h2>
+<p>Open the widget gallery and choose <strong>Everyday</strong>. Select a screenshot below to enlarge it.</p>
+<div class="daily-grid">
+{everyday.map(([id,name,detail])=><div>
+<button aria-label={'Enlarge '+name}><img src={'/docs/everyday-'+id+'.png'} width="976" height="530" loading="lazy" alt={name+' with sample data'}/></button>
+<h3>{name}</h3><p>{detail}</p></div>)}
+</div>
+<a class="guide" href="/docs/#everyday">Set up Everyday Essentials <ArrowRight size={17}/></a>
+</section>
 <section id="desktop-freedom" class="wrap block split">
 <div><b><a href={repo+'/releases/tag/v1.3.0'}>Desktop Freedom · v1.3.0 <ArrowUpRight size={15}/></a></b>
 <h2>One clock here. Another in Tokyo.</h2>
@@ -92,7 +113,7 @@ const description='Build a Windows 11 dashboard with 42 widgets for weather, foc
 <div class="grid">{features.map(([Icon,title,body])=><article><Icon size={26}/><h3>{title}</h3><p>{body}</p></article>)}</div>
 </section>
 <section id="layouts" class="wrap block">
-<b>Widget gallery</b><h2>Explore all 42 widgets.</h2>
+<b>Widget gallery</b><h2>Explore all 50 widgets.</h2>
 <div class="tour">
 <div>{tour.map(([src,title,body],i)=><button data-shot={'/docs/'+src+'.png'} aria-pressed={i===0}><strong>{title}</strong><span>{body}</span></button>)}
 <a href="/docs/#gallery">Read the widget guide <ArrowRight size={16}/></a></div>
@@ -123,7 +144,7 @@ choices.forEach(btn=>btn.onclick=()=>{
  preview.src=btn.dataset.shot!;
  preview.alt=btn.querySelector('strong')!.innerText;
 });
-document.querySelectorAll<HTMLButtonElement>('#dashboard,#preview').forEach(btn=>btn.onclick=()=>{
+document.querySelectorAll<HTMLButtonElement>('#dashboard,#preview,.daily-grid button').forEach(btn=>btn.onclick=()=>{
  const source=btn.querySelector('img')!;
  const full=dialog.querySelector('img')!;
  full.src=source.src;

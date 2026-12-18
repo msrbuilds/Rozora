@@ -322,7 +322,7 @@ partial class Clock {
         var menu=new ContextMenu{FontSize=14};
         var child=copies[id];
         menu.Items.Add(new MenuItem{Header=CardLabel(id),IsEnabled=false});
-        if(middle.Contains(Kind(id))||Kind(id)==Card.Day||Kind(id)==Card.Sky)
+        if(middle.Contains(Kind(id))||Kind(id)==Card.Day||Kind(id)==Card.Sky||Kind(id)==Card.Hourly||Kind(id)==Card.AirQuality)
             Command(menu,"Set city for this widget…",child.LocationDialog);
         if(Kind(id)==Card.Clock)Command(menu,"24-hour clock",()=>{child.opt.military=!child.opt.military;child.SaveView();},child.opt.military);
         if(Kind(id)==Card.Outlook)Command(menu,"Stop sync",child.StopMail,false,child.opt.outlook);

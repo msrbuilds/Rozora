@@ -18,6 +18,7 @@ class Verify {
             if(args.Length==1 && args[0]=="--speed-test")Clock.VerifyNetworkSpeed();
             else if(args.Length==1 && args[0]=="--system-test")Clock.VerifySystem();
             else if(args.Length==1 && args[0]=="--freedom")Clock.VerifyFreedom(true);
+            else if(args.Length==1 && args[0]=="--everyday-live")Clock.VerifyEverydayLive();
             else Clock.VerifyRelease();
             return 0;
         }
@@ -298,7 +299,7 @@ partial class Clock {
     void VerifyWidgets(string dist){
         var original=opt;
         opt=new Options{layout=3,cardOpacity=1};
-        Require(AllIds.Distinct().Count()==42 && AllIds.Count(Enabled)==11,"Existing layout stays unchanged");
+        Require(AllIds.Distinct().Count()==50 && AllIds.Count(Enabled)==11,"Existing layout stays unchanged");
         Require(Extras.All(x=>cardNames[(int)x.id]==x.title),"Catalog order");
         foreach(var x in Extras){
             opt.hidden=widgetIds;opt.added=new[]{x.id.ToString()};Draw(Now);
@@ -309,9 +310,9 @@ partial class Clock {
         SetWidgets(AllIds.ToArray(),true);
         for(int i=0;i<splits.Length;i++){
             Preset(i);
-            Require(cardLayer.Children.Count==40 && cardLayer.Children.Cast<Border>().All(b=>b.Height>0),"Full preset "+i);
+            Require(cardLayer.Children.Count==48 && cardLayer.Children.Cast<Border>().All(b=>b.Height>0),"Full preset "+i);
             StartEdit();
-            Require(draft.Count==42 && draft.All(p=>Fits(draft,p.Key,p.Value)),"Full edit "+i);
+            Require(draft.Count==50 && draft.All(p=>Fits(draft,p.Key,p.Value)),"Full edit "+i);
             FinishEdit(false);
         }
         Preset(5);
@@ -349,26 +350,26 @@ partial class Clock {
                 var tiles=(WrapPanel)((ScrollViewer)root.Children[1]).Content;
                 var heading=(WrapPanel)((StackPanel)root.Children[0]).Children[0];
                 var count=(TextBlock)((Border)heading.Children[1]).Child;
-                Require(tiles.Children.Count==42 && count.Text=="42 widgets  ·  12 on dashboard","Gallery count");
+                Require(tiles.Children.Count==50 && count.Text=="50 widgets  ·  12 on dashboard","Gallery count");
                 var filters=(DockPanel)((StackPanel)root.Children[0]).Children.OfType<DockPanel>().Single();
                 var dropdown=(ComboBox)filters.Children[0];
                 Func<int,string> option=i=>(string)((ComboBoxItem)dropdown.Items[i]).Content;
                 Require(Enumerable.Range(0,dropdown.Items.Count).Select(option).SequenceEqual(new[]{
-                    "All widgets (12/42)","On dashboard (12/42)","Essentials (0/11)","Utility (1/8)","Productivity (5/8)","Entertainment (3/8)","Signature (3/7)"}),"Category counts");
+                    "All widgets (12/50)","On dashboard (12/50)","Essentials (0/11)","Utility (1/8)","Productivity (5/8)","Entertainment (3/8)","Signature (3/7)","Everyday (0/8)"}),"Category counts");
                 ((TextBox)filters.Children[2]).Text="garden";
-                Require(option(0)=="All widgets (12/42)" && option(2)=="Essentials (0/11)" && option(6)=="Signature (3/7)","Search category counts");
+                Require(option(0)=="All widgets (12/50)" && option(2)=="Essentials (0/11)" && option(6)=="Signature (3/7)","Search category counts");
                 dropdown.SelectedIndex=1;
-                Require(tiles.Children.Count==1 && count.Text=="1 of 42 widgets  ·  12 on dashboard","Gallery search");
+                Require(tiles.Children.Count==1 && count.Text=="1 of 50 widgets  ·  12 on dashboard","Gallery search");
                 var row=(DockPanel)((StackPanel)((Border)tiles.Children[0]).Child).Children[1];
                 Press((Button)row.Children[0]);
                 Require(!Enabled("Garden") && count.Text.EndsWith("11 on dashboard"),"Gallery remove");
-                Require(dropdown.SelectedIndex==1 && option(1)=="On dashboard (11/42)" && option(6)=="Signature (2/7)","Live dashboard category count");
+                Require(dropdown.SelectedIndex==1 && option(1)=="On dashboard (11/50)" && option(6)=="Signature (2/7)","Live dashboard category count");
                 ((TextBox)filters.Children[2]).Text="no matching widget";
-                Require(count.Text.StartsWith("0 of 42 widgets"),"Empty search count");
+                Require(count.Text.StartsWith("0 of 50 widgets"),"Empty search count");
                 ((TextBox)filters.Children[2]).Text="";
-                Require(option(1)=="On dashboard (11/42)" && tiles.Children.Count==11,"Restore category counts");
+                Require(option(1)=="On dashboard (11/50)" && tiles.Children.Count==11,"Restore category counts");
                 dropdown.SelectedIndex=6;
-                Require(tiles.Children.Count==7 && count.Text=="7 of 42 widgets  ·  11 on dashboard","Signature category");
+                Require(tiles.Children.Count==7 && count.Text=="7 of 50 widgets  ·  11 on dashboard","Signature category");
                 ((TextBox)filters.Children[2]).Text="garden";
                 Press((Button)((DockPanel)((StackPanel)((Border)tiles.Children[0]).Child).Children[1]).Children[0]);
                 Require(option(6)=="Signature (3/7)" && dropdown.SelectedIndex==6,"Restore active category count");
@@ -449,6 +450,116 @@ partial class Clock {
             values[3]+" MHz, "+specs.Ram+" RAM, "+specs.GpuName+" "+specs.Video+" VRAM, "+values[2]+"% engine");
         clock.Close();
     }
+    internal static void VerifyEverydayLive(){
+        // Explicit, read-only integration smoke test. Do not log private titles, paths or app names.
+        var w=new Clock(true);
+        var output=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"everyday-live.txt");
+        File.WriteAllText(output,"");
+        Action<string> log=s=>File.AppendAllText(output,s+Environment.NewLine);
+        var probe=System.Threading.Tasks.Task.Run(async()=>{
+            var audio=Sound.Read(true,true);
+            log("Outputs "+audio.outputs.Count+" master "+(audio.master!=null)+" input "+(audio.mic!=null)+" apps "+audio.apps.Count);
+            log("Brightness controls "+DisplayLevel.Levels().Count);
+            log("Process sample "+ReadProcesses().Length+" links "+AppLinks().Length);
+            var sessions=await Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager.RequestAsync();
+            var sources=sessions.GetSessions();
+            log("Media sessions "+sources.Count);
+            foreach(var source in sources){
+                var info=source.GetPlaybackInfo();
+                var meta=await source.TryGetMediaPropertiesAsync();
+                log("Metadata "+(meta!=null)+" controls "+(info.Controls!=null)+" stable session "+sessions.GetSessions().Contains(source));
+            }
+            foreach(bool air in new[]{true,false}){
+                var series=ParseHours(await client.GetStringAsync(w.HoursUrl(air)),air,UnixHour());
+                log((air?"Air":"Weather")+" hours "+series.time.Length);
+            }
+            log("CPU delta "+ReadProcesses().Any(p=>p.cpu>0));
+        });
+        Require(probe.Wait(50000),"Live tests timed out");w.Close();
+    }
+    void ExerciseTool(Card c,string label,Action<StackPanel> inspect){
+        Exception failure=null;bool opened=false;
+        Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle,new Action(()=>{
+            var w=Application.Current.Windows.OfType<Window>().FirstOrDefault(x=>x.Owner==this&&x.IsVisible);
+            if(w==null)return;
+            try{
+                opened=true;
+                inspect((StackPanel)((ScrollViewer)w.Content).Content);
+                if(label=="Mix" || label=="Calculate" || label=="Convert" || label=="Adjust"){
+                    w.UpdateLayout();
+                    var body=(FrameworkElement)w.Content;
+                    CaptureEveryday(body,w.Background,new Size(body.ActualWidth,body.ActualHeight),label);
+                }
+            }catch(Exception ex){failure=ex;}finally{w.Close();}
+        }));
+        Press(surfaces[c].Children.OfType<Button>().Single(b=>Equals(b.Content,label)));
+        if(failure!=null)throw failure;
+        Require(opened,"Open "+label);
+    }
+    static void CaptureEveryday(FrameworkElement body,System.Windows.Media.Brush background,Size size,string name){
+        var visual=new System.Windows.Media.DrawingVisual();
+        using(var dc=visual.RenderOpen()){
+            var bounds=new Rect(size);
+            dc.DrawRectangle(background,null,bounds);
+            dc.DrawRectangle(new System.Windows.Media.VisualBrush(body){ViewboxUnits=System.Windows.Media.BrushMappingMode.Absolute,Viewbox=bounds},null,bounds);
+        }
+        var bmp=new RenderTargetBitmap((int)size.Width*2,(int)size.Height*2,192,192,System.Windows.Media.PixelFormats.Pbgra32);
+        bmp.Render(visual);
+        var png=new PngBitmapEncoder();png.Frames.Add(BitmapFrame.Create(bmp));
+        string path=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"everyday-"+name.ToLowerInvariant()+".png");
+        using(var file=File.Create(path))png.Save(file);
+    }
+    void VerifyEveryday(string dist){
+        Require(Arithmetic.Calculate(" 240 × 15% ")==36 && Arithmetic.Calculate("-(2 + 4) / 3 + .25")==-1.75m,"Calculator precedence");
+        Require(ConvertMeasure(0,"°C → °F",false)==32 && ConvertMeasure(212,"°C → °F",true)==100,"Temperature conversion");
+        foreach(var pair in factors.Keys)Require(Math.Abs(ConvertMeasure(ConvertMeasure(10,pair,false),pair,true)-10)<.00001m,"Round trip "+pair);
+        foreach(var input in new[]{"","1/0","2 +","(3","1;2","1..2","foo","12 34","2(3)"}){
+            bool rejected=false;
+            try{Arithmetic.Calculate(input);}catch(FormatException){rejected=true;}catch(ArithmeticException){rejected=true;}
+            Require(rejected,"Reject "+input);
+        }
+        Require(SearchTarget("a&b #",false)=="search-ms:query=a%26b%20%23" && SearchTarget("a&b",true)=="https://www.bing.com/search?q=a%26b","Search routing");
+        Require(Extras.Count(x=>x.category=="Everyday")==8,"Everyday catalog");
+        opt=new Options{layout=3,cardOpacity=1,hidden=widgetIds,added=Extras.Where(x=>x.category=="Everyday").Select(x=>x.id.ToString()).ToArray()};
+        Width=1600;Height=560;SampleEveryday();
+        foreach(bool air in new[]{true,false}){
+            var source=forecasts[air?Card.AirQuality:Card.Hourly].data;
+            long now=source.time[6];
+            var data=json.Serialize(new HourResponse{hourly=source});
+            Require(ParseHours(data,air,now).time.Length==30,"Complete forecast");
+            bool rejected=false;
+            try{ParseHours(data,air,now+3600);}catch(InvalidDataException){rejected=true;}
+            Require(rejected,"Reject partial forecast");
+        }
+        Preset(5);opt.dashboard.widths=new[]{25,25,25,25};
+        for(int i=0;i<8;i++)LayoutConfig.columns[opt.added[i]]=i%4;
+        Draw(Now);
+        RenderBoard(Path.Combine(dist,"everyday.png"));
+        Require(surfaces[Card.Hourly].Children.OfType<Border>().Count(b=>b.ToolTip!=null)==24,"Hourly graph");
+        Require(surfaces[Card.AirQuality].Children.OfType<Border>().Count(b=>b.ToolTip!=null)==24,"Air graph");
+        Require(surfaces[Card.MediaPlayer].Children.OfType<Button>().All(b=>b.IsEnabled),"Sample transport controls");
+        Opacity=0;ShowActivated=false;Show();
+        ExerciseTool(Card.Calculator,"Calculate",p=>{
+            var keys=p.Children.OfType<System.Windows.Controls.Primitives.UniformGrid>().Single().Children.OfType<Button>();
+            foreach(var k in new[]{"2","0","×","5","0","%","="})Press(keys.Single(b=>Equals(b.Content,k)));
+            Require(p.Children.OfType<TextBox>().Single().Text=="10","Calculator keypad");
+        });
+        ExerciseTool(Card.Calculator,"Convert",p=>{
+            p.Children.OfType<TextBox>().Single().Text="100";
+            p.Children.OfType<ComboBox>().Single().SelectedItem="°C → °F";
+            Press(p.Children.OfType<WrapPanel>().Single().Children.OfType<Button>().Single());
+            Require(sums[0]=="100 °C = 212 °F","Converter UI");
+        });
+        ExerciseTool(Card.Hourly,"24 hours",p=>Require(p.Children.Count==27,"24-hour weather dialog"));
+        ExerciseTool(Card.AirQuality,"24 hours",p=>Require(p.Children.Count==33,"Air quality past and future"));
+        ExerciseTool(Card.Search,"Web",p=>Require(p.Children.OfType<TextBox>().Single().Text=="","Blank web search"));
+        ExerciseTool(Card.Search,"Files",p=>Require(p.Children.OfType<TextBox>().Single().Text=="","Blank file search"));
+        ExerciseTool(Card.Mixer,"Mix",p=>Require(p.Children.OfType<StackPanel>().Single().Children.OfType<DockPanel>().Count()==2,"Two session sliders"));
+        ExerciseTool(Card.QuickControls,"Adjust",p=>Require(p.Children.OfType<StackPanel>().Single().Children.OfType<DockPanel>().Count()==2,"Input and output sliders"));
+        Press(surfaces[Card.Processes].Children.OfType<Button>().First());
+        Require(ReadValue("Processes")=="RAM","Memory sort");
+        ApplyCity(Lahore(),1,1);Require(forecasts.Count==0,"City change resets forecasts");
+    }
     void VerifySmallCards(string dist){
         Require(MemorySize(12UL<<30)=="12 GB" && MemorySize(512UL<<20)=="512 MB","Dedicated memory sizes");
         systemValues=new[]{"3.37 GHz","32 GB","11.7 GB"};
@@ -463,6 +574,7 @@ partial class Clock {
             Draw(Now);RefreshExtras();
             Require(surfaces[c].Width>1500,"Wide default state "+c);
         }
+        SampleEveryday();
         inbox=Enumerable.Range(1,3).Select(i=>new Mail{sender="Team "+i,subject="Plans for the next sprint"}).ToArray();
         opt.data["speedDown"]="321.45 Mbps";opt.data["speedUp"]="108.21 Mbps";opt.data["speedAt"]="17 Dec 13:20";
         down="2.7 KB/s";up="1.3 KB/s";latency="20 ms  ·  Cloudflare HTTPS";
@@ -536,6 +648,12 @@ partial class Clock {
                     Require(!controls.Any(other=>other!=b && Overlap(r,new Rect(Canvas.GetLeft(other),Canvas.GetTop(other),other.Width,other.Height))),"Action overlap "+c);
                 }
                 board.Children.Remove(card);card.RenderTransform=System.Windows.Media.Transform.Identity;
+                if(c>=Card.MediaPlayer && size.Width==488){
+                    var frame=new Border{Padding=new Thickness(14),Child=new Viewbox{Child=card}};
+                    frame.Measure(size);frame.Arrange(new Rect(size));frame.UpdateLayout();
+                    CaptureEveryday(frame,Paint(panelColor),size,c.ToString());
+                    ((Viewbox)frame.Child).Child=null;
+                }
                 if(c==Card.GitHub && size.Width==488){
                     var frame=new Border{Background=Paint(panelColor),Child=new Viewbox{Child=card}};
                     foreach(var name in new[]{"summary","issue","pr"}){
@@ -711,6 +829,7 @@ partial class Clock {
             w.VerifyCompactFocus(dist);
             w.VerifyActionLinks(dist);
             VerifyFreedom();
+            var essentials=new Clock(true);essentials.VerifyEveryday(dist);essentials.Close();
 #if STORE
             w.Width=1920;w.Height=1080;
             w.Preset(0);

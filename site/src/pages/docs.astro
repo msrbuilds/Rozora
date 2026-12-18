@@ -20,11 +20,60 @@ const sections = [
     images:[['docs/step0','1 · City and prayer settings'],['docs/step1','2 · Preferred screen'],['docs/step2','3 · Widgets and updates']]
   },
   {
+    id:'everyday',title:'Everyday Essentials',
+    text:'Version 1.4.0 adds eight optional widgets. Press F10, select Widgets → Browse widget gallery and choose Everyday. Select Add on the cards you want, then close the gallery. Existing layouts stay as they are.',
+    items:[
+      ['Choose a workspace','Use Dashboard mode. Right-click a new card to detach or duplicate it, or use Edit to resize it. The controls below also work in floating windows.'],
+      ['Finding the update','Check the version in Settings. The Store edition updates through Microsoft Store. Portable users can select Settings → Updates → Check for updates.']
+    ],
+    images:[['docs/everyday','All eight Everyday widgets in a four-column dashboard']]
+  },
+  {
+    id:'audio',title:'Media and audio mixer',
+    text:'Start playback in a compatible Windows app. For example, play music and start a browser video. Use the player to pick what you control and the mixer to choose what you hear.',
+    items:[
+      ['Universal media player','Select Source to cycle through available Windows media sessions. Prev, Play or Pause and Next depend on what the selected app supports. The original Spotify card always targets Spotify.'],
+      ['Audio mixer','Select Next to browse apps, or Mix for all volume sliders on your default output. Release a slider to apply. Mute affects that app. Sessions with the same process name are grouped.'],
+      ['Missing a source?','Start playback and check the default output in Windows sound settings. A player may provide audio without exposing playback controls.']
+    ],
+    images:[['docs/everyday-mediaplayer','Switch between two media sessions'],['docs/everyday-mixer','Mute or browse audio apps'],['docs/everyday-mix','Volume sliders for music and browser audio']]
+  },
+  {
+    id:'quick-controls',title:'Quick controls and processes',
+    text:'Use Quick controls for device settings and Process monitor to check which apps are using resources.',
+    items:[
+      ['Quick controls','Mute on the card affects the main output. Choose Adjust for microphone level, microphone mute and the default playback device. Calls keep their own device setting. Use Windows sound if switching is unavailable.'],
+      ['Display brightness','Choose Display, adjust the slider for the intended monitor and select Apply. External displays may require DDC/CI in the monitor menu. Hardware support varies.'],
+      ['Process monitor','Select By CPU or By RAM to change the ranking. Next moves through three processes at a time. Top 3 returns to the busiest processes. Hover for a process ID. CPU needs two samples and accounts for all logical processors. RAM is the working set. Protected processes may be omitted.']
+    ],
+    images:[['docs/everyday-quickcontrols','Main volume and microphone level'],['docs/everyday-processes','Processes ranked by CPU usage'],['docs/everyday-adjust','Adjust output and microphone levels']]
+  },
+  {
+    id:'local-forecast',title:'Air quality and hourly weather',
+    text:'Main city changes the dashboard location. To follow a second city, duplicate a card and choose City on the copy. Hover over a bar for its local hour and values.',
+    items:[
+      ['Air quality','The card shows the US Air Quality Index and PM2.5 in micrograms per cubic meter. Select 24 hours for the hourly outlook and six previous hours. The highlighted bar marks the current hour.'],
+      ['Hourly weather','The bars show temperatures in °C. Select 24 hours to compare temperature and precipitation probability hour by hour, starting with the current hour.'],
+      ['Refresh and sources','The timestamp shows the last successful update in local time. Both cards refresh every 15 minutes and retry after five minutes on failure. Stale marks older results. Open-Meteo supplies weather and CAMS air quality forecasts.']
+    ],
+    images:[['docs/everyday-airquality','US AQI and PM2.5 in Lahore'],['docs/everyday-hourly','Temperature and precipitation probability']]
+  },
+  {
+    id:'calculator-search',title:'Calculator and quick search',
+    text:'Use the calculator for local arithmetic and conversions. Quick search keeps local searches separate from web searches.',
+    items:[
+      ['Smart calculator','Choose Calculate and type 240 × 15% or use the keypad. Press Enter or = for 36. Percent divides the preceding number by 100. Each copy keeps up to 20 results in memory. Clear removes its history.'],
+      ['Convert','Choose a conversion for distance, weight, volume, temperature, time or data. Check Reverse direction to swap units and select Convert.'],
+      ['Quick search','Apps searches Start menu shortcuts. Select a match and choose Launch selected. Files opens a Windows Explorer search for files and folders. Web opens Bing in your browser only when you submit the query.']
+    ],
+    images:[['docs/everyday-calculator','Arithmetic and conversion options'],['docs/everyday-search','Apps, Files and Web search modes'],['docs/everyday-calculate','Keypad and recent results'],['docs/everyday-convert','Convert Celsius to Fahrenheit']]
+  },
+  {
     id:'desktop-freedom',title:'Desktop Freedom',
     text:'In Dashboard mode, right-click any widget and select Detach. Drag the background to move it and pull the lower-right corner to resize. You can detach the clock, weather and prayer times separately.',
     items:[
       ['Two clocks, two cities','Right-click Clock and choose Duplicate. Right-click the copy, choose Set city for this widget and search for another city. Detach both clocks to place them independently.'],
-      ['Copies','Each profile allows 32 extra copies across the 42 widget types. A copy has its own appearance and saved content. Removing it deletes that content.'],
+      ['Copies','Each profile allows 32 extra copies across the 50 widget types. A copy has its own appearance and saved content. Removing it deletes that content.'],
       ['Across screens','Right-click a floating widget and select Move to screen when several displays are connected. Choose Always on top to keep it above other apps.'],
       ['Floating widgets only','Right-click a detached widget and choose Show only floating widgets. Select Show full dashboard from a widget or the tray to restore the board.'],
       ['Dock again','Choose Return to dashboard on a floating widget or use Settings → Desktop Freedom → Dock all.']
@@ -44,7 +93,7 @@ const sections = [
   },
   {
     id:'gallery',title:'Widget gallery',
-    text:'Press F10 with Rozora focused, then choose Widgets → Browse widget gallery. You can also right-click empty dashboard space and select Widget gallery. Both editions include 42 widgets. The 31 optional widgets stay off until you add them, so updating preserves your layout.',
+    text:'Press F10 with Rozora focused, then choose Widgets → Browse widget gallery. You can also right-click empty dashboard space and select Widget gallery. Both editions include 50 widgets. The 39 optional widgets stay off until you add them, so updating preserves your layout.',
     items:[
       ['Find a widget','Search by name or choose a category. Signature (3/7) means three of seven are on your dashboard. Search filters the previews without changing category totals.'],
       ['Add or remove','Choose Add, then configure the card on your dashboard. Remove hides it and keeps its settings. Choose On dashboard to see active widgets.'],
@@ -93,7 +142,7 @@ const sections = [
     id:'settings',title:'Settings and widgets',
     text:'Select the gear beside Edit or press F10 with Rozora focused. You can also open Settings from the system tray.',
     items:[
-      ['Widgets','Use the switches for the original widgets or select Browse widget gallery to manage all 42. Changes appear immediately. Keep at least one enabled. If you use a small clock, select Switch to Dashboard first.'],
+      ['Widgets','Use the switches for the original widgets or select Browse widget gallery to manage all 50. Changes appear immediately. Keep at least one enabled. If you use a small clock, select Switch to Dashboard first.'],
       ['Right-click a card','Open actions for that widget, such as Spotify playback. Change its opacity or background color, move or resize it in columns, or choose Hide this card. In columns the clock, weather and Azan share a card. Use Widgets to hide just one of them.'],
       ['Right-click empty space','Adjust dashboard opacity, restore a hidden widget with Show widget, or open the layout, widget and appearance controls.'],
       ['Hide or exit','Outside edit mode, press Esc to hide Rozora. Click its tray icon to restore it. Choose Exit from the tray menu to close it completely.']
@@ -135,7 +184,7 @@ const sections = [
   },
   {
     id:'clocks',title:'Dashboard and clocks',
-    text:'Choose Settings → Display → Window style → Dashboard to access all 42 widgets. In Classic the center column holds the clock, weather, prayer times and focus timer. Productivity cards sit on the left and AI usage and day progress on the right.',
+    text:'Choose Settings → Display → Window style → Dashboard to access all 50 widgets. In Classic the center column holds the clock, weather, prayer times and focus timer. Productivity cards sit on the left and AI usage and day progress on the right.',
     items:[
       ['Panorama','A wide clock with weather alongside the time.'],
       ['Portrait','A tall card for a narrow strip of desktop space.'],
@@ -221,14 +270,14 @@ const sections = [
 <head>
 <meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>Settings and setup guide · Rozora for Windows 11</title>
-<meta name="description" content="Set up Rozora for Windows 11, float and duplicate widgets, save profiles and follow screenshot guides for GitHub issues, pull requests, Outlook, AI usage and dashboard layouts."/>
+<meta name="description" content="Set up Rozora for Windows 11, float and duplicate widgets, save profiles and follow screenshot guides for audio, air quality, hourly weather, GitHub issues, pull requests, Outlook, AI usage and dashboard layouts."/>
 <link rel="canonical" href={new URL('/docs/',Astro.site)}/><link rel="icon" href="/Rozora.png"/>
 <meta property="og:image" content={new URL('/social-preview.png',Astro.site)}/>
 </head>
 <body id="top">
 <header class="wrap"><a href="/"><img src="/Logo.png" width="145" height="32" alt="Rozora"/></a><a class="btn small" href={store}><Download size={17}/>Get Rozora</a></header>
 <main>
-<div class="mast"><div class="wrap"><a href="/"><ArrowLeft size={16}/>Home</a><h1>Rozora <span>documentation</span></h1><p>Windows 11 · Version 1.3.0 · Desktop Freedom · Screenshots show sample settings and data.</p></div></div>
+<div class="mast"><div class="wrap"><a href="/"><ArrowLeft size={16}/>Home</a><h1>Rozora <span>documentation</span></h1><p>Windows 11 · Version 1.4.0 · Everyday Essentials · Screenshots show sample settings and data.</p></div></div>
 <div class="wrap manual">
 <aside>
 <label><Search size={18}/><input type="search" aria-label="Find a setting" placeholder="Find a setting"/></label>
@@ -239,7 +288,7 @@ const sections = [
 {sections.map(s=><section id={s.id}>
 <h2><a href={'#'+s.id}>{s.title}</a></h2><p>{s.text}</p>
 {s.id==="setup" && <div class="actions"><a href={store}><img src="/store-badge.svg" width="205" height="56" alt="Get it from Microsoft Store"/></a><a href={download}><Download size={16}/>Portable ZIP</a></div>}
-<div class:list={['gallery',{pair:s.images.length===1 && s.id!=='editor',duo:s.images.length===2}]}>
+<div class:list={['gallery',{pair:s.images.length===1 && s.id!=='editor' && s.id!=='everyday',duo:s.images.length===2}]}>
 <div>
 <dl>{s.items.map(([title,body])=><><dt>{title}</dt><dd>{body}</dd></>)}</dl>
 {s.id==='location' && <details><summary>All 23 calculation methods</summary><p>Karachi · ISNA · Muslim World League · Umm Al-Qura, Makkah · Egyptian General Authority · Gulf Region · Kuwait · Qatar · Singapore · France · Turkey (experimental) · Russia · Moonsighting Committee · Dubai (experimental) · Malaysia (JAKIM) · Tunisia · Algeria · Indonesia · Morocco · Lisbon · Jordan · Shia Ithna-Ashari, Qum · University of Tehran</p></details>}

@@ -327,6 +327,7 @@ partial class Clock {
             }
             return;
         }
+        if((card==Card.Hourly||card==Card.AirQuality)&&shapes.Length>0){ForecastLayout(rows,shapes,22,y,span,height);return;}
         if(card==Card.GitHub && shapes.Length>0){
             double step=span/28;
             for(int i=0;i<shapes.Length;i++)Place(shapes[i],22+i*step,139,step*.86,26);

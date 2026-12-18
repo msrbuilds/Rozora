@@ -341,6 +341,7 @@ partial class Clock {
             TypeRow(rows[1],10,top+space*.74,536,space*.25,25);
             return;
         }
+        if((card==Card.Hourly||card==Card.AirQuality)&&graphics.Length>0){ForecastLayout(rows,graphics,14,top,528,space);return;}
         if(card==Card.Habits && rows.Length>2){
             for(int i=0;i<7;i++)TypeRow(rows[2+i],12+i*76,top+space*.66,76,space*.29,25);
             foreach(var mark in graphics){

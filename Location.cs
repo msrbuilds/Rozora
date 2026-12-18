@@ -86,6 +86,7 @@ partial class Clock {
     void ApplyCity(City city,int method,int school){
         var target=ResolveZone(city.timezone);
         locationVersion++;
+        forecasts.Clear();
         opt.city=city;opt.method=method;opt.school=school;
         SetZone(target);
         Save();

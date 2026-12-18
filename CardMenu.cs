@@ -103,6 +103,9 @@ partial class Clock {
             if(opt.outlook) Command(menu,"Stop sync",StopMail,false,!mailBusy);
         }else if(card==Card.Day || card==Card.Activity){
             Command(menu,"Change city and time zone…",()=>Dispatcher.BeginInvoke(new Action(LocationDialog)));
+        }else if(card==Card.AirQuality||card==Card.Hourly){
+            Command(menu,"Change dashboard city…",()=>Dispatcher.BeginInvoke(new Action(LocationDialog)));
+            Command(menu,"Refresh forecast",()=>LoadForecast(card,true));
         }else if(card>Card.Azan)Command(menu,"Widget gallery…",Gallery);
         else Command(menu,"Refresh usage",CheckLimits,false,!checking);
 

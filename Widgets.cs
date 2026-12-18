@@ -43,6 +43,14 @@ partial class Clock {
             new Extra(Card.Memories,"On This Day","Photo anniversaries and historical events","Signature"),
             new Extra(Card.Sky,"Sky Watch","Moon phase and local daylight","Signature"),
             new Extra(Card.Cricket,"Cricket Companion","Pakistan fixtures and cricket scorecards","Signature"),
+            new Extra(Card.MediaPlayer,"Universal media player","Control music and video in Windows media sessions","Everyday"),
+            new Extra(Card.Mixer,"Audio mixer","Adjust per-app volume and mute","Everyday"),
+            new Extra(Card.QuickControls,"Quick controls","Speakers, output device, microphone and brightness","Everyday"),
+            new Extra(Card.Calculator,"Smart calculator","Arithmetic, percentages, history and unit conversions","Everyday"),
+            new Extra(Card.AirQuality,"Air quality","US AQI, PM2.5 and pollution trends","Everyday"),
+            new Extra(Card.Hourly,"Hourly weather","24-hour temperature and precipitation forecast","Everyday"),
+            new Extra(Card.Processes,"Process monitor","Top processes by CPU and memory","Everyday"),
+            new Extra(Card.Search,"Quick search","Find apps, files, folders or search the web","Everyday"),
         };
     }
     static Extra[] Extras {get{return Extra.catalog;}}
@@ -156,6 +164,7 @@ partial class Clock {
         preview.Example(Card.Memories,"1969  ·  The first crewed Moon landing","History","Wikipedia");
         preview.Example(Card.Sports,"ARS  2     LIV  1","Full time","ESPN");
         preview.Example(Card.Cricket,"PAK  154/3     NZ  167/6","Pakistan need 14 runs","ESPN  ·  Stand 46");
+        preview.SampleEveryday();
         var catalog=widgetIds.Select((id,i)=>new Extra((Card)Enum.Parse(typeof(Card),id),widgetTitles[i],"","Essentials")).Concat(Extras).ToArray();
         var cache=new Dictionary<Card,Viewbox>();
         Action display=null;
@@ -230,10 +239,11 @@ partial class Clock {
         try{
             body.Children.Clear();
             var x=Extras[(int)c-11];
-            Txt(x.title,28,15,351,50,30,ink,true);
+            Txt(x.title,28,15,351,50,c==Card.MediaPlayer?26:30,ink,true);
             Txt(x.category.ToUpperInvariant(),382,22,160,38,17,c<=Card.Clips?blue:c<=Card.Work?accent:c<=Card.Games?lavender:gold,true);
             Rule(28,73,500,1);
-            if(c==Card.World || c>=Card.Tasks && c<=Card.Work && c!=Card.GitHub || c==Card.Meeting || c==Card.Garden)Organize(c);
+            if(c>=Card.MediaPlayer)EverydayCard(c);
+            else if(c==Card.World || c>=Card.Tasks && c<=Card.Work && c!=Card.GitHub || c==Card.Meeting || c==Card.Garden)Organize(c);
             else if(c==Card.Currency || c==Card.GitHub || c==Card.Pulse || c==Card.News || c==Card.Sports || c==Card.Cricket || c==Card.Watch)FeedCard(c);
             else if(c<=Card.Clips || c==Card.Health)MonitorCard(c);
             else Leisure(c);
@@ -260,6 +270,6 @@ partial class Clock {
             if(!VisibleBoard || opt.layout!=3)StopWidgets();
             return;
         }
-        TickOrganize();TickMonitors();TickLeisure();TickFeeds();
+        TickOrganize();TickMonitors();TickLeisure();TickFeeds();TickEveryday();
     }
 }

@@ -31,6 +31,27 @@
 
 *Dashboard with the 11 original widgets enabled. Screenshots use sample data.*
 
+## [v1.4.0 Everyday Essentials](https://github.com/msrbuilds/Rozora/releases/tag/v1.4.0)
+
+![Eight Everyday widgets with sample data](site/public/docs/everyday.png)
+
+[Illustrated setup guide](https://rozora.msrbuilds.com/docs/#everyday) · [Explore all 50 widgets](#widget-gallery)
+
+Open **Settings → Widgets → Browse widget gallery → Everyday**. All eight cards are optional. They support duplicate copies, floating windows, saved layouts and the dashboard editor. Existing profiles keep their current widgets.
+
+| Widget | How to use it |
+| --- | --- |
+| Universal media player | Start playback in a compatible app. Select **Source** to cycle Windows media sessions. Only controls supported by that session are active. The Spotify card stays Spotify-specific. |
+| Audio mixer | Select **Mix** to see volume sliders and mute buttons for apps on the default output. Release a slider to apply it. Sessions with the same process name are grouped. |
+| Quick controls | **Adjust** controls speaker volume, microphone level, mute and the default playback output. Windows sound settings are available if switching is unsupported. **Display** checks for built-in brightness controls and DDC/CI monitors. Select **Apply** for the chosen display. |
+| Smart calculator | Type an expression or use the keypad. Try 240 × 15% for 36. **Convert** supports length, mass, volume, time, data and temperature in both directions. Each copy keeps its last 20 results in memory. |
+| Air quality | See the US AQI and PM2.5 in µg/m³. Hover over bars for readings. **24 hours** includes six earlier hours for comparison. Data from [CAMS ENSEMBLE](https://open-meteo.com/en/docs/air-quality-api#citation) via [Open-Meteo](https://open-meteo.com/en/docs/air-quality-api). |
+| Hourly weather | See temperature and precipitation probability by local hour. Hover over the temperature graph or select **24 hours** for the full table. The dashboard city applies to the originals. Duplicate a card for a different city. |
+| Process monitor | Toggle CPU or working-set memory, then browse three processes at a time. CPU is sampled over an interval and normalized across logical processors. Protected processes may be omitted. |
+| Quick search | **Apps** searches Start menu shortcuts. **Files** opens a Windows Explorer search for files and folders. **Web** opens a Bing search in the default browser only when submitted. |
+
+Audio controls change Windows settings for the selected device or app. Rozora reads microphone volume and mute state without recording audio. Media metadata, search terms and process samples are not saved in layouts. Enabled forecast cards send city coordinates to Open-Meteo and refresh every 15 minutes, retrying after five minutes on failure.
+
 ## [v1.3.0 Desktop Freedom](https://github.com/msrbuilds/Rozora/releases/tag/v1.3.0)
 
 <p align="center"><img src="site/public/docs/clock-local.png" width="42%" alt="Floating Lahore clock"> <img src="site/public/docs/clock-tokyo.png" width="42%" alt="Floating copy set to Tokyo"></p>
@@ -40,7 +61,7 @@
 Open **Settings → Desktop Freedom** or right-click a dashboard widget to get started. Existing dashboards become the **Default** profile.
 
 - **Detach** a widget, drag its background and resize it from the lower-right corner. Right-click it to move it to another screen, pin it above other apps or return it to the dashboard. Choose **Show only floating widgets** to clear the rest of the screen. Restore the dashboard from a floating widget or the tray.
-- **Duplicate** any of the 42 widget types. Each profile supports 32 additional copies. For example, duplicate Weather and right-click the copy to choose a second city. Copies can have their own content, size, color and opacity. Removing a copy deletes its saved content.
+- **Duplicate** any of the 50 widget types. Each profile supports 32 additional copies. For example, duplicate Weather and right-click the copy to choose a second city. Copies can have their own content, size, color and opacity. Removing a copy deletes its saved content.
 - **New profile** starts from the current dashboard. Changes save automatically. Switch profiles from settings or the tray. Layout, visibility, appearance and copies belong to the profile. Original widget data, primary city, connected accounts and startup preferences are shared.
 - **Export** saves a layout as JSON without widget content, city, account details or launcher paths. **Import** previews the widget types and creates a new named profile using local data and connections.
 - **Click-through mode** lets clicks reach the windows underneath Rozora. Right-click the tray icon and choose **Restore mouse input** to turn it off. Click-through and floating-only mode reset when Rozora restarts.
@@ -92,12 +113,13 @@ Select **Edit** beside the gear to move and resize widgets. Give the forecast mo
 
 ## Widget gallery
 
-Open **Settings → Widgets → Browse widget gallery** or right-click empty dashboard space and choose **Widget gallery**. Search 42 previews or filter by category. Utility (3/8) means three of its eight widgets are on your dashboard. The 31 additional widgets start disabled. Add a card, close the gallery and use its controls to configure it. Right-click to hide it. Existing column presets and freeform editing work with the new cards. Crowded columns scroll to keep cards readable.
+Open **Settings → Widgets → Browse widget gallery** or right-click empty dashboard space and choose **Widget gallery**. Search 50 previews or filter by category. Utility (3/8) means three of its eight widgets are on your dashboard. The 39 additional widgets start disabled. Add a card, close the gallery and use its controls to configure it. Right-click to hide it. Existing column presets and freeform editing work with the new cards. Crowded columns scroll to keep cards readable.
 
 Smaller widgets automatically adjust spacing, text and controls in both columns and freeform layouts. Resize a card in **Edit** and release it to see the new layout. Wide, shallow cards spread readings and controls across the available width while keeping artwork and puzzle tiles in proportion. Tall forecasts and prayer schedules switch to lists. Short agenda cards put the time beside the event title. Hover over a shortened appointment for its full date and title. The gallery category is hidden on compact cards to leave more space for content.
 
 | Category | Cards |
 | --- | --- |
+| Everyday | Universal media player, Audio mixer, Quick controls, Smart calculator, Air quality, Hourly weather, Process monitor, Quick search |
 | Utility | System monitor, Network monitor, World clocks, Quick launcher, Battery & devices, Currency converter, Storage monitor, Clipboard manager |
 | Productivity | Today’s tasks, Calendar & agenda, Sticky notes, Habit tracker, Event countdown, GitHub activity, Break reminder, Work sessions |
 | Entertainment | Photo frame, Live sports, Audio visualizer, Ambient sounds, News feed, Movie & TV tracker, Daily discovery, Mini games |
