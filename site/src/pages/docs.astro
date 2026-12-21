@@ -20,6 +20,16 @@ const sections = [
     images:[['docs/step0','1 · City and prayer settings'],['docs/step1','2 · Preferred screen'],['docs/step2','3 · Widgets and updates']]
   },
   {
+    id:'widget-controls',title:'Widget controls and spacing',
+    text:'Hover over an icon beside the title to see its action. On the keyboard, use Tab to move between actions and Enter or Space to activate one. The names in this guide match the actions shown on hover.',
+    items:[
+      ['Edit and refresh','The pencil edits the current widget. The circular arrow refreshes its data. The arrow pointing out of a square opens a linked item.'],
+      ['Browse items','Use the chevron to advance to the next item. The list icon opens a board or a detailed view. Some cards hide navigation when there is only one page.'],
+      ['Resize a card','Select Edit on the dashboard, drag a corner and select Done. Cards adjust the space above and below their content. Wider cards can show values side by side.']
+    ],
+    images:[['docs/collection','Icon controls on compact cards']]
+  },
+  {
     id:'connected',title:'Connected Productivity',
     text:'Press F10, open Widgets → Browse widget gallery and choose Connected. Add any of the seven cards. The board and agenda work offline without an account.',
     items:[
@@ -43,7 +53,7 @@ const sections = [
   },
   {
     id:'everyday',title:'Everyday Essentials',
-    text:'Version 1.4.0 adds eight optional widgets. Press F10, select Widgets → Browse widget gallery and choose Everyday. Select Add on the cards you want, then close the gallery. Existing layouts stay as they are.',
+    text:'The Everyday category includes eight optional widgets. Press F10, select Widgets → Browse widget gallery and choose Everyday. Select Add on the cards you want, then close the gallery. Existing layouts stay as they are.',
     items:[
       ['Choose a workspace','Use Dashboard mode. Right-click a new card to detach or duplicate it, or use Edit to resize it. The controls below also work in floating windows.'],
       ['Finding the update','Check the version in Settings. The Store edition updates through Microsoft Store. Portable users can select Settings → Updates → Check for updates.']
@@ -119,7 +129,7 @@ const sections = [
     items:[
       ['Find a widget','Search by name or choose a category. Signature (3/7) means three of seven are on your dashboard. Search filters the previews without changing category totals.'],
       ['Add or remove','Choose Add, then configure the card on your dashboard. Remove hides it and keeps its settings. Choose On dashboard to see active widgets.'],
-      ['Resize a card','In Edit, drag a corner and release it. Wide cards spread readings across the available width. Compact cards reduce padding and rearrange controls.']
+      ['Resize a card','In Edit, drag a corner and release it. Wide cards spread readings across the available width. Compact cards balance the top and bottom spacing and move actions beside the title.']
     ],
     images:[['docs/gallery','Signature widgets and active counts']]
   },
@@ -221,11 +231,11 @@ const sections = [
       ['Clock and date','Windows applies daylight saving rules for the city’s time zone. Changing the city does not change the Windows system clock.'],
       ['Weather and forecast','Temperatures are in °C. The seven days include today. Highs appear on the left and lows on the right. Hover over an icon for conditions.'],
       ['Refresh weather','Request fresh data between 15-minute checks. After a failed request Rozora retries in three minutes. Last data indicates an older reading. Weather by Open-Meteo opens the provider’s site.'],
-      ['Azan times','The next prayer today is highlighted. Times refresh at local midnight. These are calculated start times without audio. Your mosque’s congregation schedule may differ.'],
+      ['Azan times','The highlighted prayer is the next one today. The countdown updates each minute until the last prayer of the day. Taller cards show a list. Wide cards show all five times in a row. Times refresh at local midnight. These are calculated start times without audio. Your mosque’s congregation schedule may differ.'],
       ['Calculation method','Karachi is the default. Choose the method used by your local authority. Changing cities does not automatically select a different method.'],
       ['Asr calculation','Choose Hanafi (default) or Standard (Shafi, Maliki, Hanbali) independently of the calculation method.']
     ],
-    images:[['docs/panel3','Location, 24-hour clock and weather refresh'],['docs/city','City search and Azan calculations']]
+    images:[['docs/panel3','Location, 24-hour clock and weather refresh'],['docs/city','City search and Azan calculations'],['docs/wide-azan','Next prayer and all five daily times'],['docs/Azan-366','Prayer times in a taller card']]
   },
   {
     id:'appearance',title:'Opacity and card colors',

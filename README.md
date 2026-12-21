@@ -31,9 +31,9 @@
 
 *Dashboard with the 11 original widgets enabled. Screenshots use sample data.*
 
-## v1.5.0 Connected Productivity · Development preview
+## [v1.5.0 Connected Productivity](https://github.com/msrbuilds/Rozora/releases/tag/v1.5.0)
 
-Open **Settings → Widgets → Browse widget gallery → Connected**. All seven widgets are optional. This preview is built separately from the stable release.
+Open **Settings → Widgets → Browse widget gallery → Connected**. All seven new widgets are optional. Updating keeps your existing layout.
 
 ![Connected widgets with sample data](site/public/docs/connected.png)
 
@@ -43,6 +43,14 @@ Open **Settings → Widgets → Browse widget gallery → Connected**. All seven
 - **Gmail** shows the unread inbox count and up to five important unread messages. Rozora requests metadata access for subject and sender.
 - **Todoist** shows up to 100 tasks due today in priority order. Done asks for confirmation before completing the task in Todoist.
 - **Notion** lists recent pages. Choose View and select a shared data source to see its entries and status. The selector and list each use the first response page.
+
+### Widget controls and spacing
+
+Hover over an icon beside a widget title to see its action. Use **Tab** to move between controls and **Enter** or **Space** to activate one. The pencil edits a card, the circular arrow refreshes it, and the arrow pointing out of a square opens a linked item.
+
+The 57 widgets now adjust their spacing as you resize them. Azan times highlights the next prayer today and shows how long remains. The five times switch to a list on taller cards.
+
+![Compact widget controls and sample readings](site/public/docs/collection.png)
 
 ### Connect a service
 

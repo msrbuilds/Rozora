@@ -18,7 +18,7 @@ Use the searchable gallery to add tasks, world clocks, system graphs, network sp
 
 ## What’s new in v1.5.0 Connected Productivity
 
-Open Settings → Widgets → Browse widget gallery → Connected. Plan projects on a local Kanban board and review meetings and deadlines in Unified agenda. Optional Google Calendar, Outlook Calendar and Gmail connections require a desktop app registration. Todoist and Notion require provider tokens. All seven widgets start disabled.
+Open Settings → Widgets → Browse widget gallery → Connected. Plan projects on a local Kanban board and review meetings and deadlines in Unified agenda. Optional Google Calendar, Outlook Calendar and Gmail connections require a desktop app registration. Todoist and Notion require provider tokens. All seven widgets start disabled. Compact icon controls leave more space for readings, and Azan times shows a countdown to the next prayer today.
 
 ## Features
 

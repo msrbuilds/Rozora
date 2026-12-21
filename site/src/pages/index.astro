@@ -31,6 +31,8 @@ const features=[
 ] as const;
 const tour=[
  ['gallery','Browse the gallery','Search 57 previews, see how many widgets you use in each category and add a card with one click.'],
+ ['collection','Find widget controls','Hover over an icon beside a title to see its action. Compact controls leave more room for readings and tasks.'],
+ ['wide-azan','See the next prayer','Check all five prayer times and the countdown to the next prayer today. Resize the widget to switch between a row and a list.'],
  ['system-566','Check your hardware','See CPU speed, installed RAM and dedicated GPU memory beside live usage graphs.'],
  ['network-488','Test your connection','Compare live traffic with your last download and upload test. A test can use hundreds of MB.'],
  ['editor','Move and resize','Drag a widget to move it, drop it on another to swap places, or pull a corner to resize. Select Done to save.'],
@@ -47,7 +49,7 @@ const faqs=[
  ['How do updates work?', 'Microsoft Store manages updates for Store installations. For portable copies, choose Settings → Updates → Check for updates or enable daily checks. Rozora checks GitHub Releases, asks before installing and verifies the ZIP against GitHub’s SHA-256 digest.']
 ];
 const title='Rozora — Desktop dashboard for Windows 11';
-const description='Build a Windows 11 dashboard with 57 widgets for hourly weather, air quality, media playback, per-app volume, system monitoring, prayer times and AI usage.';
+const description='Build a Windows 11 dashboard with 57 widgets for calendars, Kanban, tasks, weather, media playback, system monitoring, prayer times and AI usage.';
 ---
 <!doctype html>
 <html lang="en">
@@ -76,9 +78,10 @@ const description='Build a Windows 11 dashboard with 57 widgets for hourly weath
 </section>
 </div>
 <section id="connected" class="wrap block split">
-<div><b>v1.5.0 · Connected Productivity</b>
+<div><b><a href={repo+'/releases/tag/v1.5.0'}>v1.5.0 · Connected Productivity <ArrowUpRight size={15}/></a></b>
 <h2>See what’s next.</h2>
 <p>Bring meetings, deadlines and tasks into one agenda. Drag tasks across your local Kanban board, or connect Google Calendar, Outlook Calendar, Gmail, Todoist and Notion individually.</p>
+<p>Widget controls now sit beside the title, leaving more room for your next meeting, a song title or a live reading.</p>
 <a class="guide" href="/docs/#connected">Explore the seven widgets <ArrowRight size={17}/></a></div>
 <a href="/docs/#connected"><img style="width:100%;border-radius:16px" src="/docs/kanban-board.png" loading="lazy" alt="Kanban board with tasks in To Do, Doing and Done"/></a>
 </section>
