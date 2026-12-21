@@ -112,6 +112,15 @@ partial class Clock {
         Controls("Prev",(Action)(()=>Transport("prev")),isPlaying?"Pause":"Play",(Action)(()=>Transport("play")),
             "Next",(Action)(()=>Transport("next")),"Source",(Action)(()=>Transport("source")));
         var buttons=face.Children.OfType<Button>().ToArray();
+        string[] symbols={"\uE892",isPlaying?"\uE769":"\uE768","\uE893"};
+        for(int i=0;i<3;i++){
+            var button=buttons[i];
+            button.ToolTip=(string)button.Content;
+            button.Content=symbols[i];
+            button.FontFamily=new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets");
+            button.Background=Paint(i==1?accent:tile);
+            button.Foreground=Paint(i!=1?ink:lightInkPalette?"#FFFFFF":"#102032");
+        }
         var enabled=new[]{canBack,canPlay,canForward,sessionCount>1};
         for(int i=0;i<buttons.Length;i++)if(!enabled[i]){buttons[i].IsEnabled=false;buttons[i].Opacity=.45;}
     }
@@ -163,7 +172,7 @@ partial class Clock {
         if(!ram && processes.Length>0 && processes[0].cpu<0)Line("Measuring CPU use…");
         else foreach(var row in processes.OrderByDescending(p=>ram?p.mb:p.cpu).ThenByDescending(p=>p.mb).Skip(page*3).Take(3)){
             string name=row.name.Length>17?row.name.Substring(0,16)+"…":row.name;
-            Line((page*3+n+1)+"   "+name+"    "+(ram?row.mb.ToString("N0")+" MB":row.cpu.ToString("0.0")+"%"),n,n==0?accent:ink,25);
+            MetricLine(new Metric((page*3+n+1)+"   "+name,ram?row.mb.ToString("N0")+" MB":row.cpu.ToString("0.0")+"%",ram?-1:row.cpu),n,n==0?accent:ink);
             ((FrameworkElement)face.Children[face.Children.Count-1]).ToolTip=row.name+"  ·  PID "+row.id;
             n++;
         }

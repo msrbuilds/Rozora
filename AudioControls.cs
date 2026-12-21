@@ -201,13 +201,15 @@ partial class Clock {
             if(sound.apps.Count==0){Line("No audio sessions");Line("Play audio to see apps here",1,muted,22);}
             else{
                 int i=IndexFor(c,sound.apps.Count);var app=sound.apps[i];
-                Line(app.name+"   ·   "+app.Display,0,accent,29);
+                MetricLine(new Metric(app.name,app.Display,app.muted?0:app.percent),0,accent);
                 Line((i+1)+" of "+sound.apps.Count+"   ·   "+sound.master.name,1,muted,21);
             }
             Line(soundErrorText==""?"Adjust each app independently":soundErrorText,2,muted,21);
         }else{
-            Line(sound.master==null?"Output unavailable":sound.master.Display+"   ·   "+sound.master.name,0,accent,25);
-            Line(sound.mic==null?"Microphone unavailable":"Microphone   ·   "+sound.mic.Display,1,ink,23);
+            if(sound.master==null)Line("Output unavailable",0,accent,25);
+            else MetricLine(new Metric(sound.master.name,sound.master.Display,sound.master.muted?0:sound.master.percent),0,accent);
+            if(sound.mic==null)Line("Microphone unavailable",1,ink,23);
+            else MetricLine(new Metric("Microphone",sound.mic.Display,sound.mic.muted?0:sound.mic.percent),1,ink);
             Line(soundErrorText==""?"Sound and display controls":soundErrorText,2,muted,21);
         }
         var current=mix?sound.apps.ElementAtOrDefault(IndexFor(c,sound.apps.Count)):sound.master;

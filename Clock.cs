@@ -387,7 +387,7 @@ partial class Clock : Window {
         Canvas.SetLeft(element,x); Canvas.SetTop(element,y); face.Children.Add(element);
     }
     Grid Label(string text,double x,double y,double w,double h,double size,string color,bool bold=false,bool center=false) {
-        TextBlock t=new TextBlock {Text=text, FontFamily=new FontFamily("Segoe UI"), FontSize=size,
+        TextBlock t=new TextBlock {Text=text, FontFamily=widgetFont, FontSize=size,
             FontWeight=bold?FontWeights.SemiBold:FontWeights.Normal, Foreground=Paint(color)};
         Viewbox box=new Viewbox {Child=t,StretchDirection=StretchDirection.DownOnly,Stretch=Stretch.Uniform,
             HorizontalAlignment=center?HorizontalAlignment.Center:HorizontalAlignment.Left,VerticalAlignment=VerticalAlignment.Center};
@@ -419,14 +419,20 @@ partial class Clock : Window {
         switch(glyph){
             case "sun": path=sun; break;
             case "moon": path="M17 4 A21 21 0 1 1 4 33 A20 20 0 0 0 17 4 Z"; break;
-            case "partly": path=cloud+" M29 12 A8 8 0 0 1 42 19 M37 2 V5 M45 8 L47 6 M26 5 L29 8";break;
             case "fog": path="M5 13 H28 M34 13 H41 M10 21 H45 M3 29 H15 M21 29 H39 M8 37 H33"; break;
             case "storm": path="M22 4 H38 L26 20 H38 L12 45 L21 26 H10 Z";break;
             case "snow": path="M24 3 V45 M6 13 L42 35 M6 35 L42 13 M17 8 L24 14 L31 8 M17 40 L24 34 L31 40 M6 21 L15 18 L14 9 M34 39 L33 30 L42 27 M6 27 L15 30 L14 39 M34 9 L33 18 L42 21";break;
             case "rain": path="M10 30 A8 8 0 0 1 11 14 A12 12 0 0 1 34 16 A7 7 0 1 1 37 30 H35 M18 28 L13 39 M26 32 L21 43 M34 32 L29 43";break;
         }
         Canvas art=new Canvas {Width=48,Height=48};
-        art.Children.Add(new System.Windows.Shapes.Path { Data=Geometry.Parse(path), Stroke=Paint(lightInkPalette?"#A55A00":"#FFD081"),
+        bool warm=glyph=="sun"||glyph=="storm";
+        string tone=warm?gold:glyph=="moon"?(lightInkPalette?"#6243A5":"#C7BCFF"):glyph=="fog"?muted:blue;
+        if(glyph=="partly"){
+            art.Children.Add(new System.Windows.Shapes.Ellipse{Width=19,Height=19,Fill=Paint(gold),Margin=new Thickness(25,4,0,0)});
+        }
+        bool solid=glyph=="cloud"||glyph=="partly"||glyph=="moon"||warm;
+        var fill=solid?new LinearGradientBrush(ColorOf(lightInkPalette?"#FFFFFF":"#F1F8FF"),ColorOf(tone),85):null;
+        art.Children.Add(new System.Windows.Shapes.Path { Data=Geometry.Parse(path), Stroke=Paint(tone),Fill=fill,
             StrokeThickness=3,StrokeLineJoin=PenLineJoin.Round,StrokeStartLineCap=PenLineCap.Round,StrokeEndLineCap=PenLineCap.Round });
         Put(new Viewbox {Width=size,Height=size,Child=art},x,y);
     }
@@ -486,18 +492,11 @@ partial class Clock : Window {
             int bottom=face.Children.Count;
             if(WantsPrayer){
             Rule(50,716,1160,1);
-            Label("AZAN TIMES",60,735,400,37,21,accent,true);
-            Label(MethodLabel,775,735,430,37,20,muted,false,true);
-            if(prayerDay==now.Date) {
-                int upcoming=Array.FindIndex(times,t=>t>now);
-                for(int i=0;i<5;i++){
-                    int x=55+i*230;
-                    bool highlight=i==upcoming;
-                    if(highlight) Put(new Border {Width=218,Height=94,Background=Paint(accent),Opacity=.12,CornerRadius=new CornerRadius(17)},x+6,783);
-                    Label(prayers[i],x,786,230,36,23,highlight?accent:muted,true,true);
-                    Label(times[i].ToString(opt.military?"HH:mm":"h:mm tt"),x,819,230,50,32,highlight?accent:ink,true,true);
-                }
-            } else Label(requesting?"Updating prayer times…":"Prayer times unavailable",0,797,1260,60,25,muted,false,true);
+            var outer=face;
+            face=new Canvas{Width=1200,Height=164};
+            PrayerContent(now,1200,164);
+            var prayerPanel=face;face=outer;
+            Put(prayerPanel,30,722);
             }
             int height=(Enabled("Clock")?330:0)+(WantsWeather?310:0)+(WantsPrayer?180:0);
             int delta=(820-height)/2;

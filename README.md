@@ -31,11 +31,40 @@
 
 *Dashboard with the 11 original widgets enabled. Screenshots use sample data.*
 
+## [v1.5.0 Connected Productivity](https://github.com/msrbuilds/Rozora/releases/tag/v1.5.0)
+
+Open **Settings → Widgets → Browse widget gallery → Connected**. All seven new widgets are optional. Updating keeps your existing layout.
+
+![Connected widgets with sample data](site/public/docs/connected.png)
+
+- **Kanban board** saves tasks locally. Choose Open board, type a task and press Enter. Drag the title or use the arrows to change its column.
+- **Unified agenda** brings together local appointments, incomplete daily tasks, deadlines, Kanban cards in Doing, connected calendars and today’s Todoist tasks. Times follow the primary dashboard city.
+- **Google Calendar** and **Outlook Calendar** show up to 100 upcoming events over 14 days. Open a meeting link or the event page. The running dashboard checks for reminders within ten minutes of a timed event.
+- **Gmail** shows the unread inbox count and up to five important unread messages. Rozora requests metadata access for subject and sender.
+- **Todoist** shows up to 100 tasks due today in priority order. Done asks for confirmation before completing the task in Todoist.
+- **Notion** lists recent pages. Choose View and select a shared data source to see its entries and status. The selector and list each use the first response page.
+
+### Widget controls and spacing
+
+Hover over an icon beside a widget title to see its action. Use **Tab** to move between controls and **Enter** or **Space** to activate one. The pencil edits a card, the circular arrow refreshes it, and the arrow pointing out of a square opens a linked item.
+
+The 57 widgets now adjust their spacing as you resize them. Azan times highlights the next prayer today and shows how long remains. The five times switch to a list on taller cards.
+
+![Compact widget controls and sample readings](site/public/docs/collection.png)
+
+### Connect a service
+
+1. For Google, enable the Calendar or Gmail API in your project and create a [Desktop OAuth client](https://developers.google.com/identity/protocols/oauth2/native-app). Enter its ID and client secret in Connect. Grant access in the browser separately for each widget.
+2. For Outlook Calendar, register a [Microsoft public desktop client](https://learn.microsoft.com/en-us/entra/identity-platform/scenario-desktop-app-registration) for your account type. Use the redirect URI `http://localhost` and delegated `Calendars.Read`. Enter the application ID and sign in. This is separate from priority mail.
+3. For Todoist, enter a personal API token. For Notion, enter an internal integration secret with read access and share the relevant pages with that integration. Use the password field in the widget. Keep credentials out of notes and layout files.
+
+While the dashboard is active, connected widgets refresh about every five minutes. Unified agenda can refresh connected calendars and Todoist even when their cards are hidden. Each provider connection is shared across copies and profiles. **View → Disconnect** removes its local credentials and cached items. Use the provider’s own settings to revoke access. Credentials are encrypted with Windows data protection under the current user and kept outside settings and layout exports. Board entries are local plain text.
+
 ## [v1.4.0 Everyday Essentials](https://github.com/msrbuilds/Rozora/releases/tag/v1.4.0)
 
 ![Eight Everyday widgets with sample data](site/public/docs/everyday.png)
 
-[Illustrated setup guide](https://rozora.msrbuilds.com/docs/#everyday) · [Explore all 50 widgets](#widget-gallery)
+[Illustrated setup guide](https://rozora.msrbuilds.com/docs/#everyday) · [Explore all 57 widgets](#widget-gallery)
 
 Open **Settings → Widgets → Browse widget gallery → Everyday**. All eight cards are optional. They support duplicate copies, floating windows, saved layouts and the dashboard editor. Existing profiles keep their current widgets.
 
@@ -61,7 +90,7 @@ Audio controls change Windows settings for the selected device or app. Rozora re
 Open **Settings → Desktop Freedom** or right-click a dashboard widget to get started. Existing dashboards become the **Default** profile.
 
 - **Detach** a widget, drag its background and resize it from the lower-right corner. Right-click it to move it to another screen, pin it above other apps or return it to the dashboard. Choose **Show only floating widgets** to clear the rest of the screen. Restore the dashboard from a floating widget or the tray.
-- **Duplicate** any of the 50 widget types. Each profile supports 32 additional copies. For example, duplicate Weather and right-click the copy to choose a second city. Copies can have their own content, size, color and opacity. Removing a copy deletes its saved content.
+- **Duplicate** any of the 57 widget types. Each profile supports 32 additional copies. For example, duplicate Weather and right-click the copy to choose a second city. Copies can have their own content, size, color and opacity. Removing a copy deletes its saved content.
 - **New profile** starts from the current dashboard. Changes save automatically. Switch profiles from settings or the tray. Layout, visibility, appearance and copies belong to the profile. Original widget data, primary city, connected accounts and startup preferences are shared.
 - **Export** saves a layout as JSON without widget content, city, account details or launcher paths. **Import** previews the widget types and creates a new named profile using local data and connections.
 - **Click-through mode** lets clicks reach the windows underneath Rozora. Right-click the tray icon and choose **Restore mouse input** to turn it off. Click-through and floating-only mode reset when Rozora restarts.
@@ -113,12 +142,13 @@ Select **Edit** beside the gear to move and resize widgets. Give the forecast mo
 
 ## Widget gallery
 
-Open **Settings → Widgets → Browse widget gallery** or right-click empty dashboard space and choose **Widget gallery**. Search 50 previews or filter by category. Utility (3/8) means three of its eight widgets are on your dashboard. The 39 additional widgets start disabled. Add a card, close the gallery and use its controls to configure it. Right-click to hide it. Existing column presets and freeform editing work with the new cards. Crowded columns scroll to keep cards readable.
+Open **Settings → Widgets → Browse widget gallery** or right-click empty dashboard space and choose **Widget gallery**. Search 57 previews or filter by category. Utility (3/8) means three of its eight widgets are on your dashboard. The 46 additional widgets start disabled. Add a card, close the gallery and use its controls to configure it. Right-click to hide it. Existing column presets and freeform editing work with the new cards. Crowded columns scroll to keep cards readable.
 
 Smaller widgets automatically adjust spacing, text and controls in both columns and freeform layouts. Resize a card in **Edit** and release it to see the new layout. Wide, shallow cards spread readings and controls across the available width while keeping artwork and puzzle tiles in proportion. Tall forecasts and prayer schedules switch to lists. Short agenda cards put the time beside the event title. Hover over a shortened appointment for its full date and title. The gallery category is hidden on compact cards to leave more space for content.
 
 | Category | Cards |
 | --- | --- |
+| Connected | Google Calendar, Outlook Calendar, Gmail, Unified agenda, Kanban board, Todoist, Notion |
 | Everyday | Universal media player, Audio mixer, Quick controls, Smart calculator, Air quality, Hourly weather, Process monitor, Quick search |
 | Utility | System monitor, Network monitor, World clocks, Quick launcher, Battery & devices, Currency converter, Storage monitor, Clipboard manager |
 | Productivity | Today’s tasks, Calendar & agenda, Sticky notes, Habit tracker, Event countdown, GitHub activity, Break reminder, Work sessions |

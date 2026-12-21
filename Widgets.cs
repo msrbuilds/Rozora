@@ -51,6 +51,13 @@ partial class Clock {
             new Extra(Card.Hourly,"Hourly weather","24-hour temperature and precipitation forecast","Everyday"),
             new Extra(Card.Processes,"Process monitor","Top processes by CPU and memory","Everyday"),
             new Extra(Card.Search,"Quick search","Find apps, files, folders or search the web","Everyday"),
+            new Extra(Card.GoogleCalendar,"Google Calendar","Upcoming events, reminders and meetings","Connected"),
+            new Extra(Card.OutlookCalendar,"Outlook Calendar","Microsoft 365 appointments and Teams meetings","Connected"),
+            new Extra(Card.Gmail,"Gmail","Priority mail and unread count","Connected"),
+            new Extra(Card.Unified,"Unified agenda","Calendar events, tasks and deadlines","Connected"),
+            new Extra(Card.Kanban,"Kanban board","Drag tasks between To Do, Doing and Done","Connected"),
+            new Extra(Card.Todoist,"Todoist","Today’s priorities and task completion","Connected"),
+            new Extra(Card.Notion,"Notion","Databases, tasks and recent pages","Connected"),
         };
     }
     static Extra[] Extras {get{return Extra.catalog;}}
@@ -150,11 +157,16 @@ partial class Clock {
         preview.opt.data["Countdown"]=DayKey(Now.AddDays(7))+" 12:00 | Launch day";
         preview.opt.data["Launcher"]="https://github.com\nhttps://example.org";
         preview.down="3.4 MB/s";preview.up="255 KB/s";preview.latency="46 ms  ·  Cloudflare HTTPS";
-        preview.devices=new[]{"Laptop  ·  84%","Headphones  ·  62%"};
-        preview.drives=new[]{"C   128 / 512 GB free","D   640 / 1024 GB free"};
+        preview.devices=new[]{new Metric("Laptop","84%",84),new Metric("Headphones","62%",62)};
+        preview.drives=new[]{new Metric("C:","128 / 512 GB free",25),new Metric("D:","640 / 1024 GB free",62.5)};
         preview.systemValues=new[]{"3.70 GHz","32 GB","12 GB"};
         for(int i=0;i<48;i++)for(int j=0;j<3;j++)preview.SampleValue(metrics[j],42+24*Math.Sin(i*.54+j)+11*Math.Cos(i*2.9));
-        preview.days=new Forecast{time=new[]{DayKey(Now)},weather_code=new[]{1},temperature_2m_max=new[]{24d},temperature_2m_min=new[]{14d},sunrise=new[]{DayKey(Now)+"T06:30"},sunset=new[]{DayKey(Now)+"T18:00"}};
+        var dates=Enumerable.Range(0,7).Select(i=>DayKey(preview.Now.AddDays(i))).ToArray();
+        preview.weather=new Reading{temperature_2m=22,apparent_temperature=21,relative_humidity_2m=60,is_day=1,weather_code=2};
+        preview.observed=preview.Now;
+        preview.days=new Forecast{time=dates,weather_code=new[]{2,1,0,3,61,2,0},
+            temperature_2m_max=new double[]{24,25,27,22,21,23,26},temperature_2m_min=new double[]{14,16,16,13,11,13,15},
+            sunrise=dates.Select(d=>d+"T06:30").ToArray(),sunset=dates.Select(d=>d+"T18:00").ToArray()};
         preview.opt.data["history"]=String.Join("\n",Enumerable.Range(0,48).Select(i=>(DateTime.UtcNow.Ticks/TimeSpan.TicksPerMinute-i*30)+","+(i==18?-1:100+i*59%220)));
         preview.Example(Card.News,"A closer look at the night sky","Science","RSS");
         preview.Example(Card.Currency,"280.00 PKR","1 USD","ExchangeRate-API");
@@ -164,7 +176,7 @@ partial class Clock {
         preview.Example(Card.Memories,"1969  ·  The first crewed Moon landing","History","Wikipedia");
         preview.Example(Card.Sports,"ARS  2     LIV  1","Full time","ESPN");
         preview.Example(Card.Cricket,"PAK  154/3     NZ  167/6","Pakistan need 14 runs","ESPN  ·  Stand 46");
-        preview.SampleEveryday();
+        preview.SampleEveryday();preview.SampleProductivity();
         var catalog=widgetIds.Select((id,i)=>new Extra((Card)Enum.Parse(typeof(Card),id),widgetTitles[i],"","Essentials")).Concat(Extras).ToArray();
         var cache=new Dictionary<Card,Viewbox>();
         Action display=null;
@@ -195,7 +207,7 @@ partial class Clock {
                     cache[item.id]=sample;
                 }
                 if(sample.Parent is Border)((Border)sample.Parent).Child=null;
-                stack.Children.Add(new Border{CornerRadius=new CornerRadius(12),Background=Paint("#142335"),Padding=new Thickness(6),Child=sample});
+                stack.Children.Add(new Border{CornerRadius=new CornerRadius(12),Background=preview.WidgetFill,Padding=new Thickness(5),Child=sample});
                 var row=new DockPanel{Margin=new Thickness(0,9,0,0)};
                 var button=PanelButton(on?"Remove":"Add",()=>{
                     if(SetWidgets(new[]{id},!on))display();
@@ -239,10 +251,10 @@ partial class Clock {
         try{
             body.Children.Clear();
             var x=Extras[(int)c-11];
-            Txt(x.title,28,15,351,50,c==Card.MediaPlayer?26:30,ink,true);
-            Txt(x.category.ToUpperInvariant(),382,22,160,38,17,c<=Card.Clips?blue:c<=Card.Work?accent:c<=Card.Games?lavender:gold,true);
-            Rule(28,73,500,1);
-            if(c>=Card.MediaPlayer)EverydayCard(c);
+            var heading=Txt(x.title,24,14,508,48,28,ink,true);
+            HeaderIcon((Grid)heading.Parent,c,Tint(c));
+            if(c>=Card.GoogleCalendar)ProductivityCard(c);
+            else if(c>=Card.MediaPlayer)EverydayCard(c);
             else if(c==Card.World || c>=Card.Tasks && c<=Card.Work && c!=Card.GitHub || c==Card.Meeting || c==Card.Garden)Organize(c);
             else if(c==Card.Currency || c==Card.GitHub || c==Card.Pulse || c==Card.News || c==Card.Sports || c==Card.Cricket || c==Card.Watch)FeedCard(c);
             else if(c<=Card.Clips || c==Card.Health)MonitorCard(c);
@@ -260,7 +272,7 @@ partial class Clock {
         for(int i=0;i<count;i++){
             var label=(string)items[i*2];
             var action=(Action)items[i*2+1];
-            if(label=="Refresh" || label=="Refresh daylight")ActionLink(label,28+i*w,261,w-10,49,accent,action);
+            if(label=="Refresh" || label=="Refresh daylight" || label=="Rates ↗" || label=="Edit" || label=="Edit note" || label=="Edit shortcuts" || label=="Time zones" || label=="Edit events" || label=="Edit agenda")ActionLink(label,28+i*w,261,w-10,49,accent,action);
             else ActionButton(label,28+i*w,261,w-10,49,action,i==0?accent:null);
             ((Button)face.Children[face.Children.Count-1]).Tag=FooterAction;
         }
@@ -270,6 +282,6 @@ partial class Clock {
             if(!VisibleBoard || opt.layout!=3)StopWidgets();
             return;
         }
-        TickOrganize();TickMonitors();TickLeisure();TickFeeds();TickEveryday();
+        TickOrganize();TickMonitors();TickLeisure();TickFeeds();TickEveryday();TickProductivity();
     }
 }

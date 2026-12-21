@@ -89,6 +89,7 @@ partial class Clock {
         forecasts.Clear();
         opt.city=city;opt.method=method;opt.school=school;
         SetZone(target);
+        ResetCalendarTimes();
         Save();
         weather=null; days=null; times=null;
         observed=next=retry=prayerDay=DateTime.MinValue;

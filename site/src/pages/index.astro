@@ -27,10 +27,12 @@ const features=[
  [Timer,'Focus & screen time','Run a 25-minute focus session, take a five-minute break and see how much active time you spend in AI apps.'],
  [AudioLines,'Music & priority mail','Switch media sources, adjust app volume and see important unread messages from Outlook.'],
  [MoonStar,'Prayer times','Follow five daily prayers with the next one highlighted. Choose your calculation method and Asr convention.'],
- [PanelsTopLeft,'Flexible layouts','Arrange 50 widgets across one to four columns or drag and resize each card in the dashboard editor.']
+ [PanelsTopLeft,'Flexible layouts','Arrange 57 widgets across one to four columns or drag and resize each card in the dashboard editor.']
 ] as const;
 const tour=[
- ['gallery','Browse the gallery','Search 50 previews, see how many widgets you use in each category and add a card with one click.'],
+ ['gallery','Browse the gallery','Search 57 previews, see how many widgets you use in each category and add a card with one click.'],
+ ['collection','Find widget controls','Hover over an icon beside a title to see its action. Compact controls leave more room for readings and tasks.'],
+ ['wide-azan','See the next prayer','Check all five prayer times and the countdown to the next prayer today. Resize the widget to switch between a row and a list.'],
  ['system-566','Check your hardware','See CPU speed, installed RAM and dedicated GPU memory beside live usage graphs.'],
  ['network-488','Test your connection','Compare live traffic with your last download and upload test. A test can use hundreds of MB.'],
  ['editor','Move and resize','Drag a widget to move it, drop it on another to swap places, or pull a corner to resize. Select Done to save.'],
@@ -47,7 +49,7 @@ const faqs=[
  ['How do updates work?', 'Microsoft Store manages updates for Store installations. For portable copies, choose Settings → Updates → Check for updates or enable daily checks. Rozora checks GitHub Releases, asks before installing and verifies the ZIP against GitHub’s SHA-256 digest.']
 ];
 const title='Rozora — Desktop dashboard for Windows 11';
-const description='Build a Windows 11 dashboard with 50 widgets for hourly weather, air quality, media playback, per-app volume, system monitoring, prayer times and AI usage.';
+const description='Build a Windows 11 dashboard with 57 widgets for calendars, Kanban, tasks, weather, media playback, system monitoring, prayer times and AI usage.';
 ---
 <!doctype html>
 <html lang="en">
@@ -68,16 +70,24 @@ const description='Build a Windows 11 dashboard with 50 widgets for hourly weath
 <button id="menu" aria-expanded="false" aria-controls="links" aria-label="Toggle navigation"><Menu/></button>
 </header>
 <section class="hero">
-<a class="version" href="#everyday"><i></i>v1.4.0 · Everyday Essentials <ArrowRight size={14}/></a>
+<a class="version" href="#connected"><i></i>v1.5.0 · Connected Productivity <ArrowRight size={14}/></a>
 <h1>Your day, <span>at a glance.</span></h1>
-<p>Float individual widgets on your Windows 11 desktop or build a dashboard from 50 widgets. Save a layout for work and another for home. Free and open source.</p>
-<div class="actions"><a href={store}><img src="/store-badge.svg" width="205" height="56" alt="Get it from Microsoft Store"/></a><a class="btn light" href={download}><Download size={18}/>Portable ZIP · v1.4.0</a></div>
+<p>Float individual widgets on your Windows 11 desktop or build a dashboard from 57 widgets. Save a layout for work and another for home. Free and open source.</p>
+<div class="actions"><a href={store}><img src="/store-badge.svg" width="205" height="56" alt="Get it from Microsoft Store"/></a><a class="btn light" href={download}><Download size={18}/>Portable ZIP</a></div>
 <button id="dashboard" aria-label="Enlarge dashboard screenshot"><img src="/Lahore6.png" width="1680" height="945" fetchpriority="high" alt="Rozora dashboard with clock, weather, prayer times, Spotify, focus timer and AI usage using sample data"/><span><Expand size={19}/></span></button>
 </section>
 </div>
+<section id="connected" class="wrap block split">
+<div><b><a href={repo+'/releases/tag/v1.5.0'}>v1.5.0 · Connected Productivity <ArrowUpRight size={15}/></a></b>
+<h2>See what’s next.</h2>
+<p>Bring meetings, deadlines and tasks into one agenda. Drag tasks across your local Kanban board, or connect Google Calendar, Outlook Calendar, Gmail, Todoist and Notion individually.</p>
+<p>Widget controls now sit beside the title, leaving more room for your next meeting, a song title or a live reading.</p>
+<a class="guide" href="/docs/#connected">Explore the seven widgets <ArrowRight size={17}/></a></div>
+<a href="/docs/#connected"><img style="width:100%;border-radius:16px" src="/docs/kanban-board.png" loading="lazy" alt="Kanban board with tasks in To Do, Doing and Done"/></a>
+</section>
 <section id="everyday" class="wrap block">
-<b><a href={repo+'/releases/tag/v1.4.0'}>New in v1.4.0 · Everyday Essentials <ArrowUpRight size={15}/></a></b>
-<h2>Eight new widgets for your desktop.</h2>
+<b><a href={repo+'/releases/tag/v1.4.0'}>v1.4.0 · Everyday Essentials <ArrowUpRight size={15}/></a></b>
+<h2>Eight everyday widgets for your desktop.</h2>
 <p>Open the widget gallery and choose <strong>Everyday</strong>. Select a screenshot below to enlarge it.</p>
 <div class="daily-grid">
 {everyday.map(([id,name,detail])=><div>
@@ -113,7 +123,7 @@ const description='Build a Windows 11 dashboard with 50 widgets for hourly weath
 <div class="grid">{features.map(([Icon,title,body])=><article><Icon size={26}/><h3>{title}</h3><p>{body}</p></article>)}</div>
 </section>
 <section id="layouts" class="wrap block">
-<b>Widget gallery</b><h2>Explore all 50 widgets.</h2>
+<b>Widget gallery</b><h2>Explore all 57 widgets.</h2>
 <div class="tour">
 <div>{tour.map(([src,title,body],i)=><button data-shot={'/docs/'+src+'.png'} aria-pressed={i===0}><strong>{title}</strong><span>{body}</span></button>)}
 <a href="/docs/#gallery">Read the widget guide <ArrowRight size={16}/></a></div>

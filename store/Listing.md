@@ -8,21 +8,21 @@ Build a Windows dashboard with a clock, weather, prayer times, music controls, a
 
 Give your second screen a job, or keep a compact clock on your main desktop. Rozora brings the parts of your day you want to see into one Windows 11 dashboard.
 
-Pick a city and display, then choose from 50 widgets. Start with a column layout or drag and resize individual cards. Give the forecast more room, keep your focus timer beside your music, or hide everything except the clock. Adjust colors and opacity to let your wallpaper show through.
+Pick a city and display, then choose from 57 widgets. Start with a column layout or drag and resize individual cards. Give the forecast more room, keep your focus timer beside your music, or hide everything except the clock. Adjust colors and opacity to let your wallpaper show through.
 
 See local time, a seven-day forecast and daily prayer times. Start a 25-minute focus session or follow your day’s progress. Optional widgets show active screen time, priority Outlook messages and usage limits from supported AI apps.
 
-No Rozora account is required. Weather and prayer times need internet access. Spotify controls require an active desktop session. Outlook requires a Microsoft account and separate Microsoft Graph PowerShell setup. AI cards depend on compatible local reports from Codex, Claude or Grok Bot. Available limits and reset times vary. Screen time, mail and AI readers start off. Screenshots use sample data.
+No Rozora account is required. Weather and prayer times need internet access. Spotify controls require an active desktop session. Priority Outlook mail requires a Microsoft account and separate Microsoft Graph PowerShell setup. AI cards depend on compatible local reports from Codex, Claude or Grok Bot. Available limits and reset times vary. Screen time, mail and AI readers start off. Screenshots use sample data.
 
 Use the searchable gallery to add tasks, world clocks, system graphs, network speed tests, photo frames and mini games. Connected widgets need internet access. Speed tests can transfer hundreds of MB.
 
-## What’s new in v1.4.0 Everyday Essentials
+## What’s new in v1.5.0 Connected Productivity
 
-Eight optional widgets bring the gallery to 50. Switch media sources, adjust app volume and supported devices, check air quality and hourly weather, rank processes by CPU or memory, calculate and convert units, and search apps, files or the web. Open Settings → Widgets → Browse widget gallery → Everyday.
+Open Settings → Widgets → Browse widget gallery → Connected. Plan projects on a local Kanban board and review meetings and deadlines in Unified agenda. Optional Google Calendar, Outlook Calendar and Gmail connections require a desktop app registration. Todoist and Notion require provider tokens. All seven widgets start disabled. Compact icon controls leave more space for readings, and Azan times shows a countdown to the next prayer today.
 
 ## Features
 
-- Search 50 widgets, choose a layout preset or drag and resize individual cards.
+- Search 57 widgets, choose a layout preset or drag and resize individual cards.
 - Choose a city for local time, seven-day weather and prayer times.
 - Use a dedicated monitor or switch to a smaller clock.
 - Set card colors and control background, card and text opacity.

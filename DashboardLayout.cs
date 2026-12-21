@@ -117,7 +117,8 @@ partial class Clock {
                 double height=w*box.Height/box.Width;
                 if(IsCopy(c))SizeCopy(c,box,w,height);
                 else if(SeparateCenter && c<=Card.Azan)FitSingle(c,box,w,height);
-                else if(c!=Card.Clock && c!=Card.Focus)FitCompact(c,box,w,height);
+                else if(c==Card.Focus)CompactFocus(box,w/height);
+                else if(c!=Card.Clock)FitCompact(c,box,w,height);
                 double scale=Math.Min(w/box.Width,height/box.Height);
                 double x=start+(width-w)/2;
                 panel.Width=w;panel.Height=height;

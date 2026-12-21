@@ -8,14 +8,15 @@ using Forms=System.Windows.Forms;
 partial class Clock {
     enum Card { Clock, Spotify, Activity, Outlook, Focus, Codex, Claude, Grok, Day, Weather, Azan,
         SystemStats, Network, World, Launcher, Battery, Currency, Storage, Clips, Tasks, Agenda, Notes, Habits, Countdown, GitHub, Breaks, Work, Photos, Sports, Spectrum, Ambient, News, Watch, Discovery, Games, Pulse, Health, Garden, Meeting, Memories, Sky, Cricket,
-        MediaPlayer, Mixer, QuickControls, Calculator, AirQuality, Hourly, Processes, Search }
+        MediaPlayer, Mixer, QuickControls, Calculator, AirQuality, Hourly, Processes, Search,
+        GoogleCalendar, OutlookCalendar, Gmail, Unified, Kanban, Todoist, Notion }
     static readonly string[] cardNames=new[]{"Clock, weather and Azan","Spotify","Screen time","Outlook",
         "Focus timer","Codex","Claude","Grok Bot","Day progress","Weather and forecast","Azan times"}.Concat(Extras.Select(x=>x.title)).ToArray();
     FrameworkElement backdrop, cardFills, foregroundLayer;
     Canvas cardLayer;
     Card currentCard;
     bool lightInkPalette;
-    string dashboardColor { get { return opt.light?"#E8F0F6":"#0A1421"; } }
+    string dashboardColor { get { return opt.light?"#E8F0F6":"#0B1220"; } }
     static bool ValidColor(string value){
         return value!=null && System.Text.RegularExpressions.Regex.IsMatch(value,"^#[0-9a-fA-F]{6}$");
     }
@@ -51,7 +52,8 @@ partial class Clock {
     void Surface(int x,int y,int w,int h,Brush brush,int radius=26){
         var fill=FillFor(currentCard);
         var panel=new Border{Width=w,Height=h,CornerRadius=new CornerRadius(radius),
-            Tag=currentCard,Background=fill==null?brush:Paint(fill)};
+            Tag=currentCard,Background=fill!=null?Paint(fill):brush is LinearGradientBrush?brush:WidgetFill,
+            BorderThickness=new Thickness(1.2),BorderBrush=Paint(lightInkPalette?"#15152E49":"#1AFFFFFF")};
         Canvas.SetLeft(panel,x); Canvas.SetTop(panel,y);
         cardLayer.Children.Add(panel);
     }

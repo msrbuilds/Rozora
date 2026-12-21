@@ -116,10 +116,11 @@ partial class Clock {
         Controls(buttons.ToArray());
     }
     static void ForecastLayout(Grid[] rows,Border[] bars,double x,double y,double width,double height){
-        TypeRow(rows[0],x,y,width,height*.35,29);
-        TypeRow(rows[1],x,y+height*.35,width,height*.27,21);
+        double info=Math.Min(height*.62,112);
+        TypeRow(rows[0],x,y,width,info*.58,32,TextAlignment.Left);
+        TypeRow(rows[1],x,y+info*.58,width,info*.42,22,TextAlignment.Left);
         foreach(var b in bars){
-            double bh=b.Height/52*height*.34;
+            double bh=b.Height/52*(height-info)*.88;
             Place(b,x+(Canvas.GetLeft(b)-30)*width/504,y+height-bh,width/32,bh);
         }
     }
