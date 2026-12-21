@@ -33,21 +33,7 @@ partial class Clock {
                 }
             }finally{face=old;BeginCard(previous);}
         }else if(card==Card.Focus){
-            if(w<800){
-                CompactFocus(widget,aspect);
-                widget.Width=widget.Height*aspect;
-                var fields=widget.Children.OfType<Grid>().ToArray();
-                foreach(var field in fields)field.Width=widget.Width;
-                var buttons=widget.Children.OfType<Button>().ToArray();
-                double span=widget.Width-40;
-                for(int i=0;i<3;i++)FitButton(buttons[i],20+i*span*.3,widget.Height-49,span*(i==2?.4:.3)-6,38,18);
-            }else{
-                var rows=widget.Children.OfType<Grid>().ToArray();
-                TypeRow(rows[0],14,6,w*.40-28,45,28);
-                TypeRow(rows[1],14,47,w*.40-28,119,88);
-                TypeRow(rows[2],14,168,w*.40-28,46,27);
-                ActionStrip(widget.Children.OfType<Button>().ToArray(),w*.42,w*.56,75,74,31);
-            }
+            CompactFocus(widget,aspect);
         }else{
             CompactOriginal(card,widget);
             ExpandColumns(widget,card);
@@ -62,7 +48,9 @@ partial class Clock {
         foreach(FrameworkElement e in body.Children){
             if(e.Visibility==Visibility.Collapsed)continue;
             double x=Canvas.GetLeft(e);
-            if(e is Canvas){
+            if(e is Button && e.Width==e.Height && !(card==Card.Games && x<224)){
+                Canvas.SetLeft(e,x+body.Width-556);
+            }else if(e is Canvas){
                 var m=e.RenderTransform.Value;
                 if(card==Card.Spectrum){m.M11*=k;m.OffsetX*=k;}
                 else m.OffsetX+=100*(k-1);
@@ -78,7 +66,7 @@ partial class Clock {
             }
         }
     }
-    static void ActionStrip(Button[] buttons,double left,double width,double top,double height,double font,bool compact=false){
+    static void ActionStrip(Button[] buttons,double left,double width,double top,double height,double font){
         if(buttons.Length==0)return;
         double gap=10,available=width-gap*(buttons.Length-1);
         // Use actual glyph widths, including the icon font and semibold text.
@@ -93,7 +81,7 @@ partial class Clock {
         double sum=preferred.Sum();
         double spare=Math.Max(0,available-sum)/buttons.Length;
         for(int i=0;i<buttons.Length;i++){
-            double cell=sum>available?preferred[i]*available/sum:preferred[i]+(compact&&sum<available*.55?Math.Min(spare,height*.85):spare);
+            double cell=sum>available?preferred[i]*available/sum:preferred[i]+spare;
             FitButton(buttons[i],left,top,cell,height,font);
             left+=cell+gap;
         }
@@ -111,12 +99,9 @@ partial class Clock {
         if(card==Card.Spotify){
             foreach(var art in graphics)Place(art,22,65,136,136);
             TypeRow(rows[2],22,65,136,136,66);
-            double start=Math.Max(450,w*.57);
-            TypeRow(rows[3],180,68,start-200,65,38,TextAlignment.Left);
-            TypeRow(rows[4],180,130,start-200,57,29,TextAlignment.Left);
-            double part=(w-start-20)*.17;
-            for(int i=0;i<3;i++)FitButton(buttons[i],start+i*part,100,part-8,60,28);
-            FitButton(buttons[3],start+3*part,100,w-start-3*part-20,60,27);
+            ActionHeader(rows[0],buttons,w,10,48,30);
+            TypeRow(rows[3],180,68,w*.44,130,38,TextAlignment.Left);
+            TypeRow(rows[4],w*.63,68,w*.37-24,130,29,TextAlignment.Right);
         }else if(card==Card.Activity){
             double group=w*.22;
             for(int i=0;i<2;i++){
@@ -132,11 +117,10 @@ partial class Clock {
             TypeRow(rows[4],w*.27,64,w*.32,80,30);
             foreach(var bar in graphics)Canvas.SetTop(bar,171);
         }else if(card==Card.Outlook){
-            var inline=buttons.Where(b=>Canvas.GetTop(b)<170).ToArray();
+            var inline=buttons.Where(b=>System.Windows.Automation.AutomationProperties.GetName(b)=="Open in Outlook").ToArray();
             var actions=buttons.Except(inline).ToArray();
-            double right=Math.Min(w*.62,620);
             rows[1].Visibility=Visibility.Collapsed;
-            ActionStrip(actions,w-right-18,right,10,52,26);
+            ActionHeader(rows[0],actions,w,10,48,29);
             if(inline.Length==0){
                 TypeRow(rows[3],24,76,w*.54-24,126,31,TextAlignment.Left);
                 TypeRow(rows[4],w*.54,76,w*.46-24,126,25,TextAlignment.Right);
@@ -146,13 +130,13 @@ partial class Clock {
                     double x=14+i*cell;
                     TypeRow(rows[i*2+3],x+8,76,cell-70,50,28,TextAlignment.Left);
                     TypeRow(rows[i*2+4],x+8,128,cell-16,66,27,TextAlignment.Left);
-                    FitButton(inline[i],x+cell-58,76,48,45,25);
+                    IconButton(inline[i],x+cell-58,76,42,HeaderTone(rows[0]));
                 }
             }
         }else{
-            // Keep the report and link at opposite ends of the footer.
             TypeRow(rows.Last(),24,165,w*.55,50,25,TextAlignment.Left);
-            FitButton(buttons[0],w-230,165,206,50,27);
+            TypeRow(rows[1],w*.62,8,w*.38-88,44,24,TextAlignment.Right);
+            Toolbar(buttons,w-24,8,44,CardText(rows[1]).Foreground);
             if(graphics.Length==0){
                 TypeRow(rows[2],24,60,w*.48-24,92,31,TextAlignment.Left);
                 TypeRow(rows[3],w*.48,60,w*.52-24,92,26,TextAlignment.Right);
@@ -168,7 +152,7 @@ partial class Clock {
             if(!pair && rows.Length==6)TypeRow(rows[4],w*.28,58,w*.44,65,26);
             foreach(var bar in graphics){
                 int column=pair && Canvas.GetTop(bar)>115?1:0;
-                Place(bar,24+column*(cell+32),131,cell*bar.Width/(w*520/556),14);
+                Place(bar,24+column*(cell+32),131,cell*bar.Width/(w*508/556),14);
             }
         }
     }
@@ -191,15 +175,11 @@ partial class Clock {
                 double split=w*.69;
                 TypeRow(info[0],240,29,split-252,65,38);
                 TypeRow(info[1],240,97,split-252,104,w<1000?23:27);
-                for(int i=0;i<options.Length;i++)FitButton(options[i],split,46+i*76,w-split-26,58,28);
+                Toolbar(options,w-24,86,50,HeaderTone(title));
             }
             return;
         }
-        double actionWidth=Math.Min(span*.56,buttons.Length*184);
-        TypeRow(title,24,12,span-actionWidth-12,50,30,TextAlignment.Left);
-        if(buttons.Length>0){
-            ActionStrip(buttons,w-22-actionWidth,actionWidth,11,50,25);
-        }
+        ActionHeader(title,card==Card.Clips?controls:buttons,w,12,48,30);
         const double y=82,height=128;
         if(card==Card.Network){
             double group=span*.35;
@@ -283,10 +263,8 @@ partial class Clock {
             return;
         }
         if(card==Card.Clips){
-            double right=Math.Min(span*.46,470);
-            ActionStrip(inline,w-right-22,right,114,62,27);
-            TypeRow(rows[0],22,84,span-right-20,68,33,TextAlignment.Left);
-            TypeRow(rows[1],22,152,span-right-20,55,27,TextAlignment.Left);
+            TypeRow(rows[0],22,84,span*.63,116,33,TextAlignment.Left);
+            TypeRow(rows[1],22+span*.64,84,span*.36,116,27,TextAlignment.Right);
             return;
         }
         if(card==Card.Photos || card==Card.Memories){

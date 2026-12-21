@@ -254,7 +254,8 @@ partial class Clock {
         foreach(var card in new[]{Card.Codex,Card.Claude,Card.Grok}){
             var canvas=board.Children.OfType<Canvas>().Single(x=>Equals(x.Tag,card));
             var link=canvas.Children.OfType<Button>().Single();
-            Require(link.Background==System.Windows.Media.Brushes.Transparent && link.Content is TextBlock && link.Focusable,"Text link "+card);
+            link.ApplyTemplate();
+            Require(link.Template.FindName("Frame",link) is Border && link.Focusable && link.ToolTip!=null && Canvas.GetTop(link)<60,"Usage toolbar "+card);
             board.Children.Remove(canvas);canvas.RenderTransform=System.Windows.Media.Transform.Identity;
             stack.Children.Add(new Border{Child=canvas,Background=WidgetFill,CornerRadius=new CornerRadius(26),Margin=new Thickness(8)});
         }
@@ -280,13 +281,10 @@ partial class Clock {
                 view.Measure(size);view.Arrange(new Rect(size));view.UpdateLayout();
                 var buttons=widget.Children.OfType<Button>().ToArray();
                 var rows=widget.Children.OfType<Grid>().ToArray();
-                Require(rows.Length==3 && rows.All(row=>((TextBlock)row.Children[0]).TextAlignment==TextAlignment.Center && Canvas.GetLeft(row)+row.Width/2==widget.Width/2),"Centered timer text");
-                Require(Math.Abs(Canvas.GetLeft(buttons[0])+Canvas.GetLeft(buttons[2])+buttons[2].Width-widget.Width)<.01,"Centered timer controls");
-                Require(Canvas.GetTop(rows[2])+rows[2].Height<Canvas.GetTop(buttons[0]),"Timer text clears controls");
+                Require(rows.Length==3 && rows.Skip(1).All(row=>CardText(row).TextAlignment==TextAlignment.Center && Canvas.GetLeft(row)+row.Width/2==widget.Width/2),"Centered timer reading");
+                Require(Canvas.GetLeft(rows[0])+rows[0].Width<=Canvas.GetLeft(buttons[0]),"Timer title clears controls");
                 foreach(var b in buttons){
-                    var label=new TextBlock{Text=(string)b.Content,FontFamily=b.FontFamily,FontSize=b.FontSize,FontWeight=b.FontWeight};
-                    label.Measure(new Size(double.PositiveInfinity,double.PositiveInfinity));
-                    Require(label.DesiredSize.Width+8<=b.Width && label.DesiredSize.Height<=b.Height,"Timer label fits "+b.Content);
+                    Require(Canvas.GetTop(b)+b.Height<=Canvas.GetTop(rows[1]) && b.Width==b.Height && b.ToolTip!=null,"Timer toolbar "+b.Content);
                 }
                 var bitmap=new RenderTargetBitmap((int)size.Width,(int)size.Height,96,96,System.Windows.Media.PixelFormats.Pbgra32);
                 bitmap.Render(view);
@@ -399,6 +397,8 @@ partial class Clock {
         var board=(Canvas)((Viewbox)foregroundLayer).Child;
         var card=board.Children.OfType<Canvas>().Single(x=>Equals(x.Tag,Card.Azan));
         var names=card.Children.OfType<Grid>().Where(g=>prayers.Contains(CardText(g).Text)).ToArray();
+        int next=Array.FindIndex(times,t=>t>Now);
+        if(next>=0)Require(card.Children.OfType<Grid>().Any(g=>CardText(g).Text.StartsWith(prayers[next]+" in ")),"Next prayer countdown");
         Require(names.Length==5 && card.Width*((System.Windows.Media.ScaleTransform)card.RenderTransform).ScaleX>1250,"Wide prayer card fills slot");
         Require(Canvas.GetLeft(names.First())<card.Width*.04 && Canvas.GetLeft(names.Last())+names.Last().Width>card.Width*.96,"Prayers span both edges");
         board.Children.Remove(card);card.RenderTransform=System.Windows.Media.Transform.Identity;
@@ -669,10 +669,21 @@ partial class Clock {
                 opt.added=c>Card.Azan?new[]{c.ToString()}:new string[0];
                 opt.hidden=widgetIds.Where(x=>x!=c.ToString()).ToArray();
                 opt.positions[c.ToString()]=new[]{0d,0d,size.Width,size.Height};
+                if(c==Card.Spotify && (size.Width==366 || size.Width==1256)){
+                    cover=new BitmapImage();
+                    cover.BeginInit();cover.CacheOption=BitmapCacheOption.OnLoad;
+                    cover.StreamSource=new MemoryStream(Convert.FromBase64String("R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw=="));
+                    cover.EndInit();
+                }
                 Draw(Now);
                 RefreshExtras();
                 var board=(Canvas)((Viewbox)foregroundLayer).Child;
                 var card=board.Children.OfType<Canvas>().Single(x=>Equals(x.Tag,c));
+                if(c==Card.Spotify && cover!=null){
+                    var visible=card.Children.OfType<Grid>().Where(g=>g.Visibility==Visibility.Visible).Select(g=>CardText(g).Text);
+                    Require(visible.SequenceEqual(new[]{"Spotify",song,artist}),"Spotify cover keeps title and artist visible");
+                    cover=null;
+                }
                 var body=c>Card.Azan?surfaces[c]:card;
                 if(c>Card.Azan)Require(body.Tag is Card && body.Height==card.Height,"Keep compact layout after refresh "+c);
                 if(c>Card.Azan && c!=Card.Agenda && c!=Card.Games){
@@ -711,9 +722,14 @@ partial class Clock {
                 foreach(var b in controls){
                     var r=new Rect(Canvas.GetLeft(b),Canvas.GetTop(b),b.Width,b.Height);
                     Require(r.Left>=0 && r.Top>=0 && r.Right<=body.Width+.001 && r.Bottom<=body.Height+.001,"Bounds "+c+" "+r);
-                    var caption=b.Content as TextBlock??new TextBlock{Text=(string)b.Content,FontFamily=b.FontFamily,FontWeight=b.FontWeight,FontSize=b.FontSize};
-                    caption.Measure(new Size(double.PositiveInfinity,double.PositiveInfinity));
-                    Require(caption.DesiredSize.Width<=r.Width+.1 && caption.DesiredSize.Height<=r.Height+.1,"Label fits "+c+" "+caption.Text);
+                    if((c==Card.Launcher && b.Tag!=FooterAction) || (c==Card.Games && (String.IsNullOrEmpty((string)b.Content) || Char.IsDigit(((string)b.Content)[0])))){
+                        var caption=new TextBlock{Text=(string)b.Content,FontFamily=b.FontFamily,FontWeight=b.FontWeight,FontSize=b.FontSize};
+                        caption.Measure(new Size(double.PositiveInfinity,double.PositiveInfinity));
+                        Require(caption.DesiredSize.Width<=r.Width+.1 && caption.DesiredSize.Height<=r.Height+.1,"Label fits "+c+" "+caption.Text);
+                    }else{
+                        b.ApplyTemplate();
+                        Require(b.Template.FindName("Frame",b) is Border && b.Width==b.Height && b.Width<=52 && b.ToolTip!=null && !String.IsNullOrEmpty(System.Windows.Automation.AutomationProperties.GetName(b)),"Accessible action icon "+c+" "+b.Content+" "+size);
+                    }
                     Require(!controls.Any(other=>other!=b && Overlap(r,new Rect(Canvas.GetLeft(other),Canvas.GetTop(other),other.Width,other.Height))),"Action overlap "+c);
                 }
                 board.Children.Remove(card);card.RenderTransform=System.Windows.Media.Transform.Identity;

@@ -10,6 +10,7 @@ partial class Clock {
     // Draw on a 24-unit grid. The same stroke and inset are used at every scale.
     static string Symbol(Card c){
         switch(c){
+            case Card.Azan:return "M20 15A9 9 0 0 1 9 3A9.5 9.5 0 1 0 20 15Z M17 3V9 M14 6H20";
             case Card.SystemStats:return "M4 18V11 M10 18V5 M16 18V8 M22 18V3";
             case Card.Network:return "M2 8Q12 -1 22 8 M5 12Q12 5 19 12 M8 16Q12 12 16 16 M12 20V19";
             case Card.Spotify:case Card.Ambient:return "M9 17V6L20 3V14 M9 17A3.5 3 0 1 1 2 17A3.5 3 0 1 1 9 17 M20 14A3.5 3 0 1 1 13 14A3.5 3 0 1 1 20 14";
@@ -79,6 +80,109 @@ partial class Clock {
         badge.Width=badge.Height=side;badge.Padding=new Thickness(side*.17);
         badge.CornerRadius=new CornerRadius(side*.30);
         CardText(header).Margin=new Thickness(side+12,0,0,0);
+    }
+    static readonly FontFamily actionFont=new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets");
+    static string ActionGlyph(string label){
+        switch(label){
+            case "Refresh":case "Refresh daylight":case "Checking…":return "\uE72C";
+            case "Start":case "Play":case "Start visualizer":return "\uE768";
+            case "Pause":return "\uE769";
+            case "Stop":case "Stop session":case "Stop visualizer":case "Stop sync":return "\uE71A";
+            case "Reset":case "Restart":case "Undo":return "\uE7A7";
+            case "5 min break":return "\uE916";
+            case "25 min focus":case "Interval":case "24 hours":return "\uE917";
+            case "Edit":case "Edit note":case "Edit shortcuts":case "Edit agenda":case "Edit events":return "\uE70F";
+            case "New puzzle":case "Add items":return "\uE710";
+            case "Next":case "Next sound":return "\uE76C";
+            case "Prev":return "\uE76B";
+            case "View":case "Watchlist":case "Projects":case "Top 3":case "Open board":return "\uE8FD";
+            case "Connect":case "Reconnect":case "Connect Outlook":return "\uE77B";
+            case "Cancel":return "\uE711";
+            case "Clear":case "Stop & clear":return "\uE74D";
+            case "Start capture":return "\uE7C8";
+            case "Done":return "\uE73E";
+            case "Copy":return "\uE8C8";
+            case "Pin locally":return "\uE718";
+            case "Unpin":return "\uE77A";
+            case "Source":case "Display":return "\uE7F4";
+            case "Mute":return "\uE74F";
+            case "Unmute":return "\uE767";
+            case "Alerts":return "\uEA8F";
+            case "Choose folder":case "Folder":case "Files":return "\uE8B7";
+            case "Apps":case "Sliding tiles":case "Mini Sudoku":return "\uECA5";
+            case "Web":case "Time zones":return "\uE774";
+            case "City":case "Main city":return "\uE707";
+            case "By CPU":case "By RAM":case "Cricket":case "Football":case "Convert":return "\uE8AB";
+            case "Adjust":case "Mix":return "\uE9E9";
+            case "Calculate":return "\uE8EF";
+            case "Reveal":return "\uE7B3";
+            case "Question":return "\uE897";
+            case "Check latency":return "\uE701";
+            case "Speed test":return "\uE9D9";
+            case "Pakistan ↗":return "\uE787";
+            case "Join ↗":return "\uE714";
+            case "View usage ↗":return "\uE9D2";
+            case "Open Spotify":return "\uE8D6";
+            default:return label.Length==1 && label[0]>=0xE000?label:"\uE8A7";
+        }
+    }
+    // Keep the original command, keyboard binding and automation name. Only the visual changes.
+    static void IconButton(Button b,double x,double y,double side,Brush color){
+        string label=b.Content is TextBlock?((TextBlock)b.Content).Text:(string)b.Content;
+        string name=System.Windows.Automation.AutomationProperties.GetName(b);
+        if(String.IsNullOrEmpty(name))name=label;
+        if(label=="By CPU")name="Sorted by CPU. Switch to RAM";
+        if(label=="By RAM")name="Sorted by RAM. Switch to CPU";
+        if(label=="Source")name="Switch media source";
+        if(label=="5 min break" || label=="25 min focus")name="Switch to "+label;
+        System.Windows.Automation.AutomationProperties.SetName(b,name);
+        var hint=b.ToolTip as string;
+        if(!String.IsNullOrEmpty(hint) && hint!=name && !hint.StartsWith(name+"\n"))name+="\n"+hint;
+        b.ToolTip=name;
+        ToolTipService.SetInitialShowDelay(b,250);
+        ToolTipService.SetShowOnDisabled(b,true);
+        Place(b,x,y,side,side);
+        b.Padding=new Thickness(0);
+        b.Background=Brushes.Transparent;
+        b.Foreground=color;
+        var frame=new FrameworkElementFactory(typeof(Border));
+        frame.Name="Frame";
+        frame.SetValue(Border.CornerRadiusProperty,new CornerRadius(side*.32));
+        var wash=color.Clone();wash.Opacity=.09;
+        frame.SetValue(Border.BackgroundProperty,wash);
+        var glyph=new FrameworkElementFactory(typeof(TextBlock));
+        glyph.SetValue(TextBlock.TextProperty,ActionGlyph(label));
+        glyph.SetValue(TextBlock.FontFamilyProperty,actionFont);
+        glyph.SetValue(TextBlock.FontWeightProperty,FontWeights.Normal);
+        glyph.SetValue(TextBlock.FontSizeProperty,side*.54);
+        glyph.SetValue(FrameworkElement.HorizontalAlignmentProperty,HorizontalAlignment.Center);
+        glyph.SetValue(FrameworkElement.VerticalAlignmentProperty,VerticalAlignment.Center);
+        frame.AppendChild(glyph);
+        var template=new ControlTemplate(typeof(Button)){VisualTree=frame};
+        foreach(var prop in new[]{UIElement.IsMouseOverProperty,UIElement.IsKeyboardFocusedProperty,Button.IsPressedProperty}){
+            var highlight=color.Clone();highlight.Opacity=prop==Button.IsPressedProperty?.36:.21;
+            var trigger=new Trigger{Property=prop,Value=true};
+            trigger.Setters.Add(new Setter(Border.BackgroundProperty,highlight,"Frame"));
+            template.Triggers.Add(trigger);
+        }
+        b.Template=template;
+    }
+    static double Toolbar(Button[] buttons,double right,double y,double side,Brush color){
+        for(int i=buttons.Length-1;i>=0;i--){
+            right-=side;
+            IconButton(buttons[i],right,y,side,color);
+            right-=8;
+        }
+        return right;
+    }
+    static Brush HeaderTone(Grid title){
+        var badge=title.Children.OfType<Border>().FirstOrDefault();
+        if(badge==null)return CardText(title).Foreground;
+        var hue=badge.Background.Clone();hue.Opacity=1;return hue;
+    }
+    static void ActionHeader(Grid title,Button[] buttons,double width,double pad,double height,double font){
+        double end=Toolbar(buttons,width-24,pad,height,HeaderTone(title));
+        TypeRow(title,24,pad,end-28,height,font,TextAlignment.Left);
     }
     static Brush SurfaceBrush(bool light){
         var fill=new LinearGradientBrush(ColorOf(light?"#FFFFFF":"#1C293C"),ColorOf(light?"#F5F8FC":"#111D2E"),68);

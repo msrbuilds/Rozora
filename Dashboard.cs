@@ -152,7 +152,9 @@ partial class Clock {
         TitleCard(42,137,339,"Spotify",playing?"PLAYING":connected?"PAUSED":"PLAYER",green);
         Box(74,228,108,108,tile,17);
         if(cover!=null) Put(new Border{Width=108,Height=108,CornerRadius=new CornerRadius(17),Background=new ImageBrush(cover){Stretch=Stretch.UniformToFill}},74,228);
-        else Label("♫",74,228,108,108,57,green,true,true);
+        // Keep the artwork slot in the same position when a cover arrives asynchronously.
+        var fallback=Label("♫",74,228,108,108,57,green,true,true);
+        if(cover!=null)fallback.Visibility=Visibility.Collapsed;
         Txt(song,203,234,367,52,29,ink,true).ToolTip=song;
         Txt(artist,203,286,367,42,23,muted);
         ActionButton("\uE892",74,373,70,64,()=>Player("prev"),null,"Previous track",true);

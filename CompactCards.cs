@@ -73,10 +73,6 @@ partial class Clock {
             SetActionTemplate(b);
         }
     }
-    static void Actions(Button[] buttons,double bottom,double height,double font){
-        if(buttons.Length==0)return;
-        ActionStrip(buttons,24,508,bottom-height,height,font,true);
-    }
     static void DayRing(Grid value,Brush track,Brush color){
         var group=new DrawingGroup();
         double angle=(int)value.Tag*Math.PI/50;
@@ -103,8 +99,15 @@ partial class Clock {
         TypeRow(rows[1],342,pad,190,header,21,TextAlignment.Right);
         double top=header+pad+5,foot=Limit(h*.15,40,50);
         double space=h-top-foot-8;
+        if(card==Card.Spotify || card==Card.Outlook){
+            var commands=card==Card.Spotify?buttons:buttons.Where(b=>Canvas.GetTop(b)>=380).ToArray();
+            rows[1].Visibility=Visibility.Collapsed;
+            rows[0].ToolTip=CardText(rows[1]).Text;
+            ActionHeader(rows[0],commands,556,pad,44,27);
+            top=pad+52;space=h-top-pad;
+        }
         if(card==Card.Spotify){
-            double art=Math.Min(158,space-38);
+            double art=Math.Min(162,space-10);
             double y=top+(space-art)/2-4;
             foreach(var shape in shapes)Place(shape,20,y,art,art);
             TypeRow(rows[2],20,y,art,art,art*.53);
@@ -113,9 +116,6 @@ partial class Clock {
             double line=Math.Min(68,space*.46);
             TypeRow(rows[3],x,top+space/2-line-4,538-x,line,37,TextAlignment.Left);
             TypeRow(rows[4],x,top+space/2-4,538-x,line,29,TextAlignment.Left);
-            double size=Limit(foot,44,60);
-            for(int i=0;i<3;i++)FitButton(buttons[i],24+i*87,h-size-pad,74,size,30);
-            FitButton(buttons[3],289,h-size-pad,243,size,28);
         }else if(card==Card.Activity){
             double mid=top+(h-top)*.55;
             for(int i=0;i<2;i++){
@@ -143,10 +143,10 @@ partial class Clock {
             foreach(var bar in shapes)Place(bar,18,top+space*.82,bar.Width*520/492,13);
             TypeRow(rows[4],16,h-foot-6,524,foot,27);
         }else if(card==Card.Outlook){
-            var links=buttons.Where(b=>Canvas.GetTop(b)<380).ToArray();
+            var links=buttons.Where(b=>System.Windows.Automation.AutomationProperties.GetName(b)=="Open in Outlook").ToArray();
             rows[2].Visibility=Visibility.Collapsed;
             rows[0].ToolTip=CardText(rows[2]).Text;
-            double area=space-pad;
+            double area=space;
             if(links.Length==0){
                 TypeRow(rows[3],24,top,508,area*.56,33,TextAlignment.Left);
                 TypeRow(rows[4],24,top+area*.56,508,area*.44,24,TextAlignment.Left);
@@ -162,10 +162,10 @@ partial class Clock {
                         TypeRow(sender,24,y,452,row*.47,25,TextAlignment.Left);
                         TypeRow(subject,24,y+row*.47,452,row*.5,26,TextAlignment.Left);
                     }
-                    FitButton(links[i],484,y+(row-Math.Min(row-3,46))/2,48,Math.Min(row-3,46),25);
+                    double side=Math.Min(row-4,42);
+                    IconButton(links[i],532-side,y+(row-side)/2,side,CardText(sender).Foreground);
                 }
             }
-            Actions(buttons.Skip(links.Length).ToArray(),h-pad,foot,26);
         }else{
             // Each limit row has a value, optional reset countdown and meter.
             bool single=card==Card.Grok || rows.Length==5 && shapes.Length>0;
@@ -189,7 +189,8 @@ partial class Clock {
                 Place(bar,24,y+rowHeight*(stacked?.82:.76),bar.Width*508/492,Limit(rowHeight*.16,8,13));
             }
             TypeRow(rows.Last(),24,h-foot-pad,316,foot,23,TextAlignment.Left);
-            FitButton(buttons[0],341,h-foot-pad,191,foot,25);
+            TypeRow(rows[1],310,pad,166,header,21,TextAlignment.Right);
+            Toolbar(buttons,532,pad,42,CardText(rows[1]).Foreground);
         }
     }
     bool CompactCenter(DateTime now){
@@ -329,23 +330,14 @@ partial class Clock {
         var title=(Grid)body.Children[0];
         var content=body.Children.Cast<FrameworkElement>().Skip(1).ToArray();
         var footer=content.OfType<Button>().Where(b=>b.Tag==FooterAction).ToArray();
-        double head=Limit(.15*h,38,48),button=Limit(h*.15,40,50);
-        double pad=Limit(.06*h,12,26);
-        double top=head+pad+5,bottom=h-(footer.Length>0?button+pad+6:pad);
-        double space=bottom-top;
-        TypeRow(title,24,pad,508,head,26,TextAlignment.Left);
+        double head=Limit(.15*h,44,48),pad=Limit(.06*h,12,26);
+        double top=head+pad+9,bottom=h-pad,space=bottom-top;
         if(card==Card.Agenda){CompactAgenda(body,content,title);return;}
         if(card==Card.Games){CompactGame(body,content,title);return;}
-        // A single utility action can share the header, reclaiming a whole row.
-        if(footer.Length==1 && (card==Card.Storage||card==Card.Battery||card==Card.Notes||card==Card.Kanban||card==Card.Launcher||card==Card.World||card==Card.Spectrum)){
-            TypeRow(title,24,pad,330,head,26,TextAlignment.Left);
-            FitButton(footer[0],362,pad,170,head,23);
-            bottom=h-pad;space=bottom-top;
-        }else Actions(footer,h-pad,button,Limit(button*.55,23,26));
+        var actions=card==Card.Clips?content.OfType<Button>().ToArray():footer;
+        ActionHeader(title,actions,556,pad,head,26);
         var rows=content.OfType<Grid>().ToArray();
-        var hue=CardText(title).Foreground;
-        var badge=title.Children.OfType<Border>().FirstOrDefault();
-        if(badge!=null){hue=badge.Background.Clone();hue.Opacity=1;}
+        var hue=HeaderTone(title);
         if(rows.Any(g=>g.Tag is Metric)){
             MetricRows(card,rows,hue,top,space);return;
         }
@@ -368,13 +360,11 @@ partial class Clock {
                     VerticalAlignment=VerticalAlignment.Center,Foreground=color});
                 lanesGrid.Children.Add(lane);
             }
-            footer[0].ToolTip=CardText(rows[2]).Text;return;
+            return;
         }
         if(card==Card.Countdown && rows.Length==3 && rows[1].Tag is TimeSpan){
             var remaining=(TimeSpan)rows[1].Tag;
             if(remaining.TotalSeconds>0){
-                FitButton(footer[0],384,pad,148,head,22);
-                TypeRow(title,24,pad,346,head,26,TextAlignment.Left);
                 double room=h-pad-top,caption=Math.Min(50,room*.24);
                 TypeRow(rows[0],24,top,508,caption,34,TextAlignment.Left);
                 TypeRow(rows[2],24,h-pad-caption*.78,508,caption*.78,22,TextAlignment.Left);
@@ -520,12 +510,6 @@ partial class Clock {
             for(int i=0;i<inline.Length;i++)FitButton(inline[i],24,start+step*i,508,step-5,27);
             return;
         }
-        if(card==Card.Clips){
-            double bh=Math.Min(button,space*.34);
-            ActionStrip(inline,24,508,bottom-bh,bh,25);
-            if(footer.Length==2)ActionStrip(footer,24,508,h-pad-button,button,25);
-            space-=bh+4;bottom=top+space;
-        }
         var graphics=content.OfType<Border>().ToArray();
         if(card==Card.Health){
             if(Equals(CardText(rows[1]).Tag,true)){
@@ -648,8 +632,7 @@ partial class Clock {
         double line=(gridBottom-head-margin-4)/(weeks+1),cell=gridWidth/7;
         TypeRow(month,inset+5,margin,width-2*inset-200,head,Math.Min(32,head*.66),TextAlignment.Left);
         double size=Math.Min(48,head);
-        for(int i=0;i<2;i++)FitButton(actions[i],width-inset-(2-i)*(size+8),margin,size,size,size*.48);
-        FitButton(actions[2],width-inset-2*(size+8)-85,margin,75,size,24);
+        Toolbar(actions,width-inset,margin,size,CardText(month).Foreground);
         foreach(var e in dates){
             int col=(int)((Canvas.GetLeft(e)-28)/32);
             int row=Canvas.GetTop(e)<130?0:1+(int)((Canvas.GetTop(e)-134)/20);
@@ -702,14 +685,13 @@ partial class Clock {
                 else TypeRow((Grid)e,px,py,e.Width*scale,e.Height*scale,31*scale);
             }else if(e is Button){
                 int n=oldY<250?0:1;
-                if(tall)FitButton((Button)e,14+n*268,h-60,260,48,27);
-                else FitButton((Button)e,x,h-110+n*51,w,43,25);
+                IconButton((Button)e,x+w/2-49+n*54,h-59,44,HeaderTone(title));
             }else if(oldY<120)TypeRow((Grid)e,x,7,w,46,30);
             else if(tall){
                 double space=h-side-120;
                 if(space<35)e.Visibility=Visibility.Collapsed;
                 else TypeRow((Grid)e,x,top+side,w,space,24);
-            }else TypeRow((Grid)e,x,53,w,h-166,23);
+            }else TypeRow((Grid)e,x,53,w,h-119,23);
         }
     }
 }

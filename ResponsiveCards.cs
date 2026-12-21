@@ -44,61 +44,65 @@ partial class Clock {
     }
     void PrayerContent(DateTime now,int width,int height){
         bool list=height>=344;
-        double pad=Math.Min(26,width*.025),head=Math.Min(60,height*.29);
+        double pad=Math.Min(26,width*.03),head=Math.Min(60,height*.29);
         double usable=width-2*pad;
-        Label("Azan times",pad,2,usable*.42,head,26,ink,true);
-        var method=Label(MethodLabel,width-pad-usable*.56,2,usable*.56,head,23,muted);
+        int upcoming=prayerDay==now.Date?Array.FindIndex(times,t=>t>now):-1;
+        bool banner=width>=820;
+        double headingHeight=Math.Min(42,head-10);
+        var title=Txt("Azan times",(int)pad,(int)((head-headingHeight)/2),202,(int)headingHeight,25,ink,true);
+        HeaderIcon((Grid)title.Parent,Card.Azan,accent);
+        double methodWidth=usable*(banner||list?.48:.34);
+        var method=Label(MethodLabel,width-pad-methodWidth,3,methodWidth,head-5,21,muted);
         ((Viewbox)method.Children[0]).HorizontalAlignment=HorizontalAlignment.Right;
         if(prayerDay!=now.Date){
             Label(requesting?"Updating prayer times…":"Prayer times unavailable",pad,head,usable,height-head,28,muted,false,true);
             return;
         }
-        int upcoming=Array.FindIndex(times,t=>t>now);
+        if(upcoming>=0){
+            int minutes=(int)Math.Ceiling((times[upcoming]-now).TotalMinutes);
+            string next=prayers[upcoming]+" in "+(minutes>=60?minutes/60+"h ":"")+minutes%60+"m";
+            title.ToolTip=next;
+            if(banner)Label(next,pad+212,3,usable*.48-212,head-5,22,accent,true);
+            else if(list){
+                Label(next,pad+6,head,usable,34,23,accent,true);
+                head+=40;
+            }else Label(next,pad+193,3,usable-methodWidth-201,head-5,20,accent,true,true);
+        }
         double cell=usable/(list?1:prayers.Length);
-        double row=(height-head-Math.Min(12,height*.06))/(list?prayers.Length:1);
+        double row=(height-head-Math.Min(15,height*.065))/(list?prayers.Length:1);
         for(int i=0;i<prayers.Length;i++){
             double x=pad+(list?0:i*cell),y=head+(list?i*row:0);
             bool active=i==upcoming;
-            if(active)Put(new Border{Width=cell-6,Height=row-2,Background=Paint(accent),Opacity=.14,CornerRadius=new CornerRadius(14)},x+3,y);
-            Label(prayers[i],x,y,list?cell*.46:cell,list?row:!opt.military&&cell<135?row*.36:row*.45,list?31:25,active?accent:muted,true,true);
+            if(active){
+                Put(new Border{Width=cell-6,Height=row-2,Background=Paint(accent),Opacity=.125,CornerRadius=new CornerRadius(15)},x+3,y);
+                if(!list)Put(new Border{Width=cell*.24,Height=4,CornerRadius=new CornerRadius(2),Background=Paint(accent)},x+cell*.38,y+row-6);
+            }else if(!list && i>0 && i-1!=upcoming)Rule((int)x,(int)(y+row*.2),1,(int)(row*.6));
             string time=times[i].ToString(opt.military?"HH:mm":"h:mm tt",CultureInfo.InvariantCulture);
-            if(!list && !opt.military && cell<135){
-                Label(times[i].ToString("h:mm",CultureInfo.InvariantCulture),x+4,y+row*.36,cell-8,row*.34,31,active?accent:ink,true,true).ToolTip=time;
-                Label(times[i].ToString("tt",CultureInfo.InvariantCulture),x,y+row*.70,cell,row*.22,19,active?accent:muted,false,true);
-            }else Label(time,list?x+cell*.46:x+4,list?y:y+row*.42,list?cell*.54:cell-8,list?row:row*.53,list?34:32,active?accent:ink,true,true);
+            if(list){
+                Label(prayers[i],x+22,y,cell*.45,row,27,active?accent:muted,true);
+                var value=Label(time,x+cell*.46,y,cell*.54-22,row,31,active?accent:ink,true);
+                ((Viewbox)value.Children[0]).HorizontalAlignment=HorizontalAlignment.Right;
+                continue;
+            }
+            bool narrow=!opt.military && cell<135;
+            Label(prayers[i],x,y+row*.025,cell,row*(narrow?.32:.38),banner?22:24,active?accent:muted,true,true);
+            var stamp=Label(times[i].ToString(opt.military?"HH:mm":"h:mm",CultureInfo.InvariantCulture),x+5,y+row*.34,cell-10,row*(narrow?.35:.55),banner?37:32,active?accent:ink,true,true);
+            stamp.ToolTip=time;
+            if(narrow)Label(times[i].ToString("tt",CultureInfo.InvariantCulture),x,y+row*.68,cell,row*.22,19,active?accent:muted,false,true);
+            else if(!opt.military)CardText(stamp).Inlines.Add(new System.Windows.Documents.Run(" "+times[i].ToString("tt",CultureInfo.InvariantCulture)){FontSize=21,Foreground=Paint(active?accent:muted)});
         }
     }
     static void CompactFocus(Canvas widget,double aspect){
-        // Keep the timer and the button row on the same centerline at every aspect ratio.
-        double w=widget.Width=Limit(218*aspect,324,448);
-        double h=widget.Height=Limit(w/aspect,174,306);
-        double font=Limit(w/23,16,19);
-        double gap=8,buttonHeight=36;
-        double side=Limit(w*.24,76,112),mode=Limit(w*.35,128,158);
-        double left=(w-2*side-mode-2*gap)/2;
-        var buttons=widget.Children.OfType<Button>().ToArray();
-        for(int i=0;i<buttons.Length;i++){
-            var b=buttons[i];
-            b.Width=i==2?mode:side;
-            b.Height=buttonHeight;
-            b.FontSize=font;
-            b.Padding=new Thickness(0);
-            SetActionTemplate(b);
-            Canvas.SetLeft(b,left+i*(side+gap));
-            Canvas.SetTop(b,h*.91-buttonHeight);
-        }
+        double w=widget.Width=Math.Max(556,224*aspect);
+        double h=widget.Height=Limit(w/aspect,224,640);
         var rows=widget.Children.OfType<Grid>().ToArray();
-        double[] centers={.14,.39,.61};
-        double[] sizes={font,Limit(h*.265,46,68),font};
-        for(int i=0;i<rows.Length;i++){
-            var row=rows[i];
-            var text=(TextBlock)row.Children[0];
-            text.TextAlignment=TextAlignment.Center;
-            text.FontSize=sizes[i];
-            row.Width=w;row.Height=sizes[i]*1.4;
-            Canvas.SetLeft(row,0);
-            Canvas.SetTop(row,h*centers[i]-row.Height/2);
-        }
+        var controls=widget.Children.OfType<Button>().ToArray();
+        double side=Limit(h*.18,44,52),pad=Limit(.06*h,12,24);
+        Toolbar(controls,w-24,pad,side,CardText(rows[0]).Foreground);
+        TypeRow(rows[0],24,pad,w-48-controls.Length*(side+8),side,25,TextAlignment.Left);
+        double top=pad+side,space=h-top-pad;
+        TypeRow(rows[1],16,top,w-32,space*.72,Math.Min(152,space*.52));
+        TypeRow(rows[2],16,top+space*.72,w-32,space*.28,28);
     }
     void AdaptWidget(Card card,Canvas widget,double aspect){
         if(card==Card.Focus && aspect<3.2){
