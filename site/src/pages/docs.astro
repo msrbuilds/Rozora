@@ -20,6 +20,28 @@ const sections = [
     images:[['docs/step0','1 · City and prayer settings'],['docs/step1','2 · Preferred screen'],['docs/step2','3 · Widgets and updates']]
   },
   {
+    id:'connected',title:'Connected Productivity',
+    text:'Press F10, open Widgets → Browse widget gallery and choose Connected. Add any of the seven cards. The board and agenda work offline without an account.',
+    items:[
+      ['Kanban board','Choose Open board, type a task and press Enter. Drag its title into To Do, Doing or Done, or use the move buttons. Changes save on this PC.'],
+      ['Unified agenda','Select View to see upcoming appointments, deadlines, incomplete daily tasks, active Kanban tasks and connected events. Add an appointment as YYYY-MM-DD HH:mm | Title | optional HTTPS link. Times follow the main dashboard city.'],
+      ['Calendars','Check the next 14 days of Google Calendar or Outlook Calendar. Open a meeting link or the calendar event. While the dashboard runs, timed events can trigger reminders within ten minutes of the start.']
+    ],
+    images:[['docs/connected','The seven Connected widgets'],['docs/kanban-board','Moving tasks on a local board']]
+  },
+  {
+    id:'connections',title:'Connecting accounts',
+    text:'Choose Connect on a provider card. Connections are shared by copies and profiles. Use View to refresh or disconnect. Disconnecting removes credentials locally and keeps your local tasks.',
+    items:[
+      ['Google Calendar and Gmail','Enable the corresponding API in Google Cloud. Use a Desktop OAuth client ID and client secret, then approve access in your browser. Connect the two cards separately. Gmail shows the inbox unread count and up to five important unread messages.'],
+      ['Outlook Calendar','Enter a Microsoft Entra desktop application ID with delegated Calendars.Read and http://localhost as a redirect URI. Sign in through the browser. Priority Outlook mail uses a separate connection.'],
+      ['Todoist','Enter a personal API token. Review tasks due today by priority. Done requires confirmation before updating Todoist.'],
+      ['Notion','Create an internal integration with read access and share pages with it. Enter the secret in Connect. In View, choose recent pages or a shared data source to see tasks and statuses.'],
+      ['Refresh and privacy','Updates run about every five minutes while active. Unified agenda can continue refreshing hidden calendar and Todoist cards. Credentials use Windows data protection. Revoke access at the provider to end its authorization.']
+    ],
+    images:[['docs/connected','Sample calendar, email and task data']]
+  },
+  {
     id:'everyday',title:'Everyday Essentials',
     text:'Version 1.4.0 adds eight optional widgets. Press F10, select Widgets → Browse widget gallery and choose Everyday. Select Add on the cards you want, then close the gallery. Existing layouts stay as they are.',
     items:[
@@ -73,7 +95,7 @@ const sections = [
     text:'In Dashboard mode, right-click any widget and select Detach. Drag the background to move it and pull the lower-right corner to resize. You can detach the clock, weather and prayer times separately.',
     items:[
       ['Two clocks, two cities','Right-click Clock and choose Duplicate. Right-click the copy, choose Set city for this widget and search for another city. Detach both clocks to place them independently.'],
-      ['Copies','Each profile allows 32 extra copies across the 50 widget types. A copy has its own appearance and saved content. Removing it deletes that content.'],
+      ['Copies','Each profile allows 32 extra copies across the 57 widget types. A copy has its own appearance and saved content. Removing it deletes that content.'],
       ['Across screens','Right-click a floating widget and select Move to screen when several displays are connected. Choose Always on top to keep it above other apps.'],
       ['Floating widgets only','Right-click a detached widget and choose Show only floating widgets. Select Show full dashboard from a widget or the tray to restore the board.'],
       ['Dock again','Choose Return to dashboard on a floating widget or use Settings → Desktop Freedom → Dock all.']
@@ -93,7 +115,7 @@ const sections = [
   },
   {
     id:'gallery',title:'Widget gallery',
-    text:'Press F10 with Rozora focused, then choose Widgets → Browse widget gallery. You can also right-click empty dashboard space and select Widget gallery. Both editions include 50 widgets. The 39 optional widgets stay off until you add them, so updating preserves your layout.',
+    text:'Press F10 with Rozora focused, then choose Widgets → Browse widget gallery. You can also right-click empty dashboard space and select Widget gallery. Both editions include 57 widgets. The 46 optional widgets stay off until you add them, so updating preserves your layout.',
     items:[
       ['Find a widget','Search by name or choose a category. Signature (3/7) means three of seven are on your dashboard. Search filters the previews without changing category totals.'],
       ['Add or remove','Choose Add, then configure the card on your dashboard. Remove hides it and keeps its settings. Choose On dashboard to see active widgets.'],
@@ -142,7 +164,7 @@ const sections = [
     id:'settings',title:'Settings and widgets',
     text:'Select the gear beside Edit or press F10 with Rozora focused. You can also open Settings from the system tray.',
     items:[
-      ['Widgets','Use the switches for the original widgets or select Browse widget gallery to manage all 50. Changes appear immediately. Keep at least one enabled. If you use a small clock, select Switch to Dashboard first.'],
+      ['Widgets','Use the switches for the original widgets or select Browse widget gallery to manage all 57. Changes appear immediately. Keep at least one enabled. If you use a small clock, select Switch to Dashboard first.'],
       ['Right-click a card','Open actions for that widget, such as Spotify playback. Change its opacity or background color, move or resize it in columns, or choose Hide this card. In columns the clock, weather and Azan share a card. Use Widgets to hide just one of them.'],
       ['Right-click empty space','Adjust dashboard opacity, restore a hidden widget with Show widget, or open the layout, widget and appearance controls.'],
       ['Hide or exit','Outside edit mode, press Esc to hide Rozora. Click its tray icon to restore it. Choose Exit from the tray menu to close it completely.']
@@ -184,7 +206,7 @@ const sections = [
   },
   {
     id:'clocks',title:'Dashboard and clocks',
-    text:'Choose Settings → Display → Window style → Dashboard to access all 50 widgets. In Classic the center column holds the clock, weather, prayer times and focus timer. Productivity cards sit on the left and AI usage and day progress on the right.',
+    text:'Choose Settings → Display → Window style → Dashboard to access all 57 widgets. In Classic the center column holds the clock, weather, prayer times and focus timer. Productivity cards sit on the left and AI usage and day progress on the right.',
     items:[
       ['Panorama','A wide clock with weather alongside the time.'],
       ['Portrait','A tall card for a narrow strip of desktop space.'],
@@ -277,7 +299,7 @@ const sections = [
 <body id="top">
 <header class="wrap"><a href="/"><img src="/Logo.png" width="145" height="32" alt="Rozora"/></a><a class="btn small" href={store}><Download size={17}/>Get Rozora</a></header>
 <main>
-<div class="mast"><div class="wrap"><a href="/"><ArrowLeft size={16}/>Home</a><h1>Rozora <span>documentation</span></h1><p>Windows 11 · Version 1.4.0 · Everyday Essentials · Screenshots show sample settings and data.</p></div></div>
+<div class="mast"><div class="wrap"><a href="/"><ArrowLeft size={16}/>Home</a><h1>Rozora <span>documentation</span></h1><p>Windows 11 · Version 1.5.0 · Connected Productivity · Screenshots show sample settings and data.</p></div></div>
 <div class="wrap manual">
 <aside>
 <label><Search size={18}/><input type="search" aria-label="Find a setting" placeholder="Find a setting"/></label>

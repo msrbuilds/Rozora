@@ -51,6 +51,13 @@ partial class Clock {
             new Extra(Card.Hourly,"Hourly weather","24-hour temperature and precipitation forecast","Everyday"),
             new Extra(Card.Processes,"Process monitor","Top processes by CPU and memory","Everyday"),
             new Extra(Card.Search,"Quick search","Find apps, files, folders or search the web","Everyday"),
+            new Extra(Card.GoogleCalendar,"Google Calendar","Upcoming events, reminders and meetings","Connected"),
+            new Extra(Card.OutlookCalendar,"Outlook Calendar","Microsoft 365 appointments and Teams meetings","Connected"),
+            new Extra(Card.Gmail,"Gmail","Priority mail and unread count","Connected"),
+            new Extra(Card.Unified,"Unified agenda","Calendar events, tasks and deadlines","Connected"),
+            new Extra(Card.Kanban,"Kanban board","Drag tasks between To Do, Doing and Done","Connected"),
+            new Extra(Card.Todoist,"Todoist","Today’s priorities and task completion","Connected"),
+            new Extra(Card.Notion,"Notion","Databases, tasks and recent pages","Connected"),
         };
     }
     static Extra[] Extras {get{return Extra.catalog;}}
@@ -164,7 +171,7 @@ partial class Clock {
         preview.Example(Card.Memories,"1969  ·  The first crewed Moon landing","History","Wikipedia");
         preview.Example(Card.Sports,"ARS  2     LIV  1","Full time","ESPN");
         preview.Example(Card.Cricket,"PAK  154/3     NZ  167/6","Pakistan need 14 runs","ESPN  ·  Stand 46");
-        preview.SampleEveryday();
+        preview.SampleEveryday();preview.SampleProductivity();
         var catalog=widgetIds.Select((id,i)=>new Extra((Card)Enum.Parse(typeof(Card),id),widgetTitles[i],"","Essentials")).Concat(Extras).ToArray();
         var cache=new Dictionary<Card,Viewbox>();
         Action display=null;
@@ -242,7 +249,8 @@ partial class Clock {
             Txt(x.title,28,15,351,50,c==Card.MediaPlayer?26:30,ink,true);
             Txt(x.category.ToUpperInvariant(),382,22,160,38,17,c<=Card.Clips?blue:c<=Card.Work?accent:c<=Card.Games?lavender:gold,true);
             Rule(28,73,500,1);
-            if(c>=Card.MediaPlayer)EverydayCard(c);
+            if(c>=Card.GoogleCalendar)ProductivityCard(c);
+            else if(c>=Card.MediaPlayer)EverydayCard(c);
             else if(c==Card.World || c>=Card.Tasks && c<=Card.Work && c!=Card.GitHub || c==Card.Meeting || c==Card.Garden)Organize(c);
             else if(c==Card.Currency || c==Card.GitHub || c==Card.Pulse || c==Card.News || c==Card.Sports || c==Card.Cricket || c==Card.Watch)FeedCard(c);
             else if(c<=Card.Clips || c==Card.Health)MonitorCard(c);
@@ -270,6 +278,6 @@ partial class Clock {
             if(!VisibleBoard || opt.layout!=3)StopWidgets();
             return;
         }
-        TickOrganize();TickMonitors();TickLeisure();TickFeeds();TickEveryday();
+        TickOrganize();TickMonitors();TickLeisure();TickFeeds();TickEveryday();TickProductivity();
     }
 }
