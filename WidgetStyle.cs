@@ -1,0 +1,89 @@
+using System;
+using System.Linq;
+using System.Collections.Generic;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+
+partial class Clock {
+    static readonly FontFamily widgetFont=new FontFamily("Segoe UI Variable Text, Segoe UI");
+    // Draw on a 24-unit grid. The same stroke and inset are used at every scale.
+    static string Symbol(Card c){
+        switch(c){
+            case Card.SystemStats:return "M4 18V11 M10 18V5 M16 18V8 M22 18V3";
+            case Card.Network:return "M2 8Q12 -1 22 8 M5 12Q12 5 19 12 M8 16Q12 12 16 16 M12 20V19";
+            case Card.Spotify:case Card.Ambient:return "M9 17V6L20 3V14 M9 17A3.5 3 0 1 1 2 17A3.5 3 0 1 1 9 17 M20 14A3.5 3 0 1 1 13 14A3.5 3 0 1 1 20 14";
+            case Card.Day:case Card.Activity:case Card.World:return "M21 12A9 9 0 1 1 3 12A9 9 0 1 1 21 12 M12 6V12L16 14";
+            case Card.Outlook:case Card.Gmail:return "M5 4H19Q22 4 22 7V17Q22 20 19 20H5Q2 20 2 17V7Q2 4 5 4Z M3 6L12 13L21 6";
+            case Card.GoogleCalendar:case Card.OutlookCalendar:case Card.Agenda:return "M5 5H19Q21 5 21 7V19Q21 21 19 21H5Q3 21 3 19V7Q3 5 5 5Z M7 2V7 M17 2V7 M3 10H21 M8 15H10 M14 15H16";
+            case Card.Unified:return "M3 5H5 M3 12H5 M3 19H5 M10 5H21 M10 12H21 M10 19H17";
+            case Card.Kanban:return "M3 4H7V19H3Z M10 4H14V13H10Z M17 4H21V16H17Z";
+            case Card.Tasks:case Card.Todoist:case Card.Habits:return "M21 12A9 9 0 1 1 3 12A9 9 0 1 1 21 12 M8 12L11 15L16 9";
+            case Card.GitHub:case Card.Pulse:return "M6 8V16 M6 14Q18 14 18 8 M9 5A3 3 0 1 1 3 5A3 3 0 1 1 9 5 M9 19A3 3 0 1 1 3 19A3 3 0 1 1 9 19 M21 5A3 3 0 1 1 15 5A3 3 0 1 1 21 5";
+            case Card.Codex:return "M8 6L2 12L8 18 M16 6L22 12L16 18 M14 3L10 21";
+            case Card.Claude:return "M12 2V22 M2 12H22 M5 5L19 19 M19 5L5 19 M3 8L21 16 M16 3L8 21";
+            case Card.Grok:return "M20 9A9 9 0 1 1 15 4 M21 3L9 15 M14 5L21 3L19 10";
+            case Card.Launcher:return "M3 3H10V10H3Z M14 3H21V10H14Z M3 14H10V21H3Z M14 14H21V21H14Z";
+            case Card.MediaPlayer:case Card.Watch:return "M21 12A9 9 0 1 1 3 12A9 9 0 1 1 21 12 M10 8L16 12L10 16Z";
+            case Card.QuickControls:case Card.Mixer:return "M3 7H6 M12 7H21 M3 17H12 M18 17H21 M12 7A3 3 0 1 1 6 7A3 3 0 1 1 12 7 M18 17A3 3 0 1 1 12 17A3 3 0 1 1 18 17";
+            case Card.Search:return "M17 10A7 7 0 1 1 3 10A7 7 0 1 1 17 10 M15 15L21 21";
+            case Card.Processes:case Card.Health:return "M2 12H7L10 4L14 20L17 12H22";
+            case Card.Battery:return "M2 6H19V18H2Z M22 10V14 M6 10V14 M10 10V14";
+            case Card.AirQuality:return "M3 7H12A2.5 2.5 0 1 0 9.5 4.5 M2 12H18A3 3 0 1 0 15 9 M5 17H13A2.5 2.5 0 1 1 10.5 19.5";
+            case Card.Hourly:return "M17 18H6A4 4 0 0 1 6 10A6 6 0 0 1 18 10A4 4 0 0 1 17 18Z";
+            case Card.Sky:return "M20 15A9 9 0 0 1 9 3A9.5 9.5 0 1 0 20 15Z";
+            case Card.Garden:return "M12 21V14Q3 14 3 6Q12 6 12 14 M12 16Q12 3 21 3Q21 12 12 12 M6 21H18";
+            case Card.Breaks:return "M4 9H17V14Q17 21 10 21Q4 21 4 14Z M17 10H19A3 3 0 1 1 17 16 M8 3V5 M13 3V5";
+            case Card.Storage:return "M3 14L6 5H18L21 14V19H3Z M3 14H21 M16 16.5H17";
+            case Card.Meeting:return "M3 6H15V18H3Z M15 10L21 7V17L15 14";
+            case Card.Countdown:case Card.Work:return "M20 14A8 8 0 1 1 4 14A8 8 0 1 1 20 14 M9 2H15 M12 2V6 M12 14L15 10 M18 8L20 6";
+            case Card.Currency:return "M3 8H21L16 3 M21 16H3L8 21";
+            case Card.Calculator:return "M4 3H20V21H4Z M8 7H16 M8 12H9 M15 12H16 M8 17H9 M15 17H16";
+            case Card.Spectrum:return "M3 10V14 M7 5V19 M12 2V22 M17 7V17 M21 10V14";
+            case Card.Photos:case Card.Memories:return "M3 4H21V20H3Z M3 17L9 11L13 15L16 12L21 17 M15 8H16";
+            case Card.Cricket:case Card.Sports:return "M21 12A9 9 0 1 1 3 12A9 9 0 1 1 21 12 M3 12H21 M12 3V21 M6 5Q12 12 6 19 M18 5Q12 12 18 19";
+            case Card.Discovery:return "M12 2L15 9L22 12L15 15L12 22L9 15L2 12L9 9Z";
+            default:return "M5 3H15L20 8V21H5Z M14 3V9H20 M9 13H16 M9 17H14";
+        }
+    }
+    static readonly Dictionary<Card,Geometry> icons=new Dictionary<Card,Geometry>();
+    string Tint(Card c){
+        switch(c){
+            case Card.Todoist:case Card.Gmail:case Card.Breaks:return lightInkPalette?"#AB3546":"#FF989D";
+            case Card.GoogleCalendar:case Card.OutlookCalendar:case Card.Network:case Card.Weather:case Card.Hourly:return blue;
+            case Card.Kanban:case Card.GitHub:case Card.Work:case Card.MediaPlayer:case Card.Spectrum:return lavender;
+            case Card.Notion:return ink;
+            case Card.Day:case Card.Notes:case Card.Sky:case Card.Calculator:return gold;
+            case Card.Spotify:case Card.Garden:case Card.Habits:return green;
+            default:return accent;
+        }
+    }
+    static void HeaderIcon(Grid header,Card card,string color){
+        Geometry g;
+        if(!icons.TryGetValue(card,out g)){
+            g=Geometry.Parse(Symbol(card));g.Freeze();icons[card]=g;
+        }
+        var line=new System.Windows.Shapes.Path{Data=g,Stroke=Paint(color),StrokeThickness=1.85,
+            StrokeStartLineCap=PenLineCap.Round,StrokeEndLineCap=PenLineCap.Round,StrokeLineJoin=PenLineJoin.Round};
+        var canvas=new Canvas{Width=24,Height=24,Children={line}};
+        var wash=Paint(color);wash.Opacity=.13;
+        var badge=new Border{Background=wash,HorizontalAlignment=HorizontalAlignment.Left,VerticalAlignment=VerticalAlignment.Center,
+            IsHitTestVisible=false,Child=new Viewbox{Child=canvas}};
+        header.Children.Add(badge);
+        SizeBadge(header);
+    }
+    static void SizeBadge(Grid header){
+        var badge=header.Children.Count==2?header.Children[1] as Border:null;
+        if(badge==null)return;
+        double side=Math.Min(44,header.Height*.91);
+        badge.Width=badge.Height=side;badge.Padding=new Thickness(side*.17);
+        badge.CornerRadius=new CornerRadius(side*.30);
+        CardText(header).Margin=new Thickness(side+12,0,0,0);
+    }
+    static Brush SurfaceBrush(bool light){
+        var fill=new LinearGradientBrush(ColorOf(light?"#FFFFFF":"#1C293C"),ColorOf(light?"#F5F8FC":"#111D2E"),68);
+        fill.Freeze();return fill;
+    }
+    static readonly Brush lightSurface=SurfaceBrush(true),darkSurface=SurfaceBrush(false);
+    Brush WidgetFill {get{return opt.light?lightSurface:darkSurface;}}
+}

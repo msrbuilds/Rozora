@@ -291,7 +291,7 @@ partial class Clock {
         Txt("↓  "+ReadValue("speedDown","—"),0,0,1,1,30,green,true);
         Txt("↑  "+ReadValue("speedUp","—"),0,0,1,1,30,blue,true);
         Txt(phase!=null?phase.Progress():speedStatus??latency,0,0,1,1,24,muted);
-        NetworkRows(face.Children.OfType<Grid>().Skip(2).ToArray(),20,77,516,180);
+        NetworkRows(face.Children.OfType<Grid>().Skip(1).ToArray(),20,77,516,180);
         if(speedRun!=null){Controls("Cancel",(Action)StopSpeedTest);return;}
         Controls("Check latency",(Action)(()=>{speedStatus=null;Probe();}),"Speed test",(Action)SpeedTest);
         ((Button)face.Children[face.Children.Count-1]).ToolTip="Cloudflare · 6 seconds each way plus warm-up. Can use hundreds of MB on fast connections.";

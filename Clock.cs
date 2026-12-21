@@ -387,7 +387,7 @@ partial class Clock : Window {
         Canvas.SetLeft(element,x); Canvas.SetTop(element,y); face.Children.Add(element);
     }
     Grid Label(string text,double x,double y,double w,double h,double size,string color,bool bold=false,bool center=false) {
-        TextBlock t=new TextBlock {Text=text, FontFamily=new FontFamily("Segoe UI"), FontSize=size,
+        TextBlock t=new TextBlock {Text=text, FontFamily=widgetFont, FontSize=size,
             FontWeight=bold?FontWeights.SemiBold:FontWeights.Normal, Foreground=Paint(color)};
         Viewbox box=new Viewbox {Child=t,StretchDirection=StretchDirection.DownOnly,Stretch=Stretch.Uniform,
             HorizontalAlignment=center?HorizontalAlignment.Center:HorizontalAlignment.Left,VerticalAlignment=VerticalAlignment.Center};

@@ -97,15 +97,22 @@ partial class Clock {
             else Canvas.SetLeft(e,left+(cell-e.Width)/2);
         }
     }
-    static void ActionStrip(Button[] buttons,double left,double width,double top,double height,double font){
+    static void ActionStrip(Button[] buttons,double left,double width,double top,double height,double font,bool compact=false){
         if(buttons.Length==0)return;
-        var weights=buttons.Select(b=>{
-            string label=b.Content is TextBlock?((TextBlock)b.Content).Text:(string)b.Content;
-            return Math.Max(5,label.Length*.8+2);
+        double gap=10,available=width-gap*(buttons.Length-1);
+        // Use actual glyph widths, including the icon font and semibold text.
+        var preferred=buttons.Select(b=>{
+            var t=b.Content as TextBlock;
+            var label=new TextBlock{Text=t==null?(string)b.Content:t.Text,
+                FontFamily=t==null?b.FontFamily:t.FontFamily,FontWeight=t==null?b.FontWeight:t.FontWeight,
+                FontSize=font};
+            label.Measure(new Size(double.PositiveInfinity,double.PositiveInfinity));
+            return Math.Max(height*1.35,label.DesiredSize.Width+(t==null?34:16));
         }).ToArray();
-        double gap=12,unit=(width-gap*(buttons.Length-1))/weights.Sum();
+        double sum=preferred.Sum();
+        double spare=Math.Max(0,available-sum)/buttons.Length;
         for(int i=0;i<buttons.Length;i++){
-            double cell=unit*weights[i];
+            double cell=sum>available?preferred[i]*available/sum:preferred[i]+(compact&&sum<available*.55?Math.Min(spare,height*.85):spare);
             FitButton(buttons[i],left,top,cell,height,font);
             left+=cell+gap;
         }
@@ -187,16 +194,13 @@ partial class Clock {
     static void WideExtra(Card card,Canvas body){
         double w=body.Width,span=w-44;
         var title=(Grid)body.Children[0];
-        var tag=(Grid)body.Children[1];
-        var divider=(Border)body.Children[2];
-        var content=body.Children.Cast<FrameworkElement>().Skip(3).ToArray();
+        var content=body.Children.Cast<FrameworkElement>().Skip(1).ToArray();
         var rows=content.OfType<Grid>().ToArray();
         var controls=content.OfType<Button>().ToArray();
         var buttons=controls.Where(b=>b.Tag==FooterAction).ToArray();
         var inline=controls.Except(buttons).ToArray();
         var shapes=content.OfType<Border>().ToArray();
         if(card==Card.Agenda || card==Card.Games){
-            tag.Visibility=divider.Visibility=Visibility.Collapsed;
             if(card==Card.Agenda){
                 CompactAgenda(body,content,title,buttons);
             }else{
@@ -211,12 +215,10 @@ partial class Clock {
             return;
         }
         double actionWidth=Math.Min(span*.56,buttons.Length*184);
-        TypeRow(title,22,7,span-actionWidth-12,58,34,TextAlignment.Left);
+        TypeRow(title,24,12,span-actionWidth-12,50,30,TextAlignment.Left);
         if(buttons.Length>0){
-            tag.Visibility=Visibility.Collapsed;
             ActionStrip(buttons,w-22-actionWidth,actionWidth,11,50,25);
-        }else TypeRow(tag,w-270,9,248,52,23,TextAlignment.Right);
-        Place(divider,22,71,span,1);
+        }
         const double y=82,height=128;
         if(card==Card.Network){
             double group=span*.35;

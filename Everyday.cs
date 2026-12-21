@@ -112,6 +112,15 @@ partial class Clock {
         Controls("Prev",(Action)(()=>Transport("prev")),isPlaying?"Pause":"Play",(Action)(()=>Transport("play")),
             "Next",(Action)(()=>Transport("next")),"Source",(Action)(()=>Transport("source")));
         var buttons=face.Children.OfType<Button>().ToArray();
+        string[] symbols={"\uE892",isPlaying?"\uE769":"\uE768","\uE893"};
+        for(int i=0;i<3;i++){
+            var button=buttons[i];
+            button.ToolTip=(string)button.Content;
+            button.Content=symbols[i];
+            button.FontFamily=new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets");
+            button.Background=Paint(i==1?accent:tile);
+            button.Foreground=Paint(i!=1?ink:lightInkPalette?"#FFFFFF":"#102032");
+        }
         var enabled=new[]{canBack,canPlay,canForward,sessionCount>1};
         for(int i=0;i<buttons.Length;i++)if(!enabled[i]){buttons[i].IsEnabled=false;buttons[i].Opacity=.45;}
     }

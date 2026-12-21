@@ -80,9 +80,15 @@ partial class Clock {
             return;
         }
         Line(current==null?(unified?"Your agenda is clear":data.busy?"Loading…":"No items"):current.title);
-        Line(current==null?(unified?"Add tasks or calendar events":data.summary):current.Caption(),1,accent,24);
-        string count=items.Count==0?"":(index+1)+" of "+items.Count;
-        Line(unified?count+"  ·  "+(host??this).cityName:data.status!=""?data.status:data.busy?"Updating…":count+"  "+data.summary,2,muted,22);
+        string detail=current==null?(unified?"Add tasks or calendar events":data.summary):current.Caption();
+        if(current!=null && (c==Card.GoogleCalendar||c==Card.OutlookCalendar) && current.detail==CardLabel(c) && current.at!=default(DateTime))
+            detail=current.at.ToString(current.allDay?"dddd, d MMM  ·  All day":"dddd, d MMM  ·  HH:mm");
+        if(!String.IsNullOrWhiteSpace(detail))Line(detail,1,accent,24);
+        string count=items.Count<2?"":(index+1)+" of "+items.Count;
+        string summary=unified?(host??this).cityName:current==null?"":data.summary;
+        string status=String.Join("  ·  ",new[]{count,summary}.Where(s=>!String.IsNullOrWhiteSpace(s)));
+        if(!unified && (data.busy||data.status!=""))status=data.status!=""?data.status:"Updating…";
+        if(status!="")Line(status,2,muted,22);
         var actions=new List<object>{"View",(Action)(()=>ShowEntries(c))};
         if(current!=null && c==Card.Todoist)actions.AddRange(new object[]{"Done",(Action)(()=>CompleteTask(current))});
         else if(current!=null&&Https(current.url))actions.AddRange(new object[]{"Open",(Action)(()=>Launch(current.url))});

@@ -16,7 +16,7 @@ partial class Clock {
     Canvas cardLayer;
     Card currentCard;
     bool lightInkPalette;
-    string dashboardColor { get { return opt.light?"#E8F0F6":"#0A1421"; } }
+    string dashboardColor { get { return opt.light?"#E8F0F6":"#0B1220"; } }
     static bool ValidColor(string value){
         return value!=null && System.Text.RegularExpressions.Regex.IsMatch(value,"^#[0-9a-fA-F]{6}$");
     }
@@ -52,7 +52,8 @@ partial class Clock {
     void Surface(int x,int y,int w,int h,Brush brush,int radius=26){
         var fill=FillFor(currentCard);
         var panel=new Border{Width=w,Height=h,CornerRadius=new CornerRadius(radius),
-            Tag=currentCard,Background=fill==null?brush:Paint(fill)};
+            Tag=currentCard,Background=fill!=null?Paint(fill):brush is LinearGradientBrush?brush:WidgetFill,
+            BorderThickness=new Thickness(1.2),BorderBrush=Paint(lightInkPalette?"#15152E49":"#1AFFFFFF")};
         Canvas.SetLeft(panel,x); Canvas.SetTop(panel,y);
         cardLayer.Children.Add(panel);
     }

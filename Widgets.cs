@@ -202,7 +202,7 @@ partial class Clock {
                     cache[item.id]=sample;
                 }
                 if(sample.Parent is Border)((Border)sample.Parent).Child=null;
-                stack.Children.Add(new Border{CornerRadius=new CornerRadius(12),Background=Paint("#142335"),Padding=new Thickness(6),Child=sample});
+                stack.Children.Add(new Border{CornerRadius=new CornerRadius(12),Background=preview.WidgetFill,Padding=new Thickness(5),Child=sample});
                 var row=new DockPanel{Margin=new Thickness(0,9,0,0)};
                 var button=PanelButton(on?"Remove":"Add",()=>{
                     if(SetWidgets(new[]{id},!on))display();
@@ -246,9 +246,8 @@ partial class Clock {
         try{
             body.Children.Clear();
             var x=Extras[(int)c-11];
-            Txt(x.title,28,15,351,50,c==Card.MediaPlayer?26:30,ink,true);
-            Txt(x.category.ToUpperInvariant(),382,22,160,38,17,c<=Card.Clips?blue:c<=Card.Work?accent:c<=Card.Games?lavender:gold,true);
-            Rule(28,73,500,1);
+            var heading=Txt(x.title,24,14,508,48,28,ink,true);
+            HeaderIcon((Grid)heading.Parent,c,Tint(c));
             if(c>=Card.GoogleCalendar)ProductivityCard(c);
             else if(c>=Card.MediaPlayer)EverydayCard(c);
             else if(c==Card.World || c>=Card.Tasks && c<=Card.Work && c!=Card.GitHub || c==Card.Meeting || c==Card.Garden)Organize(c);

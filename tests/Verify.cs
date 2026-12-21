@@ -256,7 +256,7 @@ partial class Clock {
             var link=canvas.Children.OfType<Button>().Single();
             Require(link.Background==System.Windows.Media.Brushes.Transparent && link.Content is TextBlock && link.Focusable,"Text link "+card);
             board.Children.Remove(canvas);canvas.RenderTransform=System.Windows.Media.Transform.Identity;
-            stack.Children.Add(new Border{Child=canvas,Background=Paint(panelColor),CornerRadius=new CornerRadius(26),Margin=new Thickness(8)});
+            stack.Children.Add(new Border{Child=canvas,Background=WidgetFill,CornerRadius=new CornerRadius(26),Margin=new Thickness(8)});
         }
         stack.Measure(new Size(572,1000));stack.Arrange(new Rect(stack.DesiredSize));stack.UpdateLayout();
         var bmp=new RenderTargetBitmap(572,(int)stack.ActualHeight,96,96,System.Windows.Media.PixelFormats.Pbgra32);
@@ -276,7 +276,7 @@ partial class Clock {
                 var widget=board.Children.OfType<Canvas>().Single(x=>x.Tag is Card);
                 board.Children.Remove(widget);widget.RenderTransform=System.Windows.Media.Transform.Identity;
                 AdaptWidget(Card.Focus,widget,size.Width/size.Height);
-                var view=new Border{Background=Paint(panelColor),CornerRadius=new CornerRadius(22),Child=new Viewbox{Child=widget}};
+                var view=new Border{Background=WidgetFill,CornerRadius=new CornerRadius(22),Child=new Viewbox{Child=widget}};
                 view.Measure(size);view.Arrange(new Rect(size));view.UpdateLayout();
                 var buttons=widget.Children.OfType<Button>().ToArray();
                 var rows=widget.Children.OfType<Grid>().ToArray();
@@ -303,7 +303,7 @@ partial class Clock {
         Require(Extras.All(x=>cardNames[(int)x.id]==x.title),"Catalog order");
         foreach(var x in Extras){
             opt.hidden=widgetIds;opt.added=new[]{x.id.ToString()};Draw(Now);
-            Require(cardLayer.Children.Count==1 && surfaces[x.id].Children.Count>3,"Solo "+x.id);
+            Require(cardLayer.Children.Count==1 && surfaces[x.id].Children.Count>1,"Solo "+x.id);
             ContextFor(x.id);
             Require(!SetWidgets(opt.added,false),"Keep only widget "+x.id);
         }
@@ -402,7 +402,7 @@ partial class Clock {
         Require(names.Length==5 && card.Width*((System.Windows.Media.ScaleTransform)card.RenderTransform).ScaleX>1250,"Wide prayer card fills slot");
         Require(Canvas.GetLeft(names.First())<card.Width*.04 && Canvas.GetLeft(names.Last())+names.Last().Width>card.Width*.96,"Prayers span both edges");
         board.Children.Remove(card);card.RenderTransform=System.Windows.Media.Transform.Identity;
-        var view=new Border{Background=Paint(panelColor),CornerRadius=new CornerRadius(20),Child=new Viewbox{Child=card}};
+        var view=new Border{Background=WidgetFill,CornerRadius=new CornerRadius(20),Child=new Viewbox{Child=card}};
         var size=new Size(1256,174);
         view.Measure(size);view.Arrange(new Rect(size));view.UpdateLayout();
         var bmp=new RenderTargetBitmap(1256,174,96,96,System.Windows.Media.PixelFormats.Pbgra32);
@@ -670,6 +670,13 @@ partial class Clock {
                 var card=board.Children.OfType<Canvas>().Single(x=>Equals(x.Tag,c));
                 var body=c>Card.Azan?surfaces[c]:card;
                 if(c>Card.Azan)Require(body.Tag is Card && body.Height==card.Height,"Keep compact layout after refresh "+c);
+                if(c>Card.Azan && c!=Card.Agenda && c!=Card.Games){
+                    var header=(Grid)body.Children[0];
+                    var label=CardText(header);
+                    Require(header.Children.OfType<Border>().Any(b=>b.Width>0 && b.Width<=header.Height),"Header icon "+c+" "+size);
+                    label.Measure(new Size(double.PositiveInfinity,double.PositiveInfinity));
+                    Require(label.DesiredSize.Width<=header.Width+1,"Title fits "+c+" "+size+" "+label.DesiredSize.Width+"/"+header.Width);
+                }
                 if(c==Card.SystemStats){
                     var fields=body.Children.OfType<Grid>().Where(g=>g.Visibility==Visibility.Visible).ToArray();
                     foreach(var value in systemValues)Require(fields.Any(g=>CardText(g).Text==value),"Hardware details "+value+" "+size);
@@ -700,11 +707,11 @@ partial class Clock {
                 if(c>=Card.MediaPlayer && size.Width==488){
                     var frame=new Border{Padding=new Thickness(14),Child=new Viewbox{Child=card}};
                     frame.Measure(size);frame.Arrange(new Rect(size));frame.UpdateLayout();
-                    CaptureEveryday(frame,Paint(panelColor),size,c.ToString());
+                    CaptureEveryday(frame,WidgetFill,size,c.ToString());
                     ((Viewbox)frame.Child).Child=null;
                 }
                 if(c==Card.GitHub && size.Width==488){
-                    var frame=new Border{Background=Paint(panelColor),Child=new Viewbox{Child=card}};
+                    var frame=new Border{Background=WidgetFill,Child=new Viewbox{Child=card}};
                     foreach(var name in new[]{"summary","issue","pr"}){
                         frame.Measure(size);frame.Arrange(new Rect(size));frame.UpdateLayout();
                         var shot=new RenderTargetBitmap(976,530,192,192,System.Windows.Media.PixelFormats.Pbgra32);
@@ -717,8 +724,8 @@ partial class Clock {
                     }
                     ((Viewbox)frame.Child).Child=null;
                 }
-                sheet.Children.Add(new Border{Background=Paint(panelColor),Margin=new Thickness(5),CornerRadius=new CornerRadius(13),Child=new Viewbox{Child=card}});
-                if(sheet.Children.Count==columns*7){
+                sheet.Children.Add(new Border{Background=WidgetFill,Margin=new Thickness(5),CornerRadius=new CornerRadius(13),Child=new Viewbox{Child=card}});
+                if(sheet.Children.Count==columns*7 || c==Card.Notion){
                     if(!wide || size.Width==1256 || size.Width==720)
                         RenderCards(sheet,dist,size,columns,++page);
                     sheet.Children.Clear();
@@ -727,7 +734,8 @@ partial class Clock {
         }
     }
     static void RenderCards(System.Windows.Controls.Primitives.UniformGrid sheet,string dist,Size size,int columns,int page){
-        var bounds=new Size((size.Width+10)*columns,(size.Height+10)*7);
+        sheet.Rows=(sheet.Children.Count+columns-1)/columns;
+        var bounds=new Size((size.Width+10)*columns,(size.Height+10)*sheet.Rows);
         sheet.Measure(bounds);sheet.Arrange(new Rect(bounds));sheet.UpdateLayout();
         var bmp=new RenderTargetBitmap((int)bounds.Width,(int)bounds.Height,96,96,System.Windows.Media.PixelFormats.Pbgra32);
         bmp.Render(sheet);
@@ -741,7 +749,7 @@ partial class Clock {
             using(var file=File.Create(Path.Combine(dist,(network?"network-":"system-")+size.Width+".png")))sample.Save(file);
         }
         var png=new PngBitmapEncoder();png.Frames.Add(BitmapFrame.Create(bmp));
-        using(var file=File.Create(Path.Combine(dist,(columns==6?"small-"+size.Width:"wide-"+size.Width+"-"+page)+".png")))png.Save(file);
+        using(var file=File.Create(Path.Combine(dist,(columns==6?"small-"+size.Width+(page==1?"":"-"+page):"wide-"+size.Width+"-"+page)+".png")))png.Save(file);
     }
     internal static void VerifyFreedom(bool standalone=false){
         var w=new Clock(true){Opacity=0,ShowActivated=false};

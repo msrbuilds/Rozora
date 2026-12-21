@@ -7,8 +7,8 @@ using System.Linq;
 using System.Globalization;
 
 partial class Clock {
-    string panelColor {get{return opt.light?"#F9FCFF":"#142335";}}
-    string tile {get{return lightInkPalette?"#DFEAF2":"#22384B";}}
+    string panelColor {get{return opt.light?"#F9FCFF":"#162235";}}
+    string tile {get{return lightInkPalette?"#DFE8F2":"#2A3C52";}}
     string gold {get{return lightInkPalette?"#92520C":"#FFD08C";}}
     string lavender {get{return lightInkPalette?"#54449F":"#C5B4FF";}}
     string blue {get{return lightInkPalette?"#1B5E9B":"#91C6FF";}}
@@ -18,7 +18,7 @@ partial class Clock {
         Put(new Border{Width=w,Height=h,Background=Paint(fill),CornerRadius=new CornerRadius(radius)},x,y);
     }
     TextBlock Txt(string str,int x,int y,int width,int height,int size,string color,bool bold=false){
-        var text=new TextBlock {Text=str,FontFamily=new FontFamily("Segoe UI"),FontSize=size,
+        var text=new TextBlock {Text=str,FontFamily=widgetFont,FontSize=size,
             FontWeight=bold?FontWeights.SemiBold:FontWeights.Normal,Foreground=Paint(color),
             TextTrimming=TextTrimming.CharacterEllipsis, VerticalAlignment=VerticalAlignment.Center};
         var grid=new Grid{Width=width,Height=height};
@@ -28,17 +28,16 @@ partial class Clock {
     void ActionButton(string label,int x,int y,int w,int h,Action click,string tone=null,string hint=null,bool icon=false){
         var color=tone??tile;
         var b=new Button{Width=w,Height=h,Content=label,Foreground=Paint(tone==null?ink:lightInkPalette?"#FFFFFF":"#102032"),
-            Background=Paint(color),FontFamily=new FontFamily(icon?"Segoe MDL2 Assets":"Segoe UI"),FontSize=icon?26:22,
+            Background=Paint(color),FontFamily=icon?new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"):widgetFont,FontSize=icon?28:23,
             FontWeight=FontWeights.SemiBold,BorderThickness=new Thickness(0),Cursor=Cursors.Hand,ToolTip=hint};
         SetActionTemplate(b);
-        b.MouseEnter+=(s,e)=>b.Opacity=.76; b.MouseLeave+=(s,e)=>b.Opacity=1;
         b.Click+=(s,e)=>click();
         System.Windows.Automation.AutomationProperties.SetName(b,hint??label);
         Put(b,x,y);
     }
     // Keep keyboard activation and the full hit area while drawing just the link text.
     static Button TextAction(string label,string color,double size,Action click,string hint=null,HorizontalAlignment align=HorizontalAlignment.Center){
-        var text=new TextBlock{Text=label,FontSize=size,FontWeight=FontWeights.SemiBold,Foreground=Paint(color)};
+        var text=new TextBlock{Text=label,FontFamily=widgetFont,FontSize=size,FontWeight=FontWeights.SemiBold,Foreground=Paint(color)};
         var link=new Button{Content=text,Background=Brushes.Transparent,BorderThickness=new Thickness(0),
             Padding=new Thickness(0),Cursor=Cursors.Hand,ToolTip=hint};
         SetActionTemplate(link,align);
@@ -55,13 +54,22 @@ partial class Clock {
     }
     static void SetActionTemplate(Button b,HorizontalAlignment align=HorizontalAlignment.Center){
         var border=new FrameworkElementFactory(typeof(Border));
-        border.SetValue(Border.BackgroundProperty,b.Background);
-        if(!double.IsNaN(b.Height))border.SetValue(Border.CornerRadiusProperty,new CornerRadius(b.Height/2));
+        border.SetValue(Border.BackgroundProperty,new TemplateBindingExtension(Control.BackgroundProperty));
+        if(!double.IsNaN(b.Height))border.SetValue(Border.CornerRadiusProperty,new CornerRadius(Math.Min(18,b.Height*.31)));
         var content=new FrameworkElementFactory(typeof(ContentPresenter));
         content.SetValue(FrameworkElement.HorizontalAlignmentProperty,align);
         content.SetValue(FrameworkElement.VerticalAlignmentProperty,VerticalAlignment.Center);
         border.AppendChild(content);
-        b.Template=new ControlTemplate(typeof(Button)){VisualTree=border};
+        var template=new ControlTemplate(typeof(Button)){VisualTree=border};
+        if(b.Background!=Brushes.Transparent){
+            var hover=new Trigger{Property=UIElement.IsMouseOverProperty,Value=true};
+            hover.Setters.Add(new Setter(UIElement.OpacityProperty,.86));
+            template.Triggers.Add(hover);
+            var press=new Trigger{Property=Button.IsPressedProperty,Value=true};
+            press.Setters.Add(new Setter(UIElement.OpacityProperty,.68));
+            template.Triggers.Add(press);
+        }
+        b.Template=template;
     }
     void Meter(int x,int y,int w,double pct,string color){
         Box(x,y,w,12,tile,6);
@@ -69,7 +77,8 @@ partial class Clock {
     }
     void TitleCard(int x,int y,int h,string title,string tag,string hue){
         Surface(x,y,556,h,Paint(panelColor));
-        Txt(title,x+32,y+21,340,52,32,ink,true);
+        var heading=Txt(title,x+30,y+17,340,52,29,ink,true);
+        HeaderIcon((Grid)heading.Parent,currentCard,hue);
         Label(tag,x+365,y+29,161,38,19,hue,true,true);
     }
     void Board(){

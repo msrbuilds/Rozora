@@ -15,7 +15,7 @@ partial class Clock {
         if(aspect>556.0/224)return WideCard(card,widget,aspect);
         if(card==Card.Focus)return false;
         bool small=width*DisplayScale<540 || height*DisplayScale<245;
-        if(!small && aspect>=1.4 && aspect<=2.15)return false;
+        if(!small && card<=Card.Azan && aspect>=1.4 && aspect<=2.15)return false;
         if(!small && (card==Card.Clock || card==Card.Weather))return false;
         widget.Width=556;
         widget.Height=Limit(556/aspect,224,640);
@@ -44,8 +44,9 @@ partial class Clock {
     }
     static void TypeRow(Grid grid,double x,double y,double width,double height,double font,TextAlignment align=TextAlignment.Center){
         Place(grid,x,y,width,height);
+        SizeBadge(grid);
         var text=CardText(grid);
-        text.FontSize=Math.Min(font,height*.76);
+        text.FontSize=Math.Min(font,height*.72);
         text.TextAlignment=align;
         var box=grid.Children[0] as Viewbox;
         if(box!=null)box.HorizontalAlignment=align==TextAlignment.Center?HorizontalAlignment.Center:
@@ -54,7 +55,8 @@ partial class Clock {
             // Allow a small adjustment for longer localized values before trimming.
             text.Measure(new Size(double.PositiveInfinity,double.PositiveInfinity));
             if(text.DesiredSize.Width>width){
-                text.FontSize*=Math.Max(.83,(width-2)/text.DesiredSize.Width);
+                var inset=text.Margin.Left+text.Margin.Right;
+                text.FontSize*=Math.Max(.82,(width-inset-2)/Math.Max(1,text.DesiredSize.Width-inset));
                 if(text.ToolTip==null)text.ToolTip=text.Text;
             }
         }
@@ -75,19 +77,7 @@ partial class Clock {
     }
     static void Actions(Button[] buttons,double bottom,double height,double font){
         if(buttons.Length==0)return;
-        // Share space according to label width, keeping short actions easy to reach.
-        var weights=buttons.Select(b=>{
-            var link=b.Content as TextBlock;
-            string label=link==null?(string)b.Content:link.Text;
-            return Math.Max(5,label.Length*.75+2);
-        }).ToArray();
-        double rowWidth=Math.Min(524,buttons.Length==1?Math.Max(224,weights[0]*font):buttons.Length==2?460:524);
-        double x=(556-rowWidth)/2,unit=(rowWidth-(buttons.Length-1)*10)/weights.Sum();
-        for(int i=0;i<buttons.Length;i++){
-            double w=unit*weights[i];
-            FitButton(buttons[i],x,bottom-height,w,height,font);
-            x+=w+10;
-        }
+        ActionStrip(buttons,24,508,bottom-height,height,font,true);
     }
     static void CompactOriginal(Card card,Canvas widget){
         double h=widget.Height;
@@ -95,8 +85,8 @@ partial class Clock {
         var buttons=widget.Children.OfType<Button>().ToArray();
         var shapes=widget.Children.OfType<Border>().ToArray();
         double header=Limit(h*.19,44,68);
-        TypeRow(rows[0],18,4,320,header,36,TextAlignment.Left);
-        TypeRow(rows[1],340,5,198,header,24,TextAlignment.Right);
+        TypeRow(rows[0],22,8,316,header-4,30,TextAlignment.Left);
+        TypeRow(rows[1],342,8,192,header-4,21,TextAlignment.Right);
         double top=header+7,foot=Limit(h*.17,40,60);
         double space=h-top-foot-8;
         if(card==Card.Spotify){
@@ -248,19 +238,18 @@ partial class Clock {
     static void CompactExtraContent(Card card,Canvas body){
         double h=body.Height;
         var title=(Grid)body.Children[0];
-        // The gallery category and divider are secondary to the live content.
-        body.Children[1].Visibility=body.Children[2].Visibility=Visibility.Collapsed;
-        var content=body.Children.Cast<FrameworkElement>().Skip(3).ToArray();
+        var content=body.Children.Cast<FrameworkElement>().Skip(1).ToArray();
         var footer=content.OfType<Button>().Where(b=>b.Tag==FooterAction).ToArray();
-        double head=Limit(.18*h,42,70),button=Limit(h*.165,42,60);
-        double top=head+4,bottom=h-(footer.Length>0?button+17:10);
+        double head=Limit(.16*h,38,52),button=Limit(h*.17,40,56);
+        double pad=Limit(.05*h,10,20);
+        double top=head+pad+5,bottom=h-(footer.Length>0?button+pad+6:pad);
         double space=bottom-top;
-        TypeRow(title,12,3,532,head,36);
+        TypeRow(title,24,pad,508,head,29,TextAlignment.Left);
         if(card==Card.Agenda){CompactAgenda(body,content,title,footer);return;}
         if(card==Card.Games){CompactGame(body,content,title);return;}
-        Actions(footer,h-10,button,Limit(button*.61,26,30));
+        Actions(footer,h-pad,button,Limit(button*.55,23,26));
         var rows=content.OfType<Grid>().ToArray();
-        if(card==Card.Network){NetworkRows(rows,12,top,532,space);return;}
+        if(card==Card.Network){NetworkRows(rows,20,top,516,space);return;}
         var inline=content.OfType<Button>().Where(b=>b.Tag!=FooterAction).ToArray();
         if(card==Card.Spectrum || card==Card.Garden || card==Card.Sky){
             // Scale each illustration as one object, including the live spectrum bars.
@@ -289,10 +278,15 @@ partial class Clock {
         }
         if(card==Card.World || card==Card.SystemStats){
             bool world=card==Card.World;
-            double row=(space-(world?0:38))/3;
+            bool footnote=!world&&h>=275;
+            double row=(space-(footnote?38:0))/3;
             foreach(var grid in rows){
                 double x=Canvas.GetLeft(grid),y=Canvas.GetTop(grid);
-                if(!world && y>270){TypeRow(grid,10,bottom-38,536,38,25);continue;}
+                if(!world && y>270){
+                    if(footnote)TypeRow(grid,10,bottom-38,536,38,25);
+                    else {title.ToolTip=CardText(grid).Text;grid.Visibility=Visibility.Collapsed;}
+                    continue;
+                }
                 int n=(int)((y-80)/(world?54:68));
                 if(grid.Width>400)TypeRow(grid,14,top+n*row,528,row,27);
                 else if(world){
@@ -362,24 +356,33 @@ partial class Clock {
         // Text-heavy cards use the available lines rather than fixed vertical offsets.
         bool story=rows.Length==3 && CardText(rows[0]).TextWrapping==TextWrapping.Wrap;
         if(story){
+            if(space<150){
+                double info=Limit(space*.33,32,44),article=space-info;
+                TypeRow(rows[0],24,top,508,article,Math.Min(article*.36,32),TextAlignment.Left);
+                TypeRow(rows[1],24,top+article,220,info,22,TextAlignment.Left);
+                TypeRow(rows[2],250,top+article,282,info,22,TextAlignment.Right);
+                return;
+            }
             double summary=Limit(space*.22,30,70);
             double storyHeight=space-2*summary;
             // Reserve two readable lines for a headline in a shallow slot.
-            TypeRow(rows[0],14,top,528,storyHeight,Limit(storyHeight*.36,22,35));
-            TypeRow(rows[1],12,top+storyHeight,532,summary,27);
-            TypeRow(rows[2],12,top+storyHeight+summary,532,summary,24);
+            TypeRow(rows[0],24,top,508,storyHeight,Limit(storyHeight*.36,22,35),TextAlignment.Left);
+            TypeRow(rows[1],24,top+storyHeight,508,summary,27,TextAlignment.Left);
+            TypeRow(rows[2],24,top+storyHeight+summary,508,summary,24,TextAlignment.Left);
             return;
         }
         int count=card==Card.Habits?Math.Min(2,rows.Length):rows.Length;
         if(count==0)return;
-        double stepHeight=space/count;
+        // Keep related labels together when a square card has spare vertical space.
+        double stepHeight=count==1?space:Math.Min(space/count,96);
+        double groupTop=top+(space-count*stepHeight)/2;
         for(int i=0;i<count;i++){
             var text=CardText(rows[i]);
-            double size=text.FontSize>=33?43:i==0?32:27;
+            double size=text.FontSize>=33?43:i==0?35:i==1?26:23;
             if(count==1)size=card==Card.Notes?30:34;
-            if(stepHeight>92 && count>1)size+=3;
+            if(stepHeight>92 && count>1)size+=i==0?6:4;
             if(stepHeight>=80 && (count==2 || card==Card.Meeting || card==Card.Countdown))text.TextWrapping=TextWrapping.Wrap;
-            TypeRow(rows[i],14,top+i*stepHeight,528,stepHeight,size);
+            TypeRow(rows[i],25,groupTop+i*stepHeight,506,stepHeight,size,TextAlignment.Left);
         }
     }
     static void CompactAgenda(Canvas body,FrameworkElement[] content,Grid title,Button[] buttons){
