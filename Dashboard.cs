@@ -142,7 +142,8 @@ partial class Clock {
         var now=Now;
         int progress=(int)(now.TimeOfDay.TotalMinutes/14.4);
         TitleCard(1922,1100,266,"Day progress",cityName,accent);
-        Txt(progress+"%",1954,1177,200,68,48,ink,true);
+        var percent=Txt(progress+"%",1954,1177,200,68,48,ink,true);
+        ((Grid)percent.Parent).Tag=progress;
         Txt((23-now.Hour)+"h "+(59-now.Minute)+"m left",2170,1192,276,46,27,muted);
         Meter(1954,1264,492,progress,accent);
         Txt("Day "+now.DayOfYear+" of "+(DateTime.IsLeapYear(now.Year)?366:365),1954,1292,490,48,23,muted);

@@ -20,9 +20,9 @@ partial class Clock {
             face=widget;BeginCard(card);
             try{
                 widget.Children.Clear();
-                TimeSection(card,Now,(int)height);
-                if(card==Card.Weather)WideForecast(widget);
+                if(card==Card.Weather)ForecastContent(Now,w,height);
                 else{
+                    TimeSection(card,Now,(int)height);
                     var rows=widget.Children.OfType<Grid>().ToArray();
                     if(w<850)ExpandColumns(widget,card);
                     else{
@@ -76,25 +76,6 @@ partial class Clock {
                 Canvas.SetLeft(e,x*k);
                 e.Width*=k;
             }
-        }
-    }
-    static void WideForecast(Canvas body){
-        double w=body.Width;
-        double cell=(w-32)/7;
-        foreach(FrameworkElement e in body.Children){
-            double x=Canvas.GetLeft(e),y=Canvas.GetTop(e);
-            if(e is Border){Place(e,16,y,w-32,e.Height);continue;}
-            if(y<56){
-                if(e is Grid){
-                    if(x>400)TypeRow((Grid)e,w-250,0,232,55,26,TextAlignment.Right);
-                    else TypeRow((Grid)e,x,0,w-x-256,55,32,TextAlignment.Left);
-                }
-                continue;
-            }
-            int day=Math.Max(0,Math.Min(6,(int)((x-5)/78)));
-            double left=16+cell*day;
-            if(e is Grid)Place(e,left,y,cell,e.Height);
-            else Canvas.SetLeft(e,left+(cell-e.Width)/2);
         }
     }
     static void ActionStrip(Button[] buttons,double left,double width,double top,double height,double font,bool compact=false){
@@ -202,7 +183,7 @@ partial class Clock {
         var shapes=content.OfType<Border>().ToArray();
         if(card==Card.Agenda || card==Card.Games){
             if(card==Card.Agenda){
-                CompactAgenda(body,content,title,buttons);
+                CompactAgenda(body,content,title);
             }else{
                 var info=rows.Where(g=>Canvas.GetLeft(g)>270).ToArray();
                 var options=inline.Where(b=>Canvas.GetLeft(b)>270).ToArray();

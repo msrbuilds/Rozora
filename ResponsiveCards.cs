@@ -30,32 +30,10 @@ partial class Clock {
         }
     }
     void ForecastCard(DateTime now,double ratio){
-        int cols=ratio<1.1?3:ratio<2.55?4:7;
-        int width=cols*164+100;
-        Surface(0,0,width,cols==7?320:cols==4?498:674,Paint(panelColor));
-        string glyph;
-        string condition=Condition(out glyph);
-        WeatherIcon(glyph,34,21,48);
-        string temp=weather==null?"":weather.temperature_2m.ToString("0")+"°C   ";
-        var current=Label(temp+condition,98,19,cols==7?520:width-126,53,34,ink,true);
-        if(weather!=null)current.ToolTip="Feels like "+weather.apparent_temperature.ToString("0")+"°C  ·  Humidity "+weather.relative_humidity_2m.ToString("0")+"%";
-        if(cols==7 && weather!=null)Label(current.ToolTip.ToString(),640,19,width-672,53,25,muted,false,true);
-        Rule(32,86,width-64,1);
-        Label("7-DAY FORECAST",38,96,224,36,21,accent,true);
-        Label(weather==null?cityName:(failed?"Last data  ":"As of  ")+observed.ToString("HH:mm"),width-275,96,244,36,21,muted,false,true);
-        for(int i=0;i<7;i++){
-            int x=50+i%cols*164,y=140+i/cols*176;
-            DateTime d=now.Date.AddDays(i);
-            int j=days==null?-1:Array.IndexOf(days.time,d.ToString("yyyy-MM-dd"));
-            Label(i==0?"Today":d.ToString("ddd d"),x,y,164,42,25,i==0?accent:ink,true,true);
-            if(j<0){Label("—",x,y+50,164,48,28,muted,false,true);continue;}
-            string symbol;
-            string summary=Describe(days.weather_code[j],true,out symbol);
-            WeatherIcon(symbol,x+58,y+47,48);
-            face.Children[face.Children.Count-1].SetValue(ToolTipProperty,summary);
-            Label(days.temperature_2m_max[j].ToString("0")+"°",x+8,y+104,74,42,29,ink,true,true);
-            Label(days.temperature_2m_min[j].ToString("0")+"°",x+82,y+104,74,42,26,muted,false,true);
-        }
+        int width=Math.Max(556,(int)Math.Round(224*ratio));
+        int height=Math.Min(640,(int)Math.Round(width/ratio));
+        Surface(0,0,width,height,Paint(panelColor));
+        ForecastContent(now,width,height);
     }
     void PrayerCard(DateTime now,double ratio){
         // Match the slot before placing labels so short banners use their full width.

@@ -161,7 +161,12 @@ partial class Clock {
         preview.drives=new[]{"C   128 / 512 GB free","D   640 / 1024 GB free"};
         preview.systemValues=new[]{"3.70 GHz","32 GB","12 GB"};
         for(int i=0;i<48;i++)for(int j=0;j<3;j++)preview.SampleValue(metrics[j],42+24*Math.Sin(i*.54+j)+11*Math.Cos(i*2.9));
-        preview.days=new Forecast{time=new[]{DayKey(Now)},weather_code=new[]{1},temperature_2m_max=new[]{24d},temperature_2m_min=new[]{14d},sunrise=new[]{DayKey(Now)+"T06:30"},sunset=new[]{DayKey(Now)+"T18:00"}};
+        var dates=Enumerable.Range(0,7).Select(i=>DayKey(preview.Now.AddDays(i))).ToArray();
+        preview.weather=new Reading{temperature_2m=22,apparent_temperature=21,relative_humidity_2m=60,is_day=1,weather_code=2};
+        preview.observed=preview.Now;
+        preview.days=new Forecast{time=dates,weather_code=new[]{2,1,0,3,61,2,0},
+            temperature_2m_max=new double[]{24,25,27,22,21,23,26},temperature_2m_min=new double[]{14,16,16,13,11,13,15},
+            sunrise=dates.Select(d=>d+"T06:30").ToArray(),sunset=dates.Select(d=>d+"T18:00").ToArray()};
         preview.opt.data["history"]=String.Join("\n",Enumerable.Range(0,48).Select(i=>(DateTime.UtcNow.Ticks/TimeSpan.TicksPerMinute-i*30)+","+(i==18?-1:100+i*59%220)));
         preview.Example(Card.News,"A closer look at the night sky","Science","RSS");
         preview.Example(Card.Currency,"280.00 PKR","1 USD","ExchangeRate-API");
@@ -267,7 +272,7 @@ partial class Clock {
         for(int i=0;i<count;i++){
             var label=(string)items[i*2];
             var action=(Action)items[i*2+1];
-            if(label=="Refresh" || label=="Refresh daylight")ActionLink(label,28+i*w,261,w-10,49,accent,action);
+            if(label=="Refresh" || label=="Refresh daylight" || label=="Rates ↗" || label=="Edit")ActionLink(label,28+i*w,261,w-10,49,accent,action);
             else ActionButton(label,28+i*w,261,w-10,49,action,i==0?accent:null);
             ((Button)face.Children[face.Children.Count-1]).Tag=FooterAction;
         }

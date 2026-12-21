@@ -34,16 +34,20 @@ partial class Clock {
         Action edit=()=>ConfigureText(source,"One per line in "+cityName+" time. Use YYYY-MM-DD HH:mm | Title"+(countdown?"":" | https://meeting-link (optional)")+"\nExample\n"+DayKey(Now.AddDays(1))+" 14:30 | Design review","",s=>Lines(s).All(x=>ParseEvent(x)!=null));
         if(c==Card.Agenda){
             DateTime month=new DateTime(Now.Year,Now.Month,1).AddMonths(monthOffset);
-            Txt(month.ToString("MMMM yyyy"),28,79,232,35,22,accent,true);
+            Txt(month.ToString("MMMM yyyy"),28,79,232,35,22,ink,true);
             var daysOfWeek=new[]{"M","T","W","T","F","S","S"};
             for(int i=0;i<7;i++)Label(daysOfWeek[i],28+32*i,113,31,19,16,muted,true,true);
-            for(int d=1;d<=DateTime.DaysInMonth(month.Year,month.Month);d++){
-                var date=month.AddDays(d-1);
-                int n=((int)month.DayOfWeek+6)%7+d-1;
+            int offset=((int)month.DayOfWeek+6)%7;
+            int cells=((offset+DateTime.DaysInMonth(month.Year,month.Month)+6)/7)*7;
+            for(int n=0;n<cells;n++){
+                var date=month.AddDays(n-offset);
+                bool outside=date.Month!=month.Month;
                 int x=28+32*(n%7),y=134+20*(n/7);
-                if(date==Now.Date)Box(x,y,31,20,tile,6);
-                bool booked=events.Any(a=>a.at.Date==date);
-                Label(d.ToString(),x,y,31,20,17,booked?gold:date==Now.Date?accent:ink,booked||date==Now.Date,true);
+                bool today=date==Now.Date&&!outside;
+                if(today)Box(x,y,31,20,accent,20);
+                bool booked=!outside&&events.Any(a=>a.at.Date==date);
+                var day=Label(date.Day.ToString(),x,y,31,20,17,today?(lightInkPalette?"#FFFFFF":"#102032"):booked?gold:outside?muted:ink,booked||today,true);
+                if(outside)day.Opacity=.55;
             }
             int row=0;
             foreach(var a in events.Where(a=>a.at.Year==month.Year && a.at.Month==month.Month && (monthOffset!=0||a.at.Date>=Now.Date)).Take(3)){
@@ -51,12 +55,20 @@ partial class Clock {
                 Txt(a.name,274,109+row*55,250,28,21,ink).ToolTip=a.name;row++;
             }
             if(row==0)Txt("No appointments",274,120,246,44,23,muted);
-            Controls("Previous",(Action)(()=>{monthOffset=Math.Max(-120,monthOffset-1);UpdateCard(c);}),"Next",(Action)(()=>{monthOffset=Math.Min(120,monthOffset+1);UpdateCard(c);}),"Edit",edit);
+            for(int i=0;i<2;i++){
+                int delta=i==0?-1:1;
+                ActionButton(i==0?"\uE76B":"\uE76C",280+i*50,260,44,44,()=>{
+                    monthOffset=Math.Max(-120,Math.Min(120,monthOffset+delta));UpdateCard(c);
+                },null,i==0?"Previous month":"Next month",true);
+            }
+            ActionLink("Edit",420,260,90,44,accent,edit,"Edit appointments");
             return;
         }
         var nextEvent=events.FirstOrDefault(a=>a.at>=Now.AddMinutes(countdown?0:-15));
         if(nextEvent==null){Line(countdown?"Add a milestone":"No upcoming meetings");Line(cityName+" time",1,muted);Controls("Edit events",edit);return;}
-        Line(nextEvent.name);Line(Until(nextEvent.at),1,accent,38);Line(nextEvent.at.ToString("ddd d MMM · HH:mm")+"  ·  "+cityName,2,muted,22);
+        Line(nextEvent.name);Line(Until(nextEvent.at),1,accent,38);
+        if(countdown)((Grid)face.Children[face.Children.Count-1]).Tag=nextEvent.at-Now;
+        Line(nextEvent.at.ToString("ddd d MMM · HH:mm")+"  ·  "+cityName,2,muted,22);
         if(!countdown && Https(nextEvent.url))Controls("Join ↗",(Action)(()=>Launch(nextEvent.url)),"Edit agenda",edit);
         else Controls("Edit events",edit);
     }

@@ -631,7 +631,7 @@ partial class Clock {
         opt.data["Notes"]="Review the changes before the next team meeting.";
         opt.data["Habits"]="Morning walk";opt.data["growth"]="12";
         opt.data["Launcher"]="https://example.org\nhttps://github.com\nhttps://www.microsoft.com";
-        opt.data["Agenda"]=String.Join("\n",Enumerable.Range(1,3).Select(i=>DayKey(Now)+" "+(20+i)+":30 | Review "+i+" | https://example.org"));
+        var sampleAgenda=String.Join("\n",Enumerable.Range(1,3).Select(i=>DayKey(Now)+" "+(20+i)+":30 | Review "+i+" | https://example.org"));
         opt.data["Countdown"]=DayKey(Now.AddDays(3))+" 12:00 | Launch";
         opt.data["pins"]="Sample snippet";
         devices=new[]{"Laptop · 95%","Headphones · 34%"};
@@ -644,15 +644,18 @@ partial class Clock {
         Example(Card.Sports,"ARS  2     LIV  1","Full time","ESPN");
         Example(Card.Cricket,"PAK  154/3     NZ  167/6","Pakistan need 14 runs","ESPN · Stand 46");
         Example(Card.Watch,"Movie night","Personal watchlist","Saved locally");
-        Example(Card.Currency,"280.00 PKR","1 USD","ExchangeRate-API");
+        Example(Card.Currency,"276.70 PKR","1 USD  ·  Mon, 21 Dec 2026","ExchangeRate-API");
         Example(Card.Memories,"1969 · The first crewed Moon landing","History","Wikipedia");
         foreach(var f in feeds.Values){f.rows[0].url="https://example.org";f.rows.Add(f.rows[0]);}
         var github=feeds[Card.GitHub];
         github.updated=DateTime.Today.AddHours(10).AddMinutes(24).ToUniversalTime();
         github.rows[1]=new Story("Keep the forecast visible on smaller screens","Open issue · dashboard #24","GitHub","https://example.org/issues/24");
         github.rows.Add(new Story("Improve keyboard navigation","Open PR · dashboard #31","GitHub","https://example.org/pull/31"));
-        foreach(var size in new[]{new Size(566,450),new Size(310,135),new Size(250,250),new Size(390,215),new Size(488,265),
+        var sampleRates=feeds[Card.Currency].rows;
+        foreach(var size in new[]{new Size(366,265),new Size(1256,308),new Size(566,450),new Size(310,135),new Size(250,250),new Size(390,215),new Size(488,265),
             new Size(610,210),new Size(720,200),new Size(1256,174),new Size(2100,135)}){
+            opt.data["Agenda"]=size.Width==366?"":sampleAgenda;
+            feeds[Card.Currency].rows=sampleRates.Take(size.Width==366?1:2).ToList();
             bool wide=size.Width>=600;
             opt.light=size.Width==250;
             opt.military=size.Width==390;
@@ -704,6 +707,15 @@ partial class Clock {
                     Require(!controls.Any(other=>other!=b && Overlap(r,new Rect(Canvas.GetLeft(other),Canvas.GetTop(other),other.Width,other.Height))),"Action overlap "+c);
                 }
                 board.Children.Remove(card);card.RenderTransform=System.Windows.Media.Transform.Identity;
+                if((size.Width==366 && (c==Card.Agenda||c==Card.Currency||c==Card.Countdown||c==Card.Day||c==Card.Weather)) || (size.Width==1256 && size.Height==308 && c==Card.Weather)){
+                    var sample=new Border{Background=WidgetFill,CornerRadius=new CornerRadius(20),Child=new Viewbox{Child=card}};
+                    sample.Measure(size);sample.Arrange(new Rect(size));sample.UpdateLayout();
+                    var bitmap=new RenderTargetBitmap((int)size.Width,(int)size.Height,96,96,System.Windows.Media.PixelFormats.Pbgra32);
+                    bitmap.Render(sample);
+                    var encoder=new PngBitmapEncoder();encoder.Frames.Add(BitmapFrame.Create(bitmap));
+                    using(var file=File.Create(Path.Combine(dist,c+"-"+size.Width+".png")))encoder.Save(file);
+                    ((Viewbox)sample.Child).Child=null;
+                }
                 if(c>=Card.MediaPlayer && size.Width==488){
                     var frame=new Border{Padding=new Thickness(14),Child=new Viewbox{Child=card}};
                     frame.Measure(size);frame.Arrange(new Rect(size));frame.UpdateLayout();
