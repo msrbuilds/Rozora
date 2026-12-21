@@ -48,7 +48,7 @@ partial class Clock {
         double usable=width-2*pad;
         int upcoming=prayerDay==now.Date?Array.FindIndex(times,t=>t>now):-1;
         bool banner=width>=820;
-        double edge=Math.Min(20,height*.10);
+        double edge=Math.Min(20,VerticalInset(height));
         double headingHeight=Math.Min(42,height*.23);
         double head=edge+headingHeight+Math.Min(14,height*.065);
         var title=Txt("Azan times",(int)pad,(int)edge,202,(int)headingHeight,25,ink,true);
@@ -99,7 +99,7 @@ partial class Clock {
         double h=widget.Height=Limit(w/aspect,224,640);
         var rows=widget.Children.OfType<Grid>().ToArray();
         var controls=widget.Children.OfType<Button>().ToArray();
-        double side=Limit(h*.18,44,52),pad=Limit(.06*h,12,24);
+        double side=Limit(h*.18,44,52),pad=VerticalInset(h);
         Toolbar(controls,w-24,pad,side,CardText(rows[0]).Foreground);
         TypeRow(rows[0],24,pad,w-48-controls.Length*(side+8),side,25,TextAlignment.Left);
         double top=pad+side,space=h-top-pad;

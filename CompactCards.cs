@@ -8,6 +8,8 @@ using System.Windows.Media;
 
 partial class Clock {
     // Layout in a 556-unit column. The outer dashboard owns the final uniform scale.
+    // Match the Azan banner on shallow cards and cap the inset on taller layouts.
+    static double VerticalInset(double height){return Math.Min(32,height*.10);}
     static readonly object FooterAction=new object();
     double DisplayScale {get{return Width>0?Width/2520:2.0/3;}}
     bool FitCompact(Card card,Canvas widget,double width,double height){
@@ -94,11 +96,11 @@ partial class Clock {
         var rows=widget.Children.OfType<Grid>().ToArray();
         var buttons=widget.Children.OfType<Button>().ToArray();
         var shapes=widget.Children.OfType<Border>().ToArray();
-        double header=Limit(h*.15,38,48),pad=Limit(h*.06,12,26);
+        double header=Limit(h*.15,38,48),pad=VerticalInset(h);
         TypeRow(rows[0],24,pad,316,header,26,TextAlignment.Left);
         TypeRow(rows[1],342,pad,190,header,21,TextAlignment.Right);
         double top=header+pad+5,foot=Limit(h*.15,40,50);
-        double space=h-top-foot-8;
+        double space=h-top-foot-pad;
         if(card==Card.Spotify || card==Card.Outlook){
             var commands=card==Card.Spotify?buttons:buttons.Where(b=>Canvas.GetTop(b)>=380).ToArray();
             rows[1].Visibility=Visibility.Collapsed;
@@ -117,7 +119,7 @@ partial class Clock {
             TypeRow(rows[3],x,top+space/2-line-4,538-x,line,37,TextAlignment.Left);
             TypeRow(rows[4],x,top+space/2-4,538-x,line,29,TextAlignment.Left);
         }else if(card==Card.Activity){
-            double mid=top+(h-top)*.55;
+            double mid=top+(h-pad-top)*.53;
             for(int i=0;i<2;i++){
                 if(widget.Width==556)Inset(widget,24+i*260,top+4,248,mid-top-5,CardText(rows[i+2]).Foreground,.075);
                 TypeRow(rows[i+2],24+i*260,top+4,248,(mid-top)*.56,54);
@@ -125,11 +127,11 @@ partial class Clock {
             }
             Place(shapes[0],24,mid+4,508,1);
             if(widget.Width==556)shapes[0].Visibility=Visibility.Collapsed;
-            TypeRow(rows[6],12,mid+6,532,(h-mid-10)*.52,23);
-            TypeRow(rows[7],12,mid+6+(h-mid-10)*.52,532,(h-mid-10)*.42,23);
+            TypeRow(rows[6],12,mid+6,532,(h-mid-pad-6)*.52,23);
+            TypeRow(rows[7],12,mid+6+(h-mid-pad-6)*.52,532,(h-mid-pad-6)*.42,23);
         }else if(card==Card.Day){
             if(widget.Width==556){
-                double side=Math.Min(h-top-20,216),cy=(h+top-12)/2;
+                double side=Math.Min(h-top-pad,216),cy=(h+top-pad)/2;
                 foreach(var bar in shapes)bar.Visibility=Visibility.Collapsed;
                 TypeRow(rows[2],28,cy-side/2,side,side,side*.29);
                 DayRing(rows[2],shapes[0].Background,CardText(rows[1]).Foreground);
@@ -141,7 +143,7 @@ partial class Clock {
             TypeRow(rows[2],16,top,210,space*.75,58);
             TypeRow(rows[3],227,top,313,space*.75,32);
             foreach(var bar in shapes)Place(bar,18,top+space*.82,bar.Width*520/492,13);
-            TypeRow(rows[4],16,h-foot-6,524,foot,27);
+            TypeRow(rows[4],16,h-foot-pad,524,foot,27);
         }else if(card==Card.Outlook){
             var links=buttons.Where(b=>System.Windows.Automation.AutomationProperties.GetName(b)=="Open in Outlook").ToArray();
             rows[2].Visibility=Visibility.Collapsed;
@@ -215,14 +217,15 @@ partial class Clock {
     }
     void TimeSection(Card card,DateTime now,int h){
         if(card==Card.Clock){
-            var city=Label(cityHeading,24,h*.04,508,h*.18,25,accent,true,true);
+            double edge=VerticalInset(h),room=h-2*edge;
+            var city=Label(cityHeading,24,edge,508,room*.20,25,accent,true,true);
             city.Cursor=Cursors.Hand;city.MouseLeftButtonUp+=(s,e)=>LocationDialog();
             var time=now.ToString(opt.military?"HH:mm":"h:mm",CultureInfo.InvariantCulture);
-            var digits=CardText(Label(time,20,h*.18,516,h*.58,Math.Min(172,h*.5),ink,true,true));
+            var digits=CardText(Label(time,20,edge+room*.20,516,room*.60,Math.Min(172,room*.50),ink,true,true));
             if(!opt.military)digits.Inlines.Add(new System.Windows.Documents.Run("  "+now.ToString("tt",CultureInfo.InvariantCulture)){
                 Foreground=Paint(accent),FontSize=Limit(h*.19,24,40)
             });
-            Label(now.ToString("dddd, d MMMM yyyy",CultureInfo.InvariantCulture),24,h*.75,508,h*.19,27,muted,false,true);
+            Label(now.ToString("dddd, d MMMM yyyy",CultureInfo.InvariantCulture),24,edge+room*.80,508,room*.20,27,muted,false,true);
             return;
         }
         if(card==Card.Azan){PrayerContent(now,556,h);return;}
@@ -232,27 +235,28 @@ partial class Clock {
         bool side=w/h>=3.45;
         bool list=!side && h>=455;
         double pad=side?26:22, split=side?Math.Min(w*.34,480):w;
-        double head=side?h:Math.Min(170,h*.42);
+        double edge=VerticalInset(h),usable=h-2*edge;
+        double head=side?usable:Math.Min(170,usable*.41);
         string glyph;
         string condition=Condition(out glyph);
         string update=weather==null?"":(failed?"Last data  ":"As of  ")+observed.ToString("HH:mm");
         string detail=weather==null?"":"Feels like "+weather.apparent_temperature.ToString("0")+"°  ·  "+weather.relative_humidity_2m+"% humidity";
         double icon=Math.Min(side?75:90,head*.56);
         double valueWidth=side?split-2*pad-icon-8:Math.Min(200,head*1.45);
-        Label(cityName,pad,head*.06,side?split-2*pad:w*.46,head*.26,side?23:25,ink,true);
-        var value=Label(weather==null?"—":weather.temperature_2m.ToString("0")+"°C",pad,head*.27,valueWidth,head*(side?.45:.65),Math.Min(80,head*.55),ink,true);
+        Label(cityName,pad,edge,side?split-2*pad:w*.46,head*.26,side?23:25,ink,true);
+        var value=Label(weather==null?"—":weather.temperature_2m.ToString("0")+"°C",pad,edge+head*.26,valueWidth,head*(side?.45:.65),Math.Min(80,head*.55),ink,true);
         value.ToolTip=detail+"  "+update;
         double x=side?split-pad-icon:w-pad-icon;
-        WeatherIcon(glyph,(int)x,(int)(head*(side?.47:.5)-icon/2),(int)icon);
+        WeatherIcon(glyph,(int)x,(int)(edge+head*(side?.47:.5)-icon/2),(int)icon);
         double caption=side?pad:pad+valueWidth+8;
         double available=side?split-2*pad:x-caption-5;
-        Label(condition,caption,head*(side?.70:.19),available,head*(side?.24:.33),side?24:28,ink,true).ToolTip=detail+"  "+update;
-        if(!side)Label(update,caption,head*.53,available,head*.28,21,failed?gold:muted);
-        else ((Viewbox)Label(update,split*.44,head*.06,split*.56-pad,head*.26,19,failed?gold:muted).Children[0]).HorizontalAlignment=HorizontalAlignment.Right;
-        if(side)Rule((int)split,26,1,(int)h-52);
-        else Rule((int)pad,(int)head,(int)(w-pad*2),1);
-        double left=side?split+14:12, top=side?15:head+6;
-        double cell=(w-left-12)/7,row=(h-top-12)/(list?7:1);
+        Label(condition,caption,edge+head*(side?.74:.13),available,head*(side?.24:.33),side?24:28,ink,true).ToolTip=detail+"  "+update;
+        if(!side)Label(update,caption,edge+head*.50,available,head*.28,21,failed?gold:muted);
+        else ((Viewbox)Label(update,split*.44,edge,split*.56-pad,head*.26,19,failed?gold:muted).Children[0]).HorizontalAlignment=HorizontalAlignment.Right;
+        if(side)Rule((int)split,(int)edge,1,(int)usable);
+        else Rule((int)pad,(int)(edge+head),(int)(w-pad*2),1);
+        double left=side?split+14:12, top=side?edge:edge+head+6;
+        double cell=(w-left-12)/7,row=(h-top-edge)/(list?7:1);
         for(int i=0;i<7;i++){
             var date=now.Date.AddDays(i);
             int j=days==null?-1:Array.IndexOf(days.time,DayKey(date));
@@ -330,7 +334,7 @@ partial class Clock {
         var title=(Grid)body.Children[0];
         var content=body.Children.Cast<FrameworkElement>().Skip(1).ToArray();
         var footer=content.OfType<Button>().Where(b=>b.Tag==FooterAction).ToArray();
-        double head=Limit(.15*h,44,48),pad=Limit(.06*h,12,26);
+        double head=Limit(.15*h,44,48),pad=VerticalInset(h);
         double top=head+pad+9,bottom=h-pad,space=bottom-top;
         if(card==Card.Agenda){CompactAgenda(body,content,title);return;}
         if(card==Card.Games){CompactGame(body,content,title);return;}
@@ -625,8 +629,8 @@ partial class Clock {
         double width=wide?body.Width:556;
         double inset=18, gridWidth=split?(wide?width*.49:284):width-2*inset;
         double head=Limit(h*.145,36,60);
-        double margin=Limit(h*.04,8,18);
-        double gridBottom=split?h-12:empty?h-60:h*.65;
+        double margin=VerticalInset(h);
+        double gridBottom=split?h-margin:empty?h-margin-46:h*.65;
         var dates=content.Where(e=>e!=month && !(e is Button) && Canvas.GetLeft(e)<=260).ToArray();
         int weeks=1+(int)((dates.Max(e=>Canvas.GetTop(e))-134)/20);
         double line=(gridBottom-head-margin-4)/(weeks+1),cell=gridWidth/7;
@@ -645,7 +649,7 @@ partial class Clock {
             }
         }
         double left=split?inset+gridWidth+14:inset+6;
-        double start=split?head+margin+4:gridBottom+5,area=h-start-10;
+        double start=split?head+margin+4:gridBottom+5,area=h-start-margin;
         double available=width-left-inset;
         if(empty){TypeRow(appointments[0],left,start,available,area,23);return;}
         int entries=appointments.Length/2;
@@ -672,8 +676,9 @@ partial class Clock {
     static void CompactGame(Canvas body,FrameworkElement[] content,Grid title){
         double h=body.Height;
         bool tall=h>412;
-        double side=Math.Min(tall?344:270,h-(tall?126:28));
-        double left=tall?(556-side)/2:18,top=tall?53:(h-side)/2;
+        double edge=VerticalInset(h),room=h-2*edge;
+        double side=Math.Min(tall?344:270,room-(tall?102:0));
+        double left=tall?(556-side)/2:18,top=tall?edge+50:(h-side)/2;
         double x=tall?18:left+side+20,w=556-x-18;
         title.Visibility=Visibility.Collapsed;
         foreach(var e in content){
@@ -685,13 +690,13 @@ partial class Clock {
                 else TypeRow((Grid)e,px,py,e.Width*scale,e.Height*scale,31*scale);
             }else if(e is Button){
                 int n=oldY<250?0:1;
-                IconButton((Button)e,x+w/2-49+n*54,h-59,44,HeaderTone(title));
-            }else if(oldY<120)TypeRow((Grid)e,x,7,w,46,30);
+                IconButton((Button)e,x+w/2-49+n*54,h-edge-44,44,HeaderTone(title));
+            }else if(oldY<120)TypeRow((Grid)e,x,edge,w,46,30);
             else if(tall){
-                double space=h-side-120;
+                double space=room-side-102;
                 if(space<35)e.Visibility=Visibility.Collapsed;
                 else TypeRow((Grid)e,x,top+side,w,space,24);
-            }else TypeRow((Grid)e,x,53,w,h-119,23);
+            }else TypeRow((Grid)e,x,edge+46,w,room-96,23);
         }
     }
 }

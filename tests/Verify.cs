@@ -687,6 +687,11 @@ partial class Clock {
                     cover=null;
                 }
                 var body=c>Card.Azan?surfaces[c]:card;
+                double inset=c==Card.Azan?Math.Min(20,VerticalInset(body.Height)):VerticalInset(body.Height);
+                foreach(var element in body.Children.OfType<FrameworkElement>().Where(e=>e.Visibility==Visibility.Visible && !(e is Canvas))){
+                    double y=Canvas.GetTop(element);
+                    Require(y>=inset-1 && y+element.Height<=body.Height-inset+1,"Vertical padding "+c+" "+size+" "+element.GetType().Name+" "+y+".."+(y+element.Height)+" in "+body.Height);
+                }
                 if(c>Card.Azan)Require(body.Tag is Card && body.Height==card.Height,"Keep compact layout after refresh "+c);
                 if(c>Card.Azan && c!=Card.Agenda && c!=Card.Games){
                     var header=(Grid)body.Children[0];
