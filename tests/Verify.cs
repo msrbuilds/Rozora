@@ -399,6 +399,8 @@ partial class Clock {
         var names=card.Children.OfType<Grid>().Where(g=>prayers.Contains(CardText(g).Text)).ToArray();
         int next=Array.FindIndex(times,t=>t>Now);
         if(next>=0)Require(card.Children.OfType<Grid>().Any(g=>CardText(g).Text.StartsWith(prayers[next]+" in ")),"Next prayer countdown");
+        var elements=card.Children.Cast<FrameworkElement>();
+        Require(elements.All(e=>Canvas.GetTop(e)>=card.Height*.09 && Canvas.GetTop(e)+e.Height<=card.Height*.91),"Azan vertical insets");
         Require(names.Length==5 && card.Width*((System.Windows.Media.ScaleTransform)card.RenderTransform).ScaleX>1250,"Wide prayer card fills slot");
         Require(Canvas.GetLeft(names.First())<card.Width*.04 && Canvas.GetLeft(names.Last())+names.Last().Width>card.Width*.96,"Prayers span both edges");
         board.Children.Remove(card);card.RenderTransform=System.Windows.Media.Transform.Identity;
@@ -654,7 +656,7 @@ partial class Clock {
         var sampleRates=feeds[Card.Currency].rows;
         var highlights=new System.Windows.Controls.Primitives.UniformGrid{Columns=3,Rows=3,Background=Paint(dashboardColor)};
         var featured=new[]{Card.Activity,Card.Battery,Card.MediaPlayer,Card.Habits,Card.GitHub,Card.Kanban,Card.Processes,Card.Breaks,Card.GoogleCalendar};
-        foreach(var size in new[]{new Size(366,265),new Size(1256,308),new Size(566,450),new Size(310,135),new Size(250,250),new Size(390,215),new Size(488,265),
+        foreach(var size in new[]{new Size(366,265),new Size(1256,198),new Size(1256,308),new Size(566,450),new Size(310,135),new Size(250,250),new Size(390,215),new Size(488,265),
             new Size(610,210),new Size(720,200),new Size(1256,174),new Size(2100,135)}){
             opt.data["Agenda"]=size.Width==366?"":sampleAgenda;
             feeds[Card.Currency].rows=sampleRates.Take(size.Width==366?1:2).ToList();
@@ -733,7 +735,7 @@ partial class Clock {
                     Require(!controls.Any(other=>other!=b && Overlap(r,new Rect(Canvas.GetLeft(other),Canvas.GetTop(other),other.Width,other.Height))),"Action overlap "+c);
                 }
                 board.Children.Remove(card);card.RenderTransform=System.Windows.Media.Transform.Identity;
-                if(size.Width==366 || (size.Width==1256 && size.Height==308 && c==Card.Weather)){
+                if(size.Width==366 || (size.Width==1256 && size.Height==308 && c==Card.Weather) || (size.Width==1256 && size.Height==198 && c==Card.Azan)){
                     var sample=new Border{Background=WidgetFill,CornerRadius=new CornerRadius(20),Child=new Viewbox{Child=card}};
                     sample.Measure(size);sample.Arrange(new Rect(size));sample.UpdateLayout();
                     var bitmap=new RenderTargetBitmap((int)size.Width,(int)size.Height,96,96,System.Windows.Media.PixelFormats.Pbgra32);

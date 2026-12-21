@@ -44,15 +44,17 @@ partial class Clock {
     }
     void PrayerContent(DateTime now,int width,int height){
         bool list=height>=344;
-        double pad=Math.Min(26,width*.03),head=Math.Min(60,height*.29);
+        double pad=Math.Min(26,width*.03);
         double usable=width-2*pad;
         int upcoming=prayerDay==now.Date?Array.FindIndex(times,t=>t>now):-1;
         bool banner=width>=820;
-        double headingHeight=Math.Min(42,head-10);
-        var title=Txt("Azan times",(int)pad,(int)((head-headingHeight)/2),202,(int)headingHeight,25,ink,true);
+        double edge=Math.Min(20,height*.10);
+        double headingHeight=Math.Min(42,height*.23);
+        double head=edge+headingHeight+Math.Min(14,height*.065);
+        var title=Txt("Azan times",(int)pad,(int)edge,202,(int)headingHeight,25,ink,true);
         HeaderIcon((Grid)title.Parent,Card.Azan,accent);
         double methodWidth=usable*(banner||list?.48:.34);
-        var method=Label(MethodLabel,width-pad-methodWidth,3,methodWidth,head-5,21,muted);
+        var method=Label(MethodLabel,width-pad-methodWidth,edge,methodWidth,headingHeight,21,muted);
         ((Viewbox)method.Children[0]).HorizontalAlignment=HorizontalAlignment.Right;
         if(prayerDay!=now.Date){
             Label(requesting?"Updating prayer times…":"Prayer times unavailable",pad,head,usable,height-head,28,muted,false,true);
@@ -62,20 +64,20 @@ partial class Clock {
             int minutes=(int)Math.Ceiling((times[upcoming]-now).TotalMinutes);
             string next=prayers[upcoming]+" in "+(minutes>=60?minutes/60+"h ":"")+minutes%60+"m";
             title.ToolTip=next;
-            if(banner)Label(next,pad+212,3,usable*.48-212,head-5,22,accent,true);
+            if(banner)Label(next,pad+212,edge,usable*.48-212,headingHeight,22,accent,true);
             else if(list){
                 Label(next,pad+6,head,usable,34,23,accent,true);
                 head+=40;
-            }else Label(next,pad+193,3,usable-methodWidth-201,head-5,20,accent,true,true);
+            }else Label(next,pad+193,edge,usable-methodWidth-201,headingHeight,20,accent,true,true);
         }
         double cell=usable/(list?1:prayers.Length);
-        double row=(height-head-Math.Min(15,height*.065))/(list?prayers.Length:1);
+        double row=(height-head-edge)/(list?prayers.Length:1);
         for(int i=0;i<prayers.Length;i++){
             double x=pad+(list?0:i*cell),y=head+(list?i*row:0);
             bool active=i==upcoming;
             if(active){
                 Put(new Border{Width=cell-6,Height=row-2,Background=Paint(accent),Opacity=.125,CornerRadius=new CornerRadius(15)},x+3,y);
-                if(!list)Put(new Border{Width=cell*.24,Height=4,CornerRadius=new CornerRadius(2),Background=Paint(accent)},x+cell*.38,y+row-6);
+                if(!list)Put(new Border{Width=cell*.24,Height=4,CornerRadius=new CornerRadius(2),Background=Paint(accent)},x+cell*.38,y+row-10);
             }else if(!list && i>0 && i-1!=upcoming)Rule((int)x,(int)(y+row*.2),1,(int)(row*.6));
             string time=times[i].ToString(opt.military?"HH:mm":"h:mm tt",CultureInfo.InvariantCulture);
             if(list){
