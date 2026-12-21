@@ -92,7 +92,7 @@ partial class Clock {
                 Box(39+i*15,217,10,5,i<11?accent:i<22?blue:lavender,5);
                 bars[i]=(Border)face.Children[face.Children.Count-1];
             }
-            Txt(audioState,28,224,500,32,20,muted);
+            Txt(audioState,28,224,500,32,20,muted).Tag=loop==null;
             Controls(loop==null?"Start visualizer":"Stop visualizer",(Action)ToggleSpectrum);
         }
     }

@@ -172,7 +172,7 @@ partial class Clock {
         if(!ram && processes.Length>0 && processes[0].cpu<0)Line("Measuring CPU use…");
         else foreach(var row in processes.OrderByDescending(p=>ram?p.mb:p.cpu).ThenByDescending(p=>p.mb).Skip(page*3).Take(3)){
             string name=row.name.Length>17?row.name.Substring(0,16)+"…":row.name;
-            Line((page*3+n+1)+"   "+name+"    "+(ram?row.mb.ToString("N0")+" MB":row.cpu.ToString("0.0")+"%"),n,n==0?accent:ink,25);
+            MetricLine(new Metric((page*3+n+1)+"   "+name,ram?row.mb.ToString("N0")+" MB":row.cpu.ToString("0.0")+"%",ram?-1:row.cpu),n,n==0?accent:ink);
             ((FrameworkElement)face.Children[face.Children.Count-1]).ToolTip=row.name+"  ·  PID "+row.id;
             n++;
         }

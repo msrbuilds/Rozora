@@ -305,14 +305,28 @@ partial class Clock {
                 bins[47-(int)((minute-t)/30)].Add(ms);
         }
         Line(latency,0,accent);
+        bool empty=bins.All(b=>b.Count==0);
         for(int i=0;i<48;i++){
             var bin=bins[i];
             int height=bin.Count==0?4:bin.Any(v=>v<0)?80:(int)Math.Max(10,Math.Min(80,bin.Average()/6));
             Box(36+i*10,230-height,8,height,bin.Count==0?tile:bin.Any(v=>v<0)?gold:green,3);
         }
-        Txt("24h  ·  "+bins.Sum(b=>b.Count(v=>v<0))+" failed checks  ·  gaps unmeasured",30,252,500,49,22,muted);
+        Txt(empty?"No checks recorded in the last 24 hours":"24h  ·  "+bins.Sum(b=>b.Count(v=>v<0))+" failed checks  ·  gaps unmeasured",30,252,500,49,22,muted).Tag=empty;
     }
-    string[] drives=new string[0],devices=new string[0];
+    struct Metric {
+        public readonly string name,value;
+        public readonly double level;
+        public readonly bool warning;
+        public Metric(string name,string value,double level=-1,bool warning=false){
+            this.name=name;this.value=value;this.level=level;this.warning=warning;
+        }
+        public override string ToString(){return name+(value==""?"":"  ·  "+value);}
+    }
+    Metric[] drives=new Metric[0],devices=new Metric[0];
+    void MetricLine(Metric item,int index,string color){
+        Line(item.ToString(),index,item.warning?gold:color,24);
+        ((Grid)face.Children[face.Children.Count-1]).Tag=item;
+    }
     bool scanning;
     async void Hardware(){
         if(scanning)return;
@@ -320,25 +334,29 @@ partial class Clock {
         try{
             if(Enabled("Storage")){
                 drives=await Task.Run(()=>DriveInfo.GetDrives().Where(d=>d.DriveType==DriveType.Fixed && d.IsReady)
-                    .Select(d=>d.Name+"   "+(d.AvailableFreeSpace/1073741824d).ToString("0.#")+" / "+(d.TotalSize/1073741824d).ToString("0.#")+" GB free"+(d.AvailableFreeSpace<d.TotalSize/10?"  ·  LOW":"")).ToArray());
+                    .Select(d=>{
+                        long free=d.AvailableFreeSpace,total=d.TotalSize;
+                        bool low=free<total/10;
+                        return new Metric(d.Name,(free/1073741824d).ToString("0.#")+" / "+(total/1073741824d).ToString("0.#")+" GB free"+(low?" · LOW":""),total>0?100.0*free/total:-1,low);
+                    }).ToArray());
                 UpdateCard(Card.Storage);
             }
             if(Enabled("Battery")){
                 var power=Forms.SystemInformation.PowerStatus;
-                var rows=new List<string>();
+                var rows=new List<Metric>();
                 if((power.BatteryChargeStatus&Forms.BatteryChargeStatus.NoSystemBattery)==0 && power.BatteryLifePercent<=1)
-                    rows.Add("PC  ·  "+power.BatteryLifePercent.ToString("0%")+"  ·  "+power.PowerLineStatus);
-                else rows.Add("PC  ·  "+power.PowerLineStatus);
+                    rows.Add(new Metric("PC · "+power.PowerLineStatus,power.BatteryLifePercent.ToString("0%"),power.BatteryLifePercent*100,power.BatteryLifePercent<.2));
+                else rows.Add(new Metric("PC",power.PowerLineStatus.ToString()));
                 const string prop="{104EA319-6EE2-4701-BD47-8DDBF425BBE5} 2";
                 try{
                     var found=await DeviceInformation.FindAllAsync("System.Devices.Present:=System.StructuredQueryType.Boolean#True",new[]{prop},DeviceInformationKind.Device);
                     foreach(var d in found){
                         object v;
                         if(d.Properties.TryGetValue(prop,out v)&&v!=null && Convert.ToInt32(v)<=100)
-                            rows.Add(d.Name+"  ·  "+v+"%");
+                            rows.Add(new Metric(d.Name,v+"%",Convert.ToInt32(v),Convert.ToInt32(v)<20));
                     }
                 }catch(Exception){}
-                if(rows.Count==1)rows.Add("No accessory levels reported");
+                if(rows.Count==1)rows.Add(new Metric("No accessory levels reported",""));
                 devices=rows.Distinct().ToArray();UpdateCard(Card.Battery);
             }
         }catch(Exception){}finally{scanning=false;}
@@ -391,7 +409,9 @@ partial class Clock {
                 else MessageBox.Show("This shortcut is unavailable.");
             },null,path);
         }
-        Controls("Edit shortcuts",(Action)(()=>ConfigureText(Card.Launcher,"Enter one HTTPS URL, local folder or full .exe path per line.","",s=>Lines(s).All(x=>Https(x)||LocalTarget(x)))),"Next",(Action)(()=>Advance(Card.Launcher,count)));
+        Action edit=()=>ConfigureText(Card.Launcher,"Enter one HTTPS URL, local folder or full .exe path per line.","",s=>Lines(s).All(x=>Https(x)||LocalTarget(x)));
+        if(count>1)Controls("Edit shortcuts",edit,"Next",(Action)(()=>Advance(Card.Launcher,count)));
+        else Controls("Edit shortcuts",edit);
     }
     void MonitorCard(Card c){
         if(c==Card.Launcher){Launcher();return;}
@@ -413,8 +433,9 @@ partial class Clock {
         var rows=c==Card.Storage?drives:devices;
         if(rows.Length==0)Line("Waiting for Windows…");
         int count=(rows.Length+2)/3,j=0;
-        foreach(var text in rows.Skip(IndexFor(c,count)*3).Take(3))Line(text,j++,text.EndsWith("LOW")?gold:ink,23);
-        Controls("Refresh",(Action)Hardware,"Next",(Action)(()=>Advance(c,count)));
+        foreach(var item in rows.Skip(IndexFor(c,count)*3).Take(3))MetricLine(item,j++,ink);
+        if(count>1)Controls("Refresh",(Action)Hardware,"Next",(Action)(()=>Advance(c,count)));
+        else Controls("Refresh",(Action)Hardware);
     }
     void TickMonitors(){
         if(Enabled("SystemStats") && counter%4==1)SystemSample();

@@ -58,7 +58,9 @@ partial class Clock {
             var board=BoardItems();
             var active=board.FirstOrDefault(b=>b.column==1)??board.FirstOrDefault(b=>b.column==0);
             Line(active==null?(board.Count==0?"Plan your first task":"All tasks done"):active.name);
-            Line(String.Join("    ",lanes.Select((name,i)=>name+" "+board.Count(b=>b.column==i))),1,accent);
+            var counts=lanes.Select((name,i)=>board.Count(b=>b.column==i)).ToArray();
+            Line(String.Join("    ",lanes.Select((name,i)=>name+" "+counts[i])),1,accent);
+            ((Grid)face.Children[face.Children.Count-1]).Tag=counts;
             Line("Drag cards in the board to move them",2,muted,22);
             Controls("Open board",(Action)OpenBoard);return;
         }

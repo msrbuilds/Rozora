@@ -90,7 +90,9 @@ partial class Clock {
             }catch(Exception){Line("Unavailable · "+city,i);}
             i++;
         }
-        Controls("Time zones",(Action)(()=>ConfigureText(Card.World,"One IANA time zone per line. Green marks weekdays from 9 am to 5 pm.",defaultZones,ValidZones)),"Next",(Action)(()=>Advance(Card.World,count)));
+        Action edit=()=>ConfigureText(Card.World,"One IANA time zone per line. Green marks weekdays from 9 am to 5 pm.",defaultZones,ValidZones);
+        if(count>1)Controls("Time zones",edit,"Next",(Action)(()=>Advance(Card.World,count)));
+        else Controls("Time zones",edit);
     }
     void Grow(){
         if(!Enabled("Garden"))return;
@@ -136,14 +138,16 @@ partial class Clock {
                 if(dates.Contains(DayKey(d)))Box(39+71*j,238,42,4,green,2);
             }
         }
-        Controls(done?"Undo":"Done",(Action)(()=>{
+        Action toggle=()=>{
             if(done)dates.Remove(date);
             else{
                 dates.Add(date);
                 if(task && ReadValue("award."+item)!=date){opt.data["award."+item]=date;Grow();}
             }
             Record(id,String.Join("\n",dates.Skip(Math.Max(0,dates.Count-(task?1:366)))));
-        }),"Next",(Action)(()=>Advance(c,list.Length)),"Edit",edit);
+        };
+        if(list.Length>1)Controls(done?"Undo":"Done",toggle,"Next",(Action)(()=>Advance(c,list.Length)),"Edit",edit);
+        else Controls(done?"Undo":"Done",toggle,"Edit",edit);
     }
     DateTime breakAt,workStart;
     string project;

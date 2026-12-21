@@ -634,8 +634,8 @@ partial class Clock {
         var sampleAgenda=String.Join("\n",Enumerable.Range(1,3).Select(i=>DayKey(Now)+" "+(20+i)+":30 | Review "+i+" | https://example.org"));
         opt.data["Countdown"]=DayKey(Now.AddDays(3))+" 12:00 | Launch";
         opt.data["pins"]="Sample snippet";
-        devices=new[]{"Laptop · 95%","Headphones · 34%"};
-        drives=new[]{"C   235 / 512 GB free","D   700 / 1024 GB free"};
+        devices=new[]{new Metric("Laptop","95%",95),new Metric("Headphones","34%",34)};
+        drives=new[]{new Metric("C:","235 / 512 GB free",46),new Metric("D:","700 / 1024 GB free",68)};
         for(int i=0;i<48;i++)for(int j=0;j<3;j++)SampleValue(metrics[j],new[]{26,68,15}[j]+10*Math.Sin(i*.3+j)+4*Math.Sin(i*1.7));
         Example(Card.News,"A new telescope gives astronomers a closer look at the night sky","Science","RSS");
         Example(Card.GitHub,"2 open issues  ·  3 open PRs","28 days of contributions","octocat");
@@ -652,6 +652,8 @@ partial class Clock {
         github.rows[1]=new Story("Keep the forecast visible on smaller screens","Open issue · dashboard #24","GitHub","https://example.org/issues/24");
         github.rows.Add(new Story("Improve keyboard navigation","Open PR · dashboard #31","GitHub","https://example.org/pull/31"));
         var sampleRates=feeds[Card.Currency].rows;
+        var highlights=new System.Windows.Controls.Primitives.UniformGrid{Columns=3,Rows=3,Background=Paint(dashboardColor)};
+        var featured=new[]{Card.Activity,Card.Battery,Card.MediaPlayer,Card.Habits,Card.GitHub,Card.Kanban,Card.Processes,Card.Breaks,Card.GoogleCalendar};
         foreach(var size in new[]{new Size(366,265),new Size(1256,308),new Size(566,450),new Size(310,135),new Size(250,250),new Size(390,215),new Size(488,265),
             new Size(610,210),new Size(720,200),new Size(1256,174),new Size(2100,135)}){
             opt.data["Agenda"]=size.Width==366?"":sampleAgenda;
@@ -680,6 +682,14 @@ partial class Clock {
                     label.Measure(new Size(double.PositiveInfinity,double.PositiveInfinity));
                     Require(label.DesiredSize.Width<=header.Width+1,"Title fits "+c+" "+size+" "+label.DesiredSize.Width+"/"+header.Width);
                 }
+                if(size.Width==310 && (c==Card.Battery||c==Card.Storage||c==Card.World||c==Card.Launcher)){
+                    var action=body.Children.OfType<Button>().Single(b=>b.Tag==FooterAction);
+                    Require(Canvas.GetTop(action)<30 && Canvas.GetLeft(action)>=354,"Keep single action beside header "+c);
+                }
+                if(size.Width==366 && (c==Card.Battery||c==Card.Storage||c==Card.Mixer||c==Card.Processes||c==Card.QuickControls)){
+                    var metricsShown=body.Children.OfType<Grid>().Where(g=>g.Tag is Metric).ToArray();
+                    Require(metricsShown.Length>0 && metricsShown.All(g=>g.Children.OfType<Border>().Count()==2),"Show levels "+c);
+                }
                 if(c==Card.SystemStats){
                     var fields=body.Children.OfType<Grid>().Where(g=>g.Visibility==Visibility.Visible).ToArray();
                     foreach(var value in systemValues)Require(fields.Any(g=>CardText(g).Text==value),"Hardware details "+value+" "+size);
@@ -707,13 +717,24 @@ partial class Clock {
                     Require(!controls.Any(other=>other!=b && Overlap(r,new Rect(Canvas.GetLeft(other),Canvas.GetTop(other),other.Width,other.Height))),"Action overlap "+c);
                 }
                 board.Children.Remove(card);card.RenderTransform=System.Windows.Media.Transform.Identity;
-                if((size.Width==366 && (c==Card.Agenda||c==Card.Currency||c==Card.Countdown||c==Card.Day||c==Card.Weather)) || (size.Width==1256 && size.Height==308 && c==Card.Weather)){
+                if(size.Width==366 || (size.Width==1256 && size.Height==308 && c==Card.Weather)){
                     var sample=new Border{Background=WidgetFill,CornerRadius=new CornerRadius(20),Child=new Viewbox{Child=card}};
                     sample.Measure(size);sample.Arrange(new Rect(size));sample.UpdateLayout();
                     var bitmap=new RenderTargetBitmap((int)size.Width,(int)size.Height,96,96,System.Windows.Media.PixelFormats.Pbgra32);
                     bitmap.Render(sample);
                     var encoder=new PngBitmapEncoder();encoder.Frames.Add(BitmapFrame.Create(bitmap));
                     using(var file=File.Create(Path.Combine(dist,c+"-"+size.Width+".png")))encoder.Save(file);
+                    if(size.Width==366 && featured.Contains(c)){
+                        highlights.Children.Add(new System.Windows.Controls.Image{Source=bitmap,Margin=new Thickness(7)});
+                        if(highlights.Children.Count==featured.Length){
+                            var bounds=new Size(1140,837);
+                            highlights.Measure(bounds);highlights.Arrange(new Rect(bounds));highlights.UpdateLayout();
+                            var sheetImage=new RenderTargetBitmap(1140,837,96,96,System.Windows.Media.PixelFormats.Pbgra32);
+                            sheetImage.Render(highlights);
+                            var preview=new PngBitmapEncoder();preview.Frames.Add(BitmapFrame.Create(sheetImage));
+                            using(var file=File.Create(Path.Combine(dist,"collection.png")))preview.Save(file);
+                        }
+                    }
                     ((Viewbox)sample.Child).Child=null;
                 }
                 if(c>=Card.MediaPlayer && size.Width==488){

@@ -157,8 +157,8 @@ partial class Clock {
         preview.opt.data["Countdown"]=DayKey(Now.AddDays(7))+" 12:00 | Launch day";
         preview.opt.data["Launcher"]="https://github.com\nhttps://example.org";
         preview.down="3.4 MB/s";preview.up="255 KB/s";preview.latency="46 ms  ·  Cloudflare HTTPS";
-        preview.devices=new[]{"Laptop  ·  84%","Headphones  ·  62%"};
-        preview.drives=new[]{"C   128 / 512 GB free","D   640 / 1024 GB free"};
+        preview.devices=new[]{new Metric("Laptop","84%",84),new Metric("Headphones","62%",62)};
+        preview.drives=new[]{new Metric("C:","128 / 512 GB free",25),new Metric("D:","640 / 1024 GB free",62.5)};
         preview.systemValues=new[]{"3.70 GHz","32 GB","12 GB"};
         for(int i=0;i<48;i++)for(int j=0;j<3;j++)preview.SampleValue(metrics[j],42+24*Math.Sin(i*.54+j)+11*Math.Cos(i*2.9));
         var dates=Enumerable.Range(0,7).Select(i=>DayKey(preview.Now.AddDays(i))).ToArray();
@@ -272,7 +272,7 @@ partial class Clock {
         for(int i=0;i<count;i++){
             var label=(string)items[i*2];
             var action=(Action)items[i*2+1];
-            if(label=="Refresh" || label=="Refresh daylight" || label=="Rates ↗" || label=="Edit")ActionLink(label,28+i*w,261,w-10,49,accent,action);
+            if(label=="Refresh" || label=="Refresh daylight" || label=="Rates ↗" || label=="Edit" || label=="Edit note" || label=="Edit shortcuts" || label=="Time zones" || label=="Edit events" || label=="Edit agenda")ActionLink(label,28+i*w,261,w-10,49,accent,action);
             else ActionButton(label,28+i*w,261,w-10,49,action,i==0?accent:null);
             ((Button)face.Children[face.Children.Count-1]).Tag=FooterAction;
         }
