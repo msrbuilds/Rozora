@@ -77,6 +77,7 @@ partial class Clock {
         list.Add(r);
         LayoutConfig.columns[id.ToString()]=ColumnOf(key);
         LayoutConfig.sizes[id.ToString()]=SizeOf(key);
+        if(opt.cardThemes.ContainsKey(key.ToString()))opt.cardThemes[id.ToString()]=ThemeFor(key);
         string color=OverrideFor(key);
         if(color!=null)opt.cardColors[id.ToString()]=color;
         if(opt.cardOpacities.ContainsKey(key.ToString()))opt.cardOpacities[id.ToString()]=CardAlpha(key);
@@ -87,7 +88,7 @@ partial class Clock {
         opt.desktop.copies.RemoveAll(r=>r.id==(int)key);
         opt.desktop.floating.Remove(id);opt.positions.Remove(id);
         LayoutConfig.columns.Remove(id);LayoutConfig.sizes.Remove(id);
-        opt.cardColors.Remove(id);opt.cardOpacities.Remove(id);
+        opt.cardThemes.Remove(id);opt.cardColors.Remove(id);opt.cardOpacities.Remove(id);
         DisposeCopy(key);
         SaveView();RefreshSettings();
     }
@@ -111,7 +112,7 @@ partial class Clock {
                 copies.Add(key,child);
             }
             child.opt.light=opt.light;child.opt.cardColor=FillFor(key);child.opt.opacity=opt.opacity;
-            child.opt.cardOpacity=CardAlpha(key);
+            child.opt.matrixAccent=opt.matrixAccent;child.opt.cardTheme=ThemeFor(key);child.opt.cardOpacity=CardAlpha(key);
             BeginCard(key);
             Surface(0,0,556,332,Paint(panelColor));
             child.copyFrame=new Canvas{Width=556,Height=332,Tag=key,ClipToBounds=true};
@@ -327,6 +328,7 @@ partial class Clock {
         if(Kind(id)==Card.Clock)Command(menu,"24-hour clock",()=>{child.opt.military=!child.opt.military;child.SaveView();},child.opt.military);
         if(Kind(id)==Card.Outlook)Command(menu,"Stop sync",child.StopMail,false,child.opt.outlook);
         AddOpacity(menu,"Card opacity",CardAlpha(id),v=>opt.cardOpacities[id.ToString()]=v);
+        menu.Items.Add(ThemeMenu(id));
         menu.Items.Add(ColorMenu(id,"Background color"));
         WindowCommands(menu,id);
         if(!Freeform&&!Floating(id))CardLayoutMenu(menu,id);
@@ -352,8 +354,8 @@ partial class Clock {
         if(on && tray!=null)tray.ShowBalloonTip(4000,"Rozora · Click-through","Right-click the tray icon to restore mouse input.",Forms.ToolTipIcon.Info);
         RefreshSettings();
     }
-    static readonly string[] shortcutLabels={"Show or hide Rozora","Edit dashboard","Toggle click-through","Next profile","Open settings"};
-    static readonly string shortcutKeys="REDPS";
+    static readonly string[] shortcutLabels={"Show or hide Rozora","Edit dashboard","Toggle click-through","Next profile","Open settings","Widget gallery"};
+    static readonly string shortcutKeys="REDPSG";
     readonly HashSet<int> registered=new HashSet<int>();
     HwndSource source;
     void ConnectShortcuts(){
@@ -388,6 +390,7 @@ partial class Clock {
             StartEdit();
         }else if(!Editing && i==3 && opt.profiles.Count>0)SwitchProfile(NextProfile());
         else if(!Editing && i==4)OpenSettings(7);
+        else if(!Editing && i==5)Gallery();
     }
     void FloatingViewCommand(ContextMenu menu){
         if(opt.layout==3 && floats.Count>0 && !awaitingDisplay)

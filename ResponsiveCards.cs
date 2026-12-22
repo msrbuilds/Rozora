@@ -57,7 +57,7 @@ partial class Clock {
         var method=Label(MethodLabel,width-pad-methodWidth,edge,methodWidth,headingHeight,21,muted);
         ((Viewbox)method.Children[0]).HorizontalAlignment=HorizontalAlignment.Right;
         if(prayerDay!=now.Date){
-            Label(requesting?"Updating prayer times…":"Prayer times unavailable",pad,head,usable,height-head,28,muted,false,true);
+            Label(requesting?"Updating prayer times…":"Prayer times unavailable",pad,head,usable,height-head-edge,28,muted,false,true);
             return;
         }
         if(upcoming>=0){

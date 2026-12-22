@@ -13,6 +13,7 @@ using System.Windows.Media.Imaging;
 
 partial class Clock {
     public class Usage {
+        [ScriptIgnore] public DateTime ReportedAt {get;set;}
         public string label {get;set;}
         public double used {get;set;}
         public long reset {get;set;}

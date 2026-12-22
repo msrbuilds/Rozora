@@ -34,7 +34,7 @@ partial class Clock {
         Action edit=()=>ConfigureText(source,"One per line in "+cityName+" time. Use YYYY-MM-DD HH:mm | Title"+(countdown?"":" | https://meeting-link (optional)")+"\nExample\n"+DayKey(Now.AddDays(1))+" 14:30 | Design review","",s=>Lines(s).All(x=>ParseEvent(x)!=null));
         if(c==Card.Agenda){
             DateTime month=new DateTime(Now.Year,Now.Month,1).AddMonths(monthOffset);
-            Txt(month.ToString("MMMM yyyy"),28,79,232,35,22,ink,true);
+            MatrixHeading(Txt(month.ToString("MMMM yyyy"),28,79,232,35,22,ink,true));
             var daysOfWeek=new[]{"M","T","W","T","F","S","S"};
             for(int i=0;i<7;i++)Label(daysOfWeek[i],28+32*i,113,31,19,16,muted,true,true);
             int offset=((int)month.DayOfWeek+6)%7;
@@ -110,7 +110,7 @@ partial class Clock {
         Txt(points<3?"Seedling":points<9?"Growing":"In bloom",210,99,314,51,32,accent,true);
         Txt(points+" growth points",210,151,315,40,24,ink);
         if(points>=9)Label("✿",79,70,60,52,43,gold,true,true);
-        Txt("Finish tasks or focus sessions to grow.",28,264,506,42,23,muted);
+        Footnote("Finish tasks or focus sessions to grow.",28,264,506,42,muted);
     }
     void Checklist(Card c){
         bool task=c==Card.Tasks;

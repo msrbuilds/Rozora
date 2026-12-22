@@ -59,28 +59,63 @@ partial class Clock {
     }
 
     Session selectedMedia;
+    Session[] lastPlaying=new Session[0];
+    bool manualSource;
+
+    // Windows can return no current session even while a browser is playing.
+    // A direct command always targets the displayed session, never a replacement.
+    static int MediaIndex(bool[] playing,int previous,int current,int started,bool manual,string command){
+        if(playing.Length==0)return -1;
+        if(command=="source" && previous>=0)return (previous+1)%playing.Length;
+        if(previous>=0 && (command!="" || manual))return previous;
+        if(current>=0 && playing[current])return current;
+        if(started>=0)return started;
+        if(previous>=0 && playing[previous])return previous;
+        int active=Array.IndexOf(playing,true);
+        return active>=0?active:previous>=0?previous:current>=0?current:0;
+    }
+    static string MediaName(string id){
+        // Firefox's default Windows install reports its installation ID as the app name.
+        if(id.Split(';')[0]=="308046B0AF4A39CB" || id.IndexOf("Firefox",StringComparison.OrdinalIgnoreCase)>=0)return "Firefox";
+        if(id.StartsWith("5319275A.WhatsAppDesktop",StringComparison.OrdinalIgnoreCase))return "WhatsApp";
+        return id.Split('!')[0].Split('_')[0];
+    }
     bool transportBusy,canBack,canForward,canPlay,isPlaying;
     DateTime transportDue;
     string track="No media playing",performer="Start music or a video",sourceApp="Windows media sessions";
     int sessionCount,sessionIndex;
-    async void Transport(string command){
+    async void Transport(string command){await RefreshTransport(command);}
+    async Task RefreshTransport(string command){
         if(transportBusy)return;
         transportBusy=true;
         try{
             if(media==null)media=await GlobalSystemMediaTransportControlsSessionManager.RequestAsync();
-            var sessions=media.GetSessions().ToArray();
+            var available=new List<Session>();
+            var playingNow=new List<Session>();
+            foreach(var session in media.GetSessions()){
+                try{
+                    var infoForSession=session.GetPlaybackInfo();
+                    if(infoForSession==null)continue;
+                    if(infoForSession.PlaybackStatus==GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing)playingNow.Add(session);
+                    available.Add(session);
+                }catch(Exception){continue;} // A closing session should not block the other players.
+            }
+            var sessions=available.ToArray();
             sessionCount=sessions.Length;
             if(sessionCount==0){
-                selectedMedia=null;track="No media playing";performer="Start music or a video";sourceApp="Windows media sessions";
+                selectedMedia=null;manualSource=false;lastPlaying=new Session[0];track="No media playing";performer="Start music or a video";sourceApp="Windows media sessions";
                 canBack=canForward=canPlay=false;isPlaying=false;return;
             }
-            int i=Array.IndexOf(sessions,selectedMedia??media.GetCurrentSession());
-            bool changed=i<0;
-            if(changed)i=0;
-            if(command=="source")i=(i+1)%sessionCount;
+            int previous=available.IndexOf(selectedMedia);
+            int preferred=available.IndexOf(media.GetCurrentSession());
+            int started=available.IndexOf(playingNow.FirstOrDefault(s=>!lastPlaying.Contains(s)));
+            if(previous<0 || started>=0 || sessionCount==1)manualSource=false;
+            if(command=="source" && sessionCount>1)manualSource=true;
+            int i=MediaIndex(sessions.Select(playingNow.Contains).ToArray(),previous,preferred,started,manualSource,command);
+            lastPlaying=playingNow.ToArray();
             var current=selectedMedia=sessions[i];sessionIndex=i;
             bool ok=true;
-            if(!changed){
+            if(previous==i){
                 if(command=="play"){
                     var prior=current.GetPlaybackInfo();
                     if(prior.Controls.IsPlayPauseToggleEnabled)ok=await current.TryTogglePlayPauseAsync();
@@ -95,9 +130,9 @@ partial class Clock {
             canBack=info.Controls.IsPreviousEnabled;canForward=info.Controls.IsNextEnabled;
             canPlay=info.Controls.IsPlayPauseToggleEnabled || (isPlaying?info.Controls.IsPauseEnabled:info.Controls.IsPlayEnabled);
             var meta=await current.TryGetMediaPropertiesAsync();
-            sourceApp=current.SourceAppUserModelId.Split('!')[0].Split('_')[0];
-            track=String.IsNullOrWhiteSpace(meta.Title)?sourceApp:meta.Title;
-            performer=!ok?"Control declined by player":String.IsNullOrWhiteSpace(meta.Artist)?(isPlaying?"Playing":"Paused"):meta.Artist;
+            sourceApp=MediaName(current.SourceAppUserModelId);
+            track=meta==null||String.IsNullOrWhiteSpace(meta.Title)?sourceApp:meta.Title;
+            performer=!ok?"Control declined by player":meta==null||String.IsNullOrWhiteSpace(meta.Artist)?(isPlaying?"Playing":"Paused"):meta.Artist;
         }catch(Exception){
             canBack=canForward=canPlay=isPlaying=false;track="Player unavailable";performer="Waiting for a media session";
             sourceApp="Windows media sessions";selectedMedia=null;sessionCount=0;

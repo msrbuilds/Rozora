@@ -6,8 +6,20 @@ import '../style.css';
 const repo='https://github.com/msrbuilds/Rozora';
 const store="https://apps.microsoft.com/detail/9N9LBQTR4HFB";
 const download=repo+'/releases/latest/download/Rozora-win-x64.zip';
+const showcase=[
+ ['Styles','Classic, Liquid Glass and Dot Matrix together on one desktop'],
+ ['Daily','Clock, weather and prayer times'],
+ ['Planning','Unified agenda, Kanban and Gmail'],
+ ['Hardware','System gauges, network speeds and processes'],
+ ['Developer','Repository stats, Docker monitor and deployments'],
+ ['AI','Codex, Claude and Grok usage with reset countdowns'],
+ ['Focus','Focus timer, Media Player and Desk Garden'],
+ ['Layout','Arrange and resize widgets in Edit mode'],
+ ['Leisure','Sports, news and puzzles'],
+ ['Tools','Currency, sound controls and shortcuts']
+].map(([label,alt],index)=>({label,alt,src:'/showcase/'+String(index+1).padStart(2,'0')+'-'+label+'.webp'}));
 const everyday=[
- ['mediaplayer','Universal media player','Switch between music and browser video.'],
+ ['mediaplayer','Media Player','Switch between music and browser video.'],
  ['mixer','Audio mixer','Mute one app while another keeps playing.'],
  ['quickcontrols','Quick controls','Adjust your mic, speakers and display.'],
  ['calculator','Smart calculator','Calculate percentages and convert units.'],
@@ -27,13 +39,13 @@ const features=[
  [Timer,'Focus & screen time','Run a 25-minute focus session, take a five-minute break and see how much active time you spend in AI apps.'],
  [AudioLines,'Music & priority mail','Switch media sources, adjust app volume and see important unread messages from Outlook.'],
  [MoonStar,'Prayer times','Follow five daily prayers with the next one highlighted. Choose your calculation method and Asr convention.'],
- [PanelsTopLeft,'Flexible layouts','Arrange 57 widgets across one to four columns or drag and resize each card in the dashboard editor.']
+ [PanelsTopLeft,'Flexible layouts','Arrange 64 widgets across one to four columns or drag and resize each card in the dashboard editor.']
 ] as const;
 const tour=[
- ['gallery','Browse the gallery','Search 57 previews, see how many widgets you use in each category and add a card with one click.'],
+ ['gallery','Browse the gallery','Search 64 previews, see how many widgets you use in each category and add a card with one click.'],
  ['collection','Find widget controls','Hover over an icon beside a title to see its action. Compact controls leave more room for readings and tasks.'],
  ['wide-azan','See the next prayer','Check all five prayer times and the countdown to the next prayer today. Resize the widget to switch between a row and a list.'],
- ['system-566','Check your hardware','See CPU speed, installed RAM and dedicated GPU memory beside live usage graphs.'],
+ ['system-566','Check your hardware','See CPU speed, installed RAM and dedicated GPU memory alongside live usage gauges.'],
  ['network-488','Test your connection','Compare live traffic with your last download and upload test. A test can use hundreds of MB.'],
  ['editor','Move and resize','Drag a widget to move it, drop it on another to swap places, or pull a corner to resize. Select Done to save.'],
  ['panel6','Choose a layout','Start with one of six presets. Adjust column widths, spacing and card sizes to fit your screen.'],
@@ -49,7 +61,7 @@ const faqs=[
  ['How do updates work?', 'Microsoft Store manages updates for Store installations. For portable copies, choose Settings → Updates → Check for updates or enable daily checks. Rozora checks GitHub Releases, asks before installing and verifies the ZIP against GitHub’s SHA-256 digest.']
 ];
 const title='Rozora — Desktop dashboard for Windows 11';
-const description='Build a Windows 11 dashboard with 57 widgets for calendars, Kanban, tasks, weather, media playback, system monitoring, prayer times and AI usage.';
+const description='Build a Windows 11 dashboard with 64 widgets for calendars, Kanban, tasks, weather, media playback, system monitoring, prayer times and AI usage.';
 ---
 <!doctype html>
 <html lang="en">
@@ -58,7 +70,7 @@ const description='Build a Windows 11 dashboard with 57 widgets for calendars, K
 <title>{title}</title><meta name="description" content={description}/>
 <link rel="icon" href="/Rozora.png"/><link rel="canonical" href={Astro.site}/>
 <meta property="og:title" content={title}/><meta property="og:description" content={description}/>
-<meta property="og:image" content={new URL('/social-preview.png',Astro.site)}/><meta property="og:url" content={Astro.site}/><meta property="og:type" content="website"/>
+<meta property="og:image" content={new URL('/showcase/01-Styles.webp',Astro.site)}/><meta property="og:url" content={Astro.site}/><meta property="og:type" content="website"/>
 <meta name="twitter:card" content="summary_large_image"/>
 </head>
 <body>
@@ -70,13 +82,21 @@ const description='Build a Windows 11 dashboard with 57 widgets for calendars, K
 <button id="menu" aria-expanded="false" aria-controls="links" aria-label="Toggle navigation"><Menu/></button>
 </header>
 <section class="hero">
-<a class="version" href="#connected"><i></i>v1.5.0 · Connected Productivity <ArrowRight size={14}/></a>
+<a class="version" href="#developer"><i></i>v1.6.0 · Developer Dashboard <ArrowRight size={14}/></a>
 <h1>Your day, <span>at a glance.</span></h1>
-<p>Float individual widgets on your Windows 11 desktop or build a dashboard from 57 widgets. Save a layout for work and another for home. Free and open source.</p>
+<p>Build a Windows 11 dashboard with 64 widgets. Mix Classic, Liquid Glass and Dot Matrix, or float a few favorites over your wallpaper. Free and open source.</p>
 <div class="actions"><a href={store}><img src="/store-badge.svg" width="205" height="56" alt="Get it from Microsoft Store"/></a><a class="btn light" href={download}><Download size={18}/>Portable ZIP</a></div>
-<button id="dashboard" aria-label="Enlarge dashboard screenshot"><img src="/Lahore6.png" width="1680" height="945" fetchpriority="high" alt="Rozora dashboard with clock, weather, prayer times, Spotify, focus timer and AI usage using sample data"/><span><Expand size={19}/></span></button>
+<button id="dashboard" aria-label="Enlarge selected feature"><img src={showcase[0].src} width="1920" height="1080" fetchpriority="high" alt={showcase[0].alt}/><span><Expand size={19}/></span></button>
+<div class="showcase" role="group" aria-label="Explore Rozora features">{showcase.map(({label,alt,src},i)=><button data-banner={src} data-description={alt} aria-pressed={i===0}>{label}</button>)}</div>
 </section>
 </div>
+<section id="developer" class="wrap block split">
+<div><b>New in v1.6.0</b><h2>From commit to deployment.</h2>
+<p>Keep seven developer widgets beside your work. Follow Docker containers, GitHub repositories and deployments. Watch site uptime, domain and TLS expiry, provider incidents and AI API spending.</p>
+<p>Press <kbd>Ctrl + Alt + G</kbd> to open the widget gallery, then choose Developer.</p>
+<a class="guide" href="/docs/#developer">Set up developer widgets <ArrowRight size={17}/></a></div>
+<a href="/docs/#developer"><img style="width:100%;border-radius:16px" src="/docs/developer-dashboard.png" loading="lazy" alt="Repository stats, deployments, Docker, uptime, TLS, service status and GitHub activity"/></a>
+</section>
 <section id="connected" class="wrap block split">
 <div><b><a href={repo+'/releases/tag/v1.5.0'}>v1.5.0 · Connected Productivity <ArrowUpRight size={15}/></a></b>
 <h2>See what’s next.</h2>
@@ -123,7 +143,7 @@ const description='Build a Windows 11 dashboard with 57 widgets for calendars, K
 <div class="grid">{features.map(([Icon,title,body])=><article><Icon size={26}/><h3>{title}</h3><p>{body}</p></article>)}</div>
 </section>
 <section id="layouts" class="wrap block">
-<b>Widget gallery</b><h2>Explore all 57 widgets.</h2>
+<b>Widget gallery</b><h2>Explore all 64 widgets.</h2>
 <div class="tour">
 <div>{tour.map(([src,title,body],i)=><button data-shot={'/docs/'+src+'.png'} aria-pressed={i===0}><strong>{title}</strong><span>{body}</span></button>)}
 <a href="/docs/#gallery">Read the widget guide <ArrowRight size={16}/></a></div>
@@ -139,13 +159,20 @@ const description='Build a Windows 11 dashboard with 57 widgets for calendars, K
 <section class="end"><h2>Make your desktop yours.</h2><a href={store}><img src="/store-badge.svg" width="205" height="56" alt="Get it from Microsoft Store"/></a><p>Free for Windows 11 x64 · <a href={download}>Download portable ZIP</a></p><p>Portable builds are unsigned · <a href="/policies/">Code signing policy</a></p></section>
 </main>
 <footer class="wrap"><img src="/Logo.png" width="116" height="26" alt="Rozora"/><a href="https://msrbuilds.com">By MSR Builds</a><a href={repo+'/releases/latest'}>Releases</a><a href="/docs/">Docs</a><a href={repo+'/issues'}>Support</a><a href={repo}>GitHub</a><a href="/policies/">Code signing policy</a><a href="/policies/#privacy">Privacy policy</a></footer>
-<dialog aria-label="Dashboard screenshot"><form method="dialog"><button aria-label="Close preview"><X/></button></form><img src="/Lahore6.png" alt="Full dashboard with illustrative data"/></dialog>
+<dialog aria-label="Dashboard screenshot"><form method="dialog"><button aria-label="Close preview"><X/></button></form><img src={showcase[0].src} alt={showcase[0].alt}/></dialog>
 <script>
 const menu=document.querySelector('#menu')!;
 const toggle=(open:boolean)=>{ menu.setAttribute('aria-expanded',String(open)); document.querySelector('nav')!.classList.toggle('open',open); };
 menu.addEventListener('click',()=>toggle(menu.getAttribute('aria-expanded')!=='true'));
 document.querySelector('nav')!.addEventListener('click',()=>toggle(false));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')toggle(false)});
+const feature=document.querySelector<HTMLImageElement>('#dashboard img')!;
+const tabs=document.querySelectorAll<HTMLButtonElement>('[data-banner]');
+tabs.forEach(tab=>tab.onclick=()=>{
+ tabs.forEach(button=>button.setAttribute('aria-pressed',String(button===tab)));
+ feature.src=tab.dataset.banner!;
+ feature.alt=tab.dataset.description!;
+});
 const dialog=document.querySelector('dialog')!;
 const preview=document.querySelector<HTMLImageElement>('#preview img')!;
 const choices=document.querySelectorAll<HTMLButtonElement>('[data-shot]');

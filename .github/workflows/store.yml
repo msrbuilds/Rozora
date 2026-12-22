@@ -38,5 +38,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: Rozora-Store-listing
-          path: dist/store/listing/
+          path: |
+            dist/store/Rozora-Listing.zip
+            dist/store/Rozora-Banners.zip
           if-no-files-found: error

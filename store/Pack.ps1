@@ -7,7 +7,7 @@ try {
     if(!$sdk){throw 'Install the Windows SDK with MakeAppx.exe'}
     $root=New-Item -ItemType Directory -Force dist/store
     $package=New-Item -ItemType Directory -Force dist/store/package
-    $listing=New-Item -ItemType Directory -Force dist/store/listing
+    $listing=New-Item -ItemType Directory -Force dist/store/partner-center
     & .\build.cmd store
     if($LASTEXITCODE){throw 'Store build failed'}
     $exe=Join-Path $package.FullName 'rozora.exe'
@@ -47,7 +47,12 @@ try {
             throw "Unexpected packaged bytes for $file"
         }
     }
-    Copy-Item dist/store/0?-*.png,dist/store/Hero.png,dist/store/AppTile.png,store/Listing.md -Destination $listing.FullName
-    Compress-Archive -Path dist/store/listing/* -DestinationPath dist/store/Rozora-Listing.zip -Force
+    $shots=Get-ChildItem dist/store/screens/*.png
+    $banners=Get-ChildItem dist/store/banners/*.png
+    if($shots.Count -ne 10 -or $banners.Count -ne 10){throw "Incomplete listing artwork"}
+    $assets=@($shots.FullName)+@('dist/store/Hero.png','dist/store/AppTile.png','store/Listing.md')
+    Copy-Item -LiteralPath $assets -Destination $listing.FullName
+    Compress-Archive -LiteralPath $assets -DestinationPath dist/store/Rozora-Listing.zip -Force
+    Compress-Archive -LiteralPath $banners.FullName -DestinationPath dist/store/Rozora-Banners.zip -Force
     Write-Output "Verified $msix for Partner Center (unsigned)"
 } finally { Pop-Location }

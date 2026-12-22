@@ -30,8 +30,23 @@ const sections = [
     images:[['docs/collection','Icon controls on compact cards']]
   },
   {
+    id:'developer',title:'Developer Dashboard',
+    text:'Press Ctrl + Alt + G and choose Developer. Add only the widgets you need. Use the Edit icon on a widget to change its source.',
+    items:[
+      ['Docker monitor','Start Docker Desktop or configure the Docker CLI context. Check container state, health, CPU and memory every 15 seconds.'],
+      ['Website uptime','Enter up to six public HTTPS URLs, one per line. Rozora checks response headers once a minute. Leave credentials out of URLs.'],
+      ['Repository stats','Enter owner/repository for a public GitHub project. Check stars, forks, releases and issue counts.'],
+      ['Deployments','Connect a Vercel project, Netlify site or Dokploy application with a provider token. For Dokploy, specify the trusted HTTPS origin.'],
+      ['AI API costs','Use an OpenAI or Anthropic organization admin key with billing access. Daily and monthly costs are in USD and use UTC. Provider reporting can lag. These costs are separate from subscription usage.'],
+      ['Domain & TLS','Enter a bare domain to check its certificate and domain expiry. Unsupported registries may omit the registration date.'],
+      ['Service status','Follow public incidents from GitHub, Cloudflare, OpenAI and Anthropic. Active incidents appear first.'],
+      ['Remove a credential','Choose Edit → Forget shared key. This affects all profiles and copies using the provider or Dokploy origin. Revoke the key with the provider to disable it elsewhere.']
+    ],
+    images:[['docs/developer-dashboard','Developer tools and GitHub activity']]
+  },
+  {
     id:'connected',title:'Connected Productivity',
-    text:'Press F10, open Widgets → Browse widget gallery and choose Connected. Add any of the seven cards. The board and agenda work offline without an account.',
+    text:'Press F10, open Widgets → Open widget gallery and choose Connected. Add any of the seven cards. The board and agenda work offline without an account.',
     items:[
       ['Kanban board','Choose Open board, type a task and press Enter. Drag its title into To Do, Doing or Done, or use the move buttons. Changes save on this PC.'],
       ['Unified agenda','Select View to see upcoming appointments, deadlines, incomplete daily tasks, active Kanban tasks and connected events. Add an appointment as YYYY-MM-DD HH:mm | Title | optional HTTPS link. Times follow the main dashboard city.'],
@@ -53,7 +68,7 @@ const sections = [
   },
   {
     id:'everyday',title:'Everyday Essentials',
-    text:'The Everyday category includes eight optional widgets. Press F10, select Widgets → Browse widget gallery and choose Everyday. Select Add on the cards you want, then close the gallery. Existing layouts stay as they are.',
+    text:'The Everyday category includes eight optional widgets. Press F10, select Widgets → Open widget gallery and choose Everyday. Select Add on the cards you want, then close the gallery. Existing layouts stay as they are.',
     items:[
       ['Choose a workspace','Use Dashboard mode. Right-click a new card to detach or duplicate it, or use Edit to resize it. The controls below also work in floating windows.'],
       ['Finding the update','Check the version in Settings. The Store edition updates through Microsoft Store. Portable users can select Settings → Updates → Check for updates.']
@@ -64,7 +79,7 @@ const sections = [
     id:'audio',title:'Media and audio mixer',
     text:'Start playback in a compatible Windows app. For example, play music and start a browser video. Use the player to pick what you control and the mixer to choose what you hear.',
     items:[
-      ['Universal media player','Select Source to cycle through available Windows media sessions. Prev, Play or Pause and Next depend on what the selected app supports. The original Spotify card always targets Spotify.'],
+      ['Media Player','The player follows active Windows media sessions, including Firefox. Select Source to switch manually until new playback starts. Prev, Play or Pause and Next depend on what the selected app supports. The original Spotify card always targets Spotify.'],
       ['Audio mixer','Select Next to browse apps, or Mix for all volume sliders on your default output. Release a slider to apply. Mute affects that app. Sessions with the same process name are grouped.'],
       ['Missing a source?','Start playback and check the default output in Windows sound settings. A player may provide audio without exposing playback controls.']
     ],
@@ -105,7 +120,7 @@ const sections = [
     text:'In Dashboard mode, right-click any widget and select Detach. Drag the background to move it and pull the lower-right corner to resize. You can detach the clock, weather and prayer times separately.',
     items:[
       ['Two clocks, two cities','Right-click Clock and choose Duplicate. Right-click the copy, choose Set city for this widget and search for another city. Detach both clocks to place them independently.'],
-      ['Copies','Each profile allows 32 extra copies across the 57 widget types. A copy has its own appearance and saved content. Removing it deletes that content.'],
+      ['Copies','Each profile allows 32 extra copies across the 64 widget types. A copy has its own appearance and saved content. Removing it deletes that content.'],
       ['Across screens','Right-click a floating widget and select Move to screen when several displays are connected. Choose Always on top to keep it above other apps.'],
       ['Floating widgets only','Right-click a detached widget and choose Show only floating widgets. Select Show full dashboard from a widget or the tray to restore the board.'],
       ['Dock again','Choose Return to dashboard on a floating widget or use Settings → Desktop Freedom → Dock all.']
@@ -119,13 +134,13 @@ const sections = [
       ['Save a workspace','Choose New profile and give the current layout a unique name. Switch profiles here or from the tray. Profiles have separate layouts, appearance and copies. Original widget data, accounts, main city and startup settings are shared.'],
       ['Share a layout','Export writes a JSON file with placement, colors and visibility. It leaves out cities, personal content, accounts and launcher paths. Import previews widget types and asks for a new profile name. Connected widgets use your local accounts.'],
       ['Click-through','Ctrl + Alt + D lets clicks reach apps behind the dashboard and floating widgets. Press it again or right-click the tray icon and choose Restore mouse input. Click-through and floating-only mode reset on restart.'],
-      ['Global shortcuts','Hold Ctrl + Alt and press R to show or hide Rozora, E to edit, D for click-through, P for the next profile or S for settings. Turn shortcuts off or check for conflicts under Global keyboard shortcuts.']
+      ['Global shortcuts','Hold Ctrl + Alt and press R to show or hide Rozora, E to edit, D for click-through, G for the gallery, P for the next profile or S for settings. Turn shortcuts off or check for conflicts under Global keyboard shortcuts.']
     ],
     images:[['docs/profiles','Default and Work profiles, layout sharing and desktop controls']]
   },
   {
     id:'gallery',title:'Widget gallery',
-    text:'Press F10 with Rozora focused, then choose Widgets → Browse widget gallery. You can also right-click empty dashboard space and select Widget gallery. Both editions include 57 widgets. The 46 optional widgets stay off until you add them, so updating preserves your layout.',
+    text:'Press Ctrl + Alt + G or click the grid beside Edit. Press Ctrl + F to search the gallery and Esc to close it. You can also right-click empty dashboard space and select Widget gallery. Both editions include 64 widgets. The 53 optional widgets stay off until you add them, so updating preserves your layout.',
     items:[
       ['Find a widget','Search by name or choose a category. Signature (3/7) means three of seven are on your dashboard. Search filters the previews without changing category totals.'],
       ['Add or remove','Choose Add, then configure the card on your dashboard. Remove hides it and keeps its settings. Choose On dashboard to see active widgets.'],
@@ -148,9 +163,9 @@ const sections = [
   },
   {
     id:'monitors',title:'System and network monitors',
-    text:'Choose Utility in the gallery to add either monitor. Both work in columns and freeform layouts.',
+    text:'Choose Utility in the gallery to add either monitor. Both work in columns and freeform layouts. System gauges use 0–100%. Network gauges share an automatic scale within each download and upload pair. Hover over a gauge to see the scale or recent system history.',
     items:[
-      ['System monitor','Read CPU frequency, installed RAM and dedicated VRAM beside each usage graph. Rozora tracks the busiest engine on the GPU with the most dedicated memory. Hover over VRAM for its name. A dash means Windows did not supply a value.'],
+      ['System monitor','Check CPU, RAM and GPU usage on circular gauges alongside CPU frequency, installed RAM and dedicated VRAM. Hover over a gauge for recent history. Rozora tracks the busiest engine on the GPU with the most dedicated memory. Hover over VRAM for its name. A dash means Windows did not supply a value.'],
       ['Network monitor','Live traffic shows adapter activity in KB/s or MB/s. Last test shows estimated internet throughput in Mbps. Hover over its time for the date. Check latency times an HTTPS request to Cloudflare.'],
       ['Speed test','Three connections transfer data through Cloudflare for six seconds each way after warm-up. This can use hundreds of MB or more. Cancel keeps the previous result. Completed results stay on this PC after restart.'],
       ['Internet Health','Add this Signature card for a day of connection checks. Gaps mark unmeasured minutes. Amber means a check failed, which can also happen if Cloudflare is blocked.']
@@ -174,7 +189,7 @@ const sections = [
     id:'settings',title:'Settings and widgets',
     text:'Select the gear beside Edit or press F10 with Rozora focused. You can also open Settings from the system tray.',
     items:[
-      ['Widgets','Use the switches for the original widgets or select Browse widget gallery to manage all 57. Changes appear immediately. Keep at least one enabled. If you use a small clock, select Switch to Dashboard first.'],
+      ['Widgets','Use the switches for the original widgets or select Open widget gallery to manage all 64. Changes appear immediately. Keep at least one enabled. If you use a small clock, select Switch to Dashboard first.'],
       ['Right-click a card','Open actions for that widget, such as Spotify playback. Change its opacity or background color, move or resize it in columns, or choose Hide this card. In columns the clock, weather and Azan share a card. Use Widgets to hide just one of them.'],
       ['Right-click empty space','Adjust dashboard opacity, restore a hidden widget with Show widget, or open the layout, widget and appearance controls.'],
       ['Hide or exit','Outside edit mode, press Esc to hide Rozora. Click its tray icon to restore it. Choose Exit from the tray menu to close it completely.']
@@ -216,7 +231,7 @@ const sections = [
   },
   {
     id:'clocks',title:'Dashboard and clocks',
-    text:'Choose Settings → Display → Window style → Dashboard to access all 57 widgets. In Classic the center column holds the clock, weather, prayer times and focus timer. Productivity cards sit on the left and AI usage and day progress on the right.',
+    text:'Choose Settings → Display → Window style → Dashboard to access all 64 widgets. In Classic the center column holds the clock, weather, prayer times and focus timer. Productivity cards sit on the left and AI usage and day progress on the right.',
     items:[
       ['Panorama','A wide clock with weather alongside the time.'],
       ['Portrait','A tall card for a narrow strip of desktop space.'],
@@ -238,9 +253,12 @@ const sections = [
     images:[['docs/panel3','Location, 24-hour clock and weather refresh'],['docs/city','City search and Azan calculations'],['docs/wide-azan','Next prayer and all five daily times'],['docs/Azan-366','Prayer times in a taller card']]
   },
   {
-    id:'appearance',title:'Opacity and card colors',
+    id:'appearance',title:'Card themes, opacity and colors',
     text:'Open Settings → Appearance to switch the light theme or drag a slider. Changes save immediately. For a translucent dashboard over an animated wallpaper, try 20% dashboard, 75% card and 100% foreground opacity.',
     items:[
+      ['Card theme','Choose Classic, Liquid Glass or Dot Matrix in Settings → Appearance. Right-click any card to override it. Choose Use shared theme to follow the dashboard again. Profiles remember the choices.'],
+      ['Dot Matrix accent','Select the color swatch to change the accent on all Dot Matrix cards. Reset returns to the default red.'],
+      ['Live wallpaper glass','Enable blur and refraction for Liquid Glass. Lower dashboard opacity to reveal the wallpaper. When Windows cannot provide a wallpaper frame, cards retain a translucent tint. Disable live glass to reduce resource use.'],
       ['Dashboard opacity · 0–100%','Controls the surface behind all cards in Dashboard mode. At 0% the wallpaper is visible between cards.'],
       ['Card opacity · 0–100%','Adjust all card backgrounds together without dimming the text.'],
       ['Foreground opacity · 10–100%','Adjust text, icons, buttons, artwork and usage meters. If transparent areas stop receiving clicks, restore opacity from the tray.'],
@@ -248,7 +266,7 @@ const sections = [
       ['Individual cards','Right-click a card and choose its color, or select it from Card background colors. Right-click to set an opacity override. Select Use shared opacity or click × in Appearance to reset it. Use shared color removes an individual override.'],
       ['Wallpaper Engine','If animation pauses when Rozora has focus, check the playback rule for rozora.exe in Wallpaper Engine.']
     ],
-    images:[['docs/panel1','Shared opacity and card colors'],['docs/palette','Presets and custom color']]
+    images:[['docs/styles','Classic, Liquid Glass and Dot Matrix'],['docs/panel1','Card themes and accent controls'],['docs/palette','Presets and custom color']]
   },
   {
     id:'productivity',title:'Music and productivity',
@@ -276,12 +294,12 @@ const sections = [
     text:'Enable Codex usage, Claude usage and Grok Bot usage separately. Rozora checks local reports every 30 seconds. Each app controls when it publishes data. A missing reading does not mean zero usage.',
     items:[
       ['Codex','Recent session logs provide plan limits and, when available, credit balance. View usage opens the provider’s usage page. Rozora does not save or send conversations.'],
-      ['Claude','Desktop history provides a plan percentage without a reset time. Reports older than 24 hours are skipped. Claude Code can supply separate five-hour and weekly windows. Try /usage in Claude Code to refresh its report.'],
+      ['Claude','Desktop history provides a plan percentage without a reset time. Reports older than 24 hours are skipped. Claude Code can supply separate five-hour and weekly windows. Rozora reads the available windows separately every 30 seconds. Run /usage in Claude Code if the source is stale. Opening the desktop usage screen alone may leave the local history unchanged.'],
       ['Grok Bot','The desktop app’s weekly cache supplies the percentage and reset time. Refresh rereads the local cache.'],
       ['Countdowns','Hover over a countdown for the exact reset time in your selected city. Expired windows disappear until a new report arrives.'],
       ['Optional Claude Code status line','With Node.js installed, set the command below as the Claude Code status line, replacing the folder with your install path. Keep a copy of any previous command. Start a new session and send a request. The helper saves only window labels, percentages and reset times. Remove the command before moving or deleting Rozora.']
     ],
-    images:[['Lahore6','Codex, Claude and Grok Bot usage examples','usage']],
+    images:[['docs/ai-dashboard','Sample plan limits and API spending']],
     code:'node "C:/path/to/Rozora/claude-usage.cjs"'
   },
   {
@@ -309,7 +327,7 @@ const sections = [
 <body id="top">
 <header class="wrap"><a href="/"><img src="/Logo.png" width="145" height="32" alt="Rozora"/></a><a class="btn small" href={store}><Download size={17}/>Get Rozora</a></header>
 <main>
-<div class="mast"><div class="wrap"><a href="/"><ArrowLeft size={16}/>Home</a><h1>Rozora <span>documentation</span></h1><p>Windows 11 · Version 1.5.0 · Connected Productivity · Screenshots show sample settings and data.</p></div></div>
+<div class="mast"><div class="wrap"><a href="/"><ArrowLeft size={16}/>Home</a><h1>Rozora <span>documentation</span></h1><p>Windows 11 · Version 1.6.0 · Developer Dashboard · Screenshots show sample settings and data.</p></div></div>
 <div class="wrap manual">
 <aside>
 <label><Search size={18}/><input type="search" aria-label="Find a setting" placeholder="Find a setting"/></label>

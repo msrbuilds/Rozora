@@ -186,10 +186,7 @@ partial class Clock {
         ActionHeader(title,card==Card.Clips?controls:buttons,w,pad,44,30);
         double y=pad+54,height=body.Height-pad-y;
         if(card==Card.Network){
-            double group=span*.35;
-            for(int i=0;i<6;i++)TypeRow(rows[i],22+i/3*group,y+i%3*height/3,group,height/3,i%3==0?24:30);
-            CardText(rows[6]).TextWrapping=TextWrapping.Wrap;
-            TypeRow(rows[6],22+2*group,y,span-2*group,height,27);
+            NetworkRows(rows,22,y,span,height,true);
             return;
         }
         if(card==Card.World){
@@ -208,21 +205,8 @@ partial class Clock {
             return;
         }
         if(card==Card.SystemStats){
-            double cell=span/3;
-            for(int i=0;i<3;i++){
-                double x=22+i*cell;
-                TypeRow(rows[3*i],x,y,cell*.46,42,28);
-                TypeRow(rows[3*i+1],x+cell*.46,y,cell*.54,42,31);
-                TypeRow(rows[3*i+2],x,y+42,cell,36,25);
-            }
-            rows.Last().Visibility=Visibility.Collapsed;
+            SystemRows(rows,22,y,span,height);
             title.ToolTip=CardText(rows.Last()).Text;
-            foreach(var bar in shapes){
-                int n=(int)Math.Round((Canvas.GetTop(bar)+bar.Height-140)/68);
-                double bw=(cell-32)/48;
-                double bh=bar.Height/48*48;
-                Place(bar,38+cell*n+(Canvas.GetLeft(bar)-338)/4*bw,y+height-bh,bw*.8,bh);
-            }
             return;
         }
         if(card==Card.Health || card==Card.Spectrum){

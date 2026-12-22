@@ -113,6 +113,7 @@ partial class Clock {
         AddOpacity(menu,"Card opacity",CardAlpha(card),v=>opt.cardOpacities[card.ToString()]=v);
         Command(menu,"Use shared opacity",()=>{opt.cardOpacities.Remove(card.ToString());SaveView();RefreshSettings();},
             !opt.cardOpacities.ContainsKey(card.ToString()));
+        menu.Items.Add(ThemeMenu(card));
         menu.Items.Add(ColorMenu(card,"Background color"));
         menu.Items.Add(new Separator());
         if(opt.layout==3){

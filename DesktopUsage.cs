@@ -105,13 +105,25 @@ partial class Clock {
         try{if(Enabled("Grok")) grok=ReadGrok(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),"Grok Bot","sand-client-persistence"));}
         catch(Exception){grok=null;}
         if(!Enabled("Claude")) return;
+        Usage[] status={};
+        DateTime written=DateTime.MinValue;
         try{
             if(File.Exists(localClaude)){
-                claude=ReadReport<Usage[]>(localClaude)??new Usage[0];
-                claudeAt=TimeZoneInfo.ConvertTimeFromUtc(File.GetLastWriteTimeUtc(localClaude),zone);
-            }else claude=new Usage[0];
-        } catch(Exception){claude=new Usage[0];}
-        ReadPlanCache();
+                written=TimeZoneInfo.ConvertTimeFromUtc(File.GetLastWriteTimeUtc(localClaude),zone);
+                status=ReadReport<Usage[]>(localClaude)??new Usage[0];
+            }
+        }catch(Exception){ /* Claude Code may be updating its status file. */ }
+        PlanSnapshot plan=null;
+        try{
+            plan=ReadReport<ClaudeConfig>(Path.Combine(Home,".claude.json")).cachedUsageUtilization;
+        }catch(Exception){ /* The status line works independently of the cache. */ }
+        claude=MergeClaude(status,written,plan,Now);
+        if(desktopClaude!=null){
+            var weekly=plan==null||plan.utilization==null?null:ToUsage(plan.utilization.seven_day,"7d");
+            if(status.Concat(new[]{weekly}).Any(v=>v!=null && v.label=="7d" && v.reset>0 && v.reset<=253402300799L &&
+                v.Until<=Now && desktopClaude.At<v.Until))desktopClaude=null;
+        }
+        claudeAt=claude.Select(u=>u.ReportedAt).DefaultIfEmpty().Max();
     }
     public class ClaudeConfig { public PlanSnapshot cachedUsageUtilization {get;set;} }
     public class PlanSnapshot {
@@ -121,8 +133,13 @@ partial class Clock {
     public class PlanWindows {
         public PlanWindow five_hour {get;set;}
         public PlanWindow seven_day {get;set;}
+        public PlanWindow[] limits {get;set;}
     }
     public class PlanWindow {
+        public string kind {get;set;}
+        public bool? is_active {get;set;}
+        public double? percent_precise {get;set;}
+        public double? percent {get;set;}
         public double? utilization_precise {get;set;}
         public double? utilization {get;set;}
         public string resets_at {get;set;}
@@ -130,23 +147,30 @@ partial class Clock {
     static Usage ToUsage(PlanWindow window,string label){
         DateTimeOffset reset;
         if(window==null || !DateTimeOffset.TryParse(window.resets_at,out reset)) return null;
-        var percent=window.utilization_precise??window.utilization;
+        var percent=window.utilization_precise??window.percent_precise??window.utilization??window.percent;
         return percent.HasValue?new Usage {label=label,used=percent.Value,reset=reset.ToUnixTimeSeconds()}:null;
     }
-    void ReadPlanCache(){
-        try{
-            var snapshot=ReadReport<ClaudeConfig>(Path.Combine(Home,".claude.json")).cachedUsageUtilization;
-            if(snapshot==null || snapshot.utilization==null) return;
-            var at=LocalTime(snapshot.fetchedAtMs);
-            // The status line may round the same usage report to a whole percent.
-            if(claude.Length!=0 && at.AddSeconds(30)<claudeAt) return;
-            var windows=snapshot.utilization;
-            var reports=new[]{ToUsage(windows.five_hour,"5h"),ToUsage(windows.seven_day,"7d")}
-                .Where(r=>r!=null).ToArray();
-            if(reports.Length==0) return;
-            claude=reports.Concat(claude.Where(v=>!reports.Any(r=>r.label==v.label) && v.Until>Now)).ToArray();
-            claudeAt=at;
-        }catch(Exception){ /* Keep the independent status-line report. */ }
+    static Usage[] MergeClaude(Usage[] status,DateTime written,PlanSnapshot plan,DateTime now){
+        var windows=plan==null?null:plan.utilization;
+        var at=plan!=null && plan.fetchedAtMs>0 && plan.fetchedAtMs<253402300800000L?LocalTime(plan.fetchedAtMs):DateTime.MinValue;
+        var merged=new System.Collections.Generic.List<Usage>();
+        Func<Usage,bool> valid=v=>v!=null && v.used>=0 && v.reset>0 && v.reset<=253402300799L && v.Until>now;
+        foreach(string label in new[]{"5h","7d"}){
+            var report=status.FirstOrDefault(v=>valid(v)&&v.label==label);
+            var cached=windows==null?null:ToUsage(label=="5h"?windows.five_hour:windows.seven_day,label);
+            if(!valid(cached) && windows!=null && windows.limits!=null){
+                cached=windows.limits.Where(l=>l!=null && l.is_active!=false &&
+                    (label=="7d"?l.kind=="weekly_all":l.kind=="five_hour"))
+                    .Select(l=>ToUsage(l,label)).FirstOrDefault(valid);
+            }
+            // Prefer the precise cache for near-simultaneous reports, separately per window.
+            if(valid(cached) && at!=DateTime.MinValue && (report==null || (written-at).TotalSeconds<=30)){
+                cached.ReportedAt=at;merged.Add(cached);
+            }else if(report!=null){
+                report.ReportedAt=written;merged.Add(report);
+            }
+        }
+        return merged.ToArray();
     }
     readonly System.Collections.Generic.Dictionary<System.Windows.Controls.TextBlock,DateTime> resets=
         new System.Collections.Generic.Dictionary<System.Windows.Controls.TextBlock,DateTime>();
@@ -184,13 +208,15 @@ partial class Clock {
         var shortLimit=claude.FirstOrDefault(q=>q.label=="5h" && q.Until>now);
         var weekly=claude.FirstOrDefault(q=>q.label=="7d");
         var r=desktopClaude;
-        bool desktop=r!=null && r.Fresh && (weekly==null || (r.At>claudeAt && (weekly.Until>now || r.At>=weekly.Until)));
+        bool desktop=r!=null && r.Fresh && (weekly==null || (r.At>(weekly.ReportedAt==default(DateTime)?claudeAt:weekly.ReportedAt) && (weekly.Until>now || r.At>=weekly.Until)));
         if(weekly!=null && weekly.Until<=now) weekly=null;
         TitleCard(1922,474,315,"Claude","PLAN USAGE",gold);
         ClaudeRow(554,"5-hour",shortLimit==null?(double?)null:shortLimit.used,shortLimit==null?(DateTime?)null:shortLimit.Until);
         ClaudeRow(630,"Weekly",desktop?r.Percent:weekly==null?(double?)null:weekly.used,weekly==null?(DateTime?)null:weekly.Until);
         var stamp=desktop?r.At:claudeAt;
-        Txt(stamp==DateTime.MinValue?"Awaiting report":stamp.ToString("'Reported' d MMM HH:mm"),1954,716,286,48,21,muted);
+        bool missing=shortLimit==null && !desktop && weekly==null;
+        var note=Footnote(missing?"Run /usage in Claude Code":stamp.ToString(desktop?"'Desktop' d MMM HH:mm":"'Reported' d MMM HH:mm"),1954,716,286,48,muted);
+        note.ToolTip="Rozora checks local reports every 30 seconds. Run /usage in Claude Code to request fresh limits.";
         ActionLink("View usage ↗",2244,716,202,48,gold,()=>Launch("https://claude.ai/settings/usage"),null,System.Windows.HorizontalAlignment.Right);
     }
 
@@ -205,7 +231,7 @@ partial class Clock {
             ResetClock(891,r.Reset);
             Meter(1954,941,492,r.Percent,lavender);
         }
-        Txt(r==null?"No report yet":r.At.ToString("'Reported' d MMM HH:mm"),1954,1002,309,48,21,muted);
+        Footnote(r==null?"No report yet":r.At.ToString("'Reported' d MMM HH:mm"),1954,1002,309,48,muted);
         ActionLink("Refresh",2270,1002,176,48,lavender,CheckLimits,"Read all local usage reports",System.Windows.HorizontalAlignment.Right);
     }
 }

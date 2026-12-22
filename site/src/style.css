@@ -29,7 +29,12 @@ p{line-height:1.65;color:#4d6272}
 .hero p{max-width:630px;margin:auto;font-size:clamp(17px,1.46vw,21px);line-height:1.52;letter-spacing:-.02em;color:#395162;text-wrap:balance}
 .actions{justify-content:center;gap:14px;margin:32px auto 56px}
 #dashboard{width:min(1020px,78%);padding:9px;border-radius:26px;background:#ffffff73;border:1px solid #fff9;box-shadow:0 30px 70px #072e4240;position:relative;cursor:zoom-in}
-#dashboard img{border-radius:17px}
+#dashboard img{border-radius:17px;width:100%}
+.showcase{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:22px auto 0;width:min(1050px,94%);position:relative}
+.showcase button{font-size:14px;padding:10px 14px;background:#fff;border:1px solid #cbdadd;border-radius:24px}
+.showcase button[aria-pressed=true]{background:#0c2136;color:#8af3d8;border-color:#0c2136}
+.showcase button:hover{border-color:#008376}
+@media(max-width:650px){.showcase{gap:4px;margin-top:14px}.showcase button{padding:7px 10px;font-size:12px}}
 #dashboard span{position:absolute;bottom:25px;right:24px;color:white;display:grid;place-items:center;background:#172c40;border:1px solid #ffffff55;border-radius:50%;width:38px;height:38px}
 dialog{width:96vw;max-width:1680px;border:0;padding:0;background:transparent;overflow:auto}
 dialog img{margin:auto;max-height:90vh;object-fit:contain}

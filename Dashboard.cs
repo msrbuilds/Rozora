@@ -8,21 +8,32 @@ using System.Globalization;
 
 partial class Clock {
     string panelColor {get{return opt.light?"#F9FCFF":"#162235";}}
-    string tile {get{return lightInkPalette?"#DFE8F2":"#2A3C52";}}
+    string tile {get{if(Dotted)return lightInkPalette?"#DDDCD9":"#242428";return lightInkPalette?"#DFE8F2":"#2A3C52";}}
     string gold {get{return lightInkPalette?"#92520C":"#FFD08C";}}
     string lavender {get{return lightInkPalette?"#54449F":"#C5B4FF";}}
     string blue {get{return lightInkPalette?"#1B5E9B":"#91C6FF";}}
     string green {get{return lightInkPalette?"#006D40":"#75E5A5";}}
     void Repaint(){ if(opt.layout==3) Draw(Now); }
     void Box(double x,double y,double w,double h,string fill,int radius=26){
-        Put(new Border{Width=w,Height=h,Background=Paint(fill),CornerRadius=new CornerRadius(radius)},x,y);
+        var brush=Paint(fill);
+        bool graph=Dotted&&(currentCard==Card.Health||currentCard==Card.Hourly||currentCard==Card.AirQuality||currentCard==Card.GitHub||currentCard==Card.Ambient||currentCard==Card.Spectrum||h==12);
+        Put(new Border{Width=w,Height=h,Background=graph?DotFill(brush,currentCard==Card.Spectrum?9:Math.Min(12,Math.Min(h,w))):brush,CornerRadius=new CornerRadius(radius)},x,y);
+    }
+    const int footerSize=18;
+    static readonly DependencyProperty IsFooterProperty=DependencyProperty.RegisterAttached("IsFooter",typeof(bool),typeof(Clock),new PropertyMetadata(false));
+    TextBlock Footnote(string str,int x,int y,int width,int height,string color){
+        var text=Txt(str,x,y,width,height,footerSize,color);
+        text.SetValue(IsFooterProperty,true);
+        return text;
     }
     TextBlock Txt(string str,int x,int y,int width,int height,int size,string color,bool bold=false){
-        var text=new TextBlock {Text=str,FontFamily=widgetFont,FontSize=size,
-            FontWeight=bold?FontWeights.SemiBold:FontWeights.Normal,Foreground=Paint(color),
-            TextTrimming=TextTrimming.CharacterEllipsis, VerticalAlignment=VerticalAlignment.Center};
-        var grid=new Grid{Width=width,Height=height};
-        grid.Children.Add(text); Put(grid,x,y);
+        TextBlock text=new TextBlock();
+        text.Text=str;text.FontFamily=widgetFont;text.FontSize=size;text.Foreground=Paint(color);
+        text.FontWeight=bold?FontWeights.SemiBold:FontWeights.Normal;
+        text.TextTrimming=TextTrimming.CharacterEllipsis;text.VerticalAlignment=VerticalAlignment.Center;
+        Grid grid=Dotted?(Grid)new MatrixGrid(text){signal=Paint(accent)}:new Grid();
+        grid.Width=width;grid.Height=height;
+        GlassShadow(text);grid.Children.Add(text); Put(grid,x,y);
         return text;
     }
     void ActionButton(string label,int x,int y,int w,int h,Action click,string tone=null,string hint=null,bool icon=false){
@@ -30,6 +41,7 @@ partial class Clock {
         var b=new Button{Width=w,Height=h,Content=label,Foreground=Paint(tone==null?ink:lightInkPalette?"#FFFFFF":"#102032"),
             Background=Paint(color),FontFamily=icon?new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"):widgetFont,FontSize=icon?28:23,
             FontWeight=FontWeights.SemiBold,BorderThickness=new Thickness(0),Cursor=Cursors.Hand,ToolTip=hint};
+        b.SetValue(CardStyleProperty,ThemeFor(currentCard));
         SetActionTemplate(b);
         b.Click+=(s,e)=>click();
         System.Windows.Automation.AutomationProperties.SetName(b,hint??label);
@@ -50,6 +62,7 @@ partial class Clock {
     }
     void ActionLink(string label,int x,int y,int width,int height,string color,Action click,string hint=null,HorizontalAlignment align=HorizontalAlignment.Center){
         var link=TextAction(label,color,21,click,hint,align);
+        link.SetValue(CardStyleProperty,ThemeFor(currentCard));
         link.Width=width;link.Height=height;Put(link,x,y);
     }
     static void SetActionTemplate(Button b,HorizontalAlignment align=HorizontalAlignment.Center){
@@ -79,24 +92,77 @@ partial class Clock {
         Surface(x,y,556,h,Paint(panelColor));
         var heading=Txt(title,x+30,y+17,340,52,29,ink,true);
         HeaderIcon((Grid)heading.Parent,currentCard,hue);
-        Label(tag,x+365,y+29,161,38,19,hue,true,true);
+        var status=Label(tag,x+365,y+29,161,38,19,hue,true,true);
+        if(currentCard==Card.Activity && status is MatrixGrid)((MatrixGrid)status).heading=true;
+    }
+    // The button lives in the text layer. Its surface follows shared card opacity
+    // independently, including when the clock has its own color or theme.
+    void HeaderButton(string label,int x,int width,Action click,string hint,bool icon=false,bool primary=false){
+        string style=opt.cardTheme;
+        bool dark=DarkTextOn(opt.cardColor,opt.cardOpacity);
+        string tone=dark?"#142339":"#F6FAFF";
+        string emphasis=style==matrix?MatrixAccent(dark):(dark?"#00665D":"#71E6CA");
+        double radius=style==glass?26:style==matrix?10:16;
+        var fill=opt.cardColor==null?WidgetFill:Paint(opt.cardColor);
+        var surface=new ThemeSurface{
+            toolbar=true,style=style,light=dark,Width=width-8,Height=52,CornerRadius=new CornerRadius(radius),
+            Background=ThemePaint(style,dark,opt.cardColor,fill),
+            BorderThickness=new Thickness(1),BorderBrush=Paint(dark?"#24152E49":"#26FFFFFF")
+        };
+        Canvas.SetLeft(surface,x+4);Canvas.SetTop(surface,44);headerFills.Children.Add(surface);
+        var color=Paint(primary||style==matrix&&icon?emphasis:tone);
+        var text=new TextBlock{Text=label,FontFamily=icon?actionFont:widgetFont,
+            FontWeight=icon?FontWeights.Normal:FontWeights.SemiBold,FontSize=icon?26:23,
+            TextAlignment=TextAlignment.Center,VerticalAlignment=VerticalAlignment.Center,Foreground=color};
+        if(style==glass)text.Effect=dark?highlight:softShadow;
+        Grid caption=style==matrix&&!icon?(Grid)new MatrixGrid(text,true){heading=true}:new Grid();
+        caption.Width=width-8;caption.Height=52;caption.Children.Add(text);
+        var button=new Button{Width=width,Height=60,Content=caption,ToolTip=hint=="Widget gallery"&&registered.Contains(5)?hint+"  ·  Ctrl+Alt+G":hint,Cursor=Cursors.Hand,Background=Brushes.Transparent};
+        var target=new FrameworkElementFactory(typeof(Grid));
+        target.SetValue(Panel.BackgroundProperty,Brushes.Transparent);
+        var overlay=new FrameworkElementFactory(typeof(Border)){Name="Highlight"};
+        overlay.SetValue(Border.CornerRadiusProperty,new CornerRadius(radius));
+        overlay.SetValue(FrameworkElement.MarginProperty,new Thickness(4));
+        target.AppendChild(overlay);
+        var presenter=new FrameworkElementFactory(typeof(ContentPresenter));
+        presenter.SetValue(FrameworkElement.HorizontalAlignmentProperty,HorizontalAlignment.Center);
+        presenter.SetValue(FrameworkElement.VerticalAlignmentProperty,VerticalAlignment.Center);
+        target.AppendChild(presenter);
+        var template=new ControlTemplate(typeof(Button)){VisualTree=target};
+        foreach(var prop in new[]{UIElement.IsMouseOverProperty,UIElement.IsKeyboardFocusedProperty,Button.IsPressedProperty}){
+            var wash=color.Clone();wash.Opacity=prop==Button.IsPressedProperty?.29:.15;
+            var trigger=new Trigger{Property=prop,Value=true};
+            trigger.Setters.Add(new Setter(Border.BackgroundProperty,wash,"Highlight"));
+            if(prop==UIElement.IsKeyboardFocusedProperty){
+                trigger.Setters.Add(new Setter(Border.BorderBrushProperty,color,"Highlight"));
+                trigger.Setters.Add(new Setter(Border.BorderThicknessProperty,new Thickness(2),"Highlight"));
+            }
+            template.Triggers.Add(trigger);
+        }
+        button.Template=template;
+        button.Click+=(s,e)=>click();
+        System.Windows.Automation.AutomationProperties.SetName(button,hint);
+        Put(button,x,40);
     }
     void Board(){
         resets.Clear();
         var center=face;
         BuildLayers();
         if(HasCenter && !SeparateCenter){center.Tag=Card.Clock;Put(center,630,179);}
-        var mark=new Image{Source=RozoraBrand.Artwork("rozora.svg"),Width=72,Height=72};
-        var nameplate=new Image{Source=RozoraBrand.Artwork("wordmark.svg",ink),Width=192,Height=42};
+        drawingHeader=true;
+        lightInkPalette=opt.light;
+        var mark=new Image{Source=RozoraBrand.Artwork("rozora.svg"),Width=46,Height=46};
+        var nameplate=new Image{Source=RozoraBrand.Artwork("wordmark.svg",ink),Width=124,Height=27};
         System.Windows.Automation.AutomationProperties.SetName(nameplate,Title);
-        Put(mark,40,34);
-        Put(nameplate,126,48);
+        Put(mark,42,47);
+        Put(nameplate,97,56);
         if(!Freeform && ShowAIHeading()) Txt("AI USAGE",1922,41,210,60,28,muted,true);
         if(Editing)EditBar();
         else{
-        ActionButton("Edit",2170,41,154,60,StartEdit,null,"Edit dashboard");
-        ActionButton("\uE713",2344,41,60,60,OpenSettings,null,"Dashboard settings",true);
-        ActionButton("\uE921",2418,41,60,60,()=>Hide(),null,"Hide to tray",true);
+            HeaderButton("\uECA5",2154,60,Gallery,"Widget gallery",true);
+            HeaderButton("Edit",2226,108,StartEdit,"Edit dashboard");
+            HeaderButton("\uE713",2346,60,OpenSettings,"Dashboard settings",true);
+            HeaderButton("\uE921",2418,60,()=>Hide(),"Hide to tray",true);
         }
         var now=Now;
         string nextText="Today’s prayers complete";
@@ -109,6 +175,7 @@ partial class Clock {
             }
         }
         if(!Editing && WantsPrayer) Label(nextText,630,41,1260,68,34,accent,true,true);
+        drawingHeader=false;
         activeValue=aiValue=appValue=timerValue=null;
         Widget(Card.Spotify,SpotifyCard);
         Widget(Card.Activity,ActivityCard);
@@ -135,7 +202,7 @@ partial class Clock {
         }
         ApplyLayers();
         if(Editing)foregroundLayer.Opacity=1;
-        face=center;
+        face=center;BeginCard(Card.Clock);
         UpdateTimers();
     }
     void DayCard(){
@@ -146,7 +213,7 @@ partial class Clock {
         ((Grid)percent.Parent).Tag=progress;
         Txt((23-now.Hour)+"h "+(59-now.Minute)+"m left",2170,1192,276,46,27,muted);
         Meter(1954,1264,492,progress,accent);
-        Txt("Day "+now.DayOfYear+" of "+(DateTime.IsLeapYear(now.Year)?366:365),1954,1292,490,48,23,muted);
+        Footnote("Day "+now.DayOfYear+" of "+(DateTime.IsLeapYear(now.Year)?366:365),1954,1292,490,48,muted);
     }
     void SpotifyCard(){
         TitleCard(42,137,339,"Spotify",playing?"PLAYING":connected?"PAUSED":"PLAYER",green);
@@ -164,14 +231,15 @@ partial class Clock {
     }
     TextBlock activeValue,aiValue,appValue,timerValue;
     void ActivityCard(){
-        TitleCard(42,500,378,"Screen time","TODAY",blue);
+        TitleCard(42,500,378,"Screen time","TODAY",Dotted?accent:blue);
         activeValue=Txt("",74,583,240,78,47,ink,true);
         aiValue=Txt("",325,583,245,78,47,accent,true);
-        Txt("Active use",74,665,240,39,24,muted);
-        Txt("AI app time",325,665,230,39,24,muted);
+        MatrixHeading(Txt("Active use",74,665,240,39,24,muted));
+        MatrixHeading(Txt("AI app time",325,665,230,39,24,muted));
         Rule(74,725,492,1);
         appValue=Txt("",74,745,493,49,22,ink,true);
-        Txt("Local tracking  ·  Idle after 60 seconds",74,803,495,43,22,muted);
+        MatrixHeading(appValue);
+        Footnote("Local tracking  ·  Idle after 60 seconds",74,803,495,43,muted);
     }
     void OutlookCard(){
         TitleCard(42,902,464,"Outlook","PRIORITY",blue);
@@ -209,7 +277,7 @@ partial class Clock {
         }
         if(name=="Codex" && valid.Length==1 && creditText!=null)
             Txt(creditText,1954,y+167,490,49,25,muted);
-        Txt(stamp==DateTime.MinValue?"Local reports":stamp.ToString("'Reported' d MMM HH:mm"),1954,y+242,286,48,21,muted);
+        Footnote(stamp==DateTime.MinValue?"Local reports":stamp.ToString("'Reported' d MMM HH:mm"),1954,y+242,286,48,muted);
         ActionLink("View usage ↗",2244,y+242,202,48,blue,()=>Launch(url),null,HorizontalAlignment.Right);
     }
     DateTime end;
@@ -217,9 +285,9 @@ partial class Clock {
     bool running,rest;
     void FocusCard(){
         Surface(630,1100,1260,266,Paint(panelColor));
-        Txt(rest?"SHORT BREAK":"FOCUS TIMER",683,1134,500,42,23,accent,true);
+        MatrixHeading(Txt(rest?"SHORT BREAK":"FOCUS TIMER",683,1134,500,42,23,accent,true));
         timerValue=Txt("",677,1170,430,123,88,ink,true);
-        Txt(today.focus+" focus sessions today",685,1291,470,44,24,muted);
+        Footnote(today.focus+" focus sessions today",685,1291,470,44,muted);
         ActionButton(running?"Pause":"Start",1145,1191,193,78,ToggleTimer,accent);
         ActionButton("Reset",1355,1191,180,78,ResetTimer);
         ActionButton(rest?"25 min focus":"5 min break",1552,1191,279,78,SwitchTimer);
@@ -246,7 +314,7 @@ partial class Clock {
         if(activeValue==null) return;
         activeValue.Text=Duration(today.active);
         aiValue.Text=Duration(today.apps.Sum());
-        var gap=appValue.TextAlignment==TextAlignment.Center?"  ·  ":"   ·   ";
+        var gap=appValue.Parent is MatrixGrid?" · ":appValue.TextAlignment==TextAlignment.Center?"  ·  ":"   ·   ";
         appValue.Text="Codex "+Duration(today.apps[0])+gap+"Claude "+Duration(today.apps[1])+gap+"Grok "+Duration(today.apps[2]);
     }
 }

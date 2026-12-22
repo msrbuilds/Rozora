@@ -47,7 +47,7 @@ partial class Clock {
         screen.Children.Add(Note("On one screen the taskbar stays accessible. If your chosen screen is disconnected, Rozora waits in the system tray."));
         var widgets=new StackPanel();
         widgets.Children.Add(new TextBlock{Text="Choose your widgets",FontSize=24,FontWeight=FontWeights.SemiBold});
-        widgets.Children.Add(Note("Pick a starting set. Find "+Extras.Length+" more widgets in Settings → Widgets → Gallery."));
+        widgets.Children.Add(Note("Pick a starting set. Find "+Extras.Length+" more widgets in the widget gallery (Ctrl+Alt+G)."));
         var grid=new System.Windows.Controls.Primitives.UniformGrid{Columns=2};
         var boxes=new CheckBox[widgetIds.Length];
         for(int i=0;i<boxes.Length;i++){

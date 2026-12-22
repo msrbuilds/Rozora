@@ -9,11 +9,12 @@ partial class Clock {
     enum Card { Clock, Spotify, Activity, Outlook, Focus, Codex, Claude, Grok, Day, Weather, Azan,
         SystemStats, Network, World, Launcher, Battery, Currency, Storage, Clips, Tasks, Agenda, Notes, Habits, Countdown, GitHub, Breaks, Work, Photos, Sports, Spectrum, Ambient, News, Watch, Discovery, Games, Pulse, Health, Garden, Meeting, Memories, Sky, Cricket,
         MediaPlayer, Mixer, QuickControls, Calculator, AirQuality, Hourly, Processes, Search,
-        GoogleCalendar, OutlookCalendar, Gmail, Unified, Kanban, Todoist, Notion }
+        GoogleCalendar, OutlookCalendar, Gmail, Unified, Kanban, Todoist, Notion,
+        Docker, Uptime, Repository, Deployments, ApiCosts, Expiry, Incidents }
     static readonly string[] cardNames=new[]{"Clock, weather and Azan","Spotify","Screen time","Outlook",
         "Focus timer","Codex","Claude","Grok Bot","Day progress","Weather and forecast","Azan times"}.Concat(Extras.Select(x=>x.title)).ToArray();
     FrameworkElement backdrop, cardFills, foregroundLayer;
-    Canvas cardLayer;
+    Canvas cardLayer,headerFills;
     Card currentCard;
     bool lightInkPalette;
     string dashboardColor { get { return opt.light?"#E8F0F6":"#0B1220"; } }
@@ -26,13 +27,15 @@ partial class Clock {
     }
     string FillFor(Card card){return OverrideFor(card)??opt.cardColor;}
     bool UseDarkText(Card card){
-        string hex=FillFor(card);
+        return DarkTextOn(FillFor(card),CardAlpha(card));
+    }
+    bool DarkTextOn(string hex,double opacity){
         if(hex==null) return opt.light;
         var c=ColorOf(hex);
         if(opt.layout==3){
             // Estimate the visible color where a translucent card overlaps the dashboard.
             var bg=ColorOf(dashboardColor);
-            double a=CardAlpha(card), b=(1-a)*opt.opacity;
+            double a=opacity, b=(1-a)*opt.opacity;
             if(a+b==0) return opt.light;
             c=Color.FromRgb((byte)((a*c.R+b*bg.R)/(a+b)),(byte)((a*c.G+b*bg.G)/(a+b)),
                 (byte)((a*c.B+b*bg.B)/(a+b)));
@@ -47,12 +50,14 @@ partial class Clock {
         if(backdrop!=null) backdrop.Opacity=opt.opacity;
         if(cardLayer==null) cardFills.Opacity=CardAlpha(Card.Clock);
         else foreach(Border b in cardLayer.Children) b.Opacity=CardAlpha((Card)b.Tag);
-        foregroundLayer.Opacity=opt.foregroundOpacity;
+        if(headerFills!=null)foreach(Border b in headerFills.Children)b.Opacity=opt.cardOpacity;
+        foregroundLayer.Opacity=Editing?1:opt.foregroundOpacity;
     }
     void Surface(int x,int y,int w,int h,Brush brush,int radius=26){
         var fill=FillFor(currentCard);
-        var panel=new Border{Width=w,Height=h,CornerRadius=new CornerRadius(radius),
-            Tag=currentCard,Background=fill!=null?Paint(fill):brush is LinearGradientBrush?brush:WidgetFill,
+        var style=ThemeFor(currentCard);
+        var panel=new ThemeSurface{style=style,light=lightInkPalette,Width=w,Height=h,CornerRadius=new CornerRadius(style==glass?radius*1.35:radius),
+            Tag=currentCard,Background=ThemePaint(style,lightInkPalette,fill,fill!=null?Paint(fill):brush is LinearGradientBrush?brush:WidgetFill),
             BorderThickness=new Thickness(1.2),BorderBrush=Paint(lightInkPalette?"#15152E49":"#1AFFFFFF")};
         Canvas.SetLeft(panel,x); Canvas.SetTop(panel,y);
         cardLayer.Children.Add(panel);
@@ -65,18 +70,20 @@ partial class Clock {
             layers.Children.Add(backdrop);
             face=new Canvas{Width=2520,Height=1418};
             cardLayer=new Canvas{Width=face.Width,Height=face.Height};
-            cardFills=new Viewbox{Child=cardLayer,IsHitTestVisible=false};
+            headerFills=new Canvas();
+            cardFills=new Viewbox{Child=new Grid{Children={cardLayer,headerFills}},IsHitTestVisible=false};
             foregroundLayer=new Viewbox{Child=face};
             if(HasCenter && !SeparateCenter) Surface(630,179,1260,900,new LinearGradientBrush(ColorOf(opt.light?"#FCFEFF":"#121F34"),
                 ColorOf(opt.light?"#D6F2EF":"#103C45"),42),36);
             lightInkPalette=opt.light;
         }else{
             backdrop=null;
-            cardLayer=null;
+            cardLayer=headerFills=null;
             string color=FillFor(Card.Clock);
-            cardFills=new Border{IsHitTestVisible=false,CornerRadius=new CornerRadius(24),
-                Background=color==null?new LinearGradientBrush(ColorOf(opt.light?"#FCFEFF":"#111829"),
-                ColorOf(opt.light?"#DBF4F2":"#153C47"),28):Paint(color)};
+            var style=ThemeFor(Card.Clock);
+            cardFills=new ThemeSurface{Tag=Card.Clock,style=style,light=lightInkPalette,IsHitTestVisible=false,CornerRadius=new CornerRadius(24),
+                Background=ThemePaint(style,lightInkPalette,color,color==null?new LinearGradientBrush(ColorOf(opt.light?"#FCFEFF":"#111829"),
+                ColorOf(opt.light?"#DBF4F2":"#153C47"),28):Paint(color))};
             foregroundLayer=face;
         }
         layers.Children.Add(cardFills);
@@ -109,13 +116,14 @@ partial class Clock {
         Draw(Now); Save(); RefreshSettings();
     }
     class PickerOwner:Forms.IWin32Window { public IntPtr Handle {get;set;} }
-    void PickColor(Card? card){
+    void PickColor(Card? card,bool matrixColor=false){
         using(var picker=new Forms.ColorDialog()){
             picker.FullOpen=true;
-            picker.Color=System.Drawing.ColorTranslator.FromHtml((card.HasValue?FillFor(card.Value):opt.cardColor)??panelColor);
+            picker.Color=System.Drawing.ColorTranslator.FromHtml(matrixColor?MatrixAccent(opt.light):(card.HasValue?FillFor(card.Value):opt.cardColor)??panelColor);
             var owner=new PickerOwner{Handle=new System.Windows.Interop.WindowInteropHelper(settingsWindow??DialogOwner).Handle};
-            if(picker.ShowDialog(owner)==Forms.DialogResult.OK)
-                SetCardColor(card,String.Format("#{0:X2}{1:X2}{2:X2}",picker.Color.R,picker.Color.G,picker.Color.B));
+            if(picker.ShowDialog(owner)!=Forms.DialogResult.OK)return;
+            var color=String.Format("#{0:X2}{1:X2}{2:X2}",picker.Color.R,picker.Color.G,picker.Color.B);
+            if(matrixColor)SetMatrixAccent(color);else SetCardColor(card,color);
         }
     }
     MenuItem ColorMenu(Card? card,string label){
@@ -150,6 +158,7 @@ partial class Clock {
         if(opt.layout==3) AddOpacity(menu,"Dashboard opacity",opt.opacity,v=>opt.opacity=v);
         AddOpacity(menu,"Card opacity",opt.cardOpacity,v=>opt.cardOpacity=v);
         AddOpacity(menu,"Foreground opacity",opt.foregroundOpacity,v=>opt.foregroundOpacity=v,10);
+        menu.Items.Add(ThemeMenu(null));
         var colors=new MenuItem{Header="Card background colors"};
         colors.Items.Add(ColorMenu(null,"Shared color"));
         colors.Items.Add(new Separator());

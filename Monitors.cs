@@ -10,6 +10,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 using Windows.Devices.Enumeration;
 using Forms=System.Windows.Forms;
 
@@ -20,14 +21,82 @@ partial class Clock {
         if(!samples.TryGetValue(key,out values))samples[key]=values=new List<double>();
         values.Add(n);if(values.Count>48)values.RemoveAt(0);
     }
-    void Graph(string key,int x,int y,int w,int h,string color){
+    Brush SystemHistory(string key,Brush color){
         List<double> values;
-        if(!samples.TryGetValue(key,out values))return;
-        int step=w/48;
-        for(int i=0;i<values.Count;i++){
-            int height=Math.Max(2,(int)(h*Math.Min(100,values[i])/100));
-            Box(x+(48-values.Count+i)*step,y+h-height,step-1,height,color,2);
+        if(!samples.TryGetValue(key,out values))return null;
+        var plot=new DrawingGroup();
+        using(var dc=plot.Open()){
+            dc.DrawRectangle(Brushes.Transparent,null,new Rect(0,0,192,48));
+            var fill=Dotted?DotFill(color,4):color;
+            for(int i=0;i<values.Count;i++){
+                if(values[i]<0)continue;
+                double height=Math.Max(2,48*Limit(values[i]/100,0,1));
+                dc.DrawRoundedRectangle(fill,null,new Rect(4*(48-values.Count+i),48-height,3,height),1.5,1.5);
+            }
         }
+        var brush=new DrawingBrush(plot);
+        brush.Freeze();return brush;
+    }
+    void SystemCard(){
+        var colors=new[]{green,blue,lavender};
+        for(int i=0;i<metrics.Length;i++){
+            string key=metrics[i],tone=colors[i];
+            double usage=samples.ContainsKey(key)?samples[key].Last():-1;
+            var label=Txt(key,0,0,1,1,22,ink,true);
+            MatrixHeading(label);
+            var number=Txt(usage<0?"—":Limit(usage,0,100).ToString("0")+"%",0,0,1,1,32,tone,true);
+            MatrixHeading(number);
+            var dial=(Grid)number.Parent;
+            dial.Background=DialArt(number.Foreground,Limit(usage/100,0,1),Dotted);
+            string summary=key+" · "+(usage<0?"Unavailable":number.Text);
+            System.Windows.Automation.AutomationProperties.SetName(dial,summary);
+            var detail=Txt(systemValues[i],0,0,1,1,23,muted,true);
+            detail.ToolTip=i==0?"Windows processor frequency":i==1?"Installed physical memory":gpuHint;
+            var history=SystemHistory(key,number.Foreground);
+            var graph=new Border{Background=history,IsHitTestVisible=false};
+            Put(graph,0,0);
+            dial.Tag=graph;
+            var tip=new StackPanel();
+            tip.Children.Add(new TextBlock{Text=summary+"   ·   "+detail.ToolTip});
+            if(history!=null)tip.Children.Add(new Border{Background=history,Width=192,Height=48,Margin=new Thickness(0,6,0,0)});
+            dial.ToolTip=tip;
+        }
+        Footnote("GPU · busiest engine and dedicated VRAM",0,0,1,1,muted);
+        SystemRows(face.Children.OfType<Grid>().Skip(1).ToArray(),20,77,516,230);
+    }
+    static void SystemRows(Grid[] rows,double x,double y,double width,double height){
+        bool stacked=height>=390;
+        double foot=height>=155?Math.Min(height*.15,34):0;
+        double cell=stacked?width:width/3;
+        double room=(height-foot)/(stacked?3:1);
+        bool beside=stacked||cell>265;
+        double chart=beside?room*.34:room>=230?Math.Min(54,room*.19):0;
+        double line=Math.Min(38,room*.22);
+        double side=beside?Math.Min(room*.94,cell*.44):Math.Min(cell*.93,room-line-chart);
+        for(int i=0;i<3;i++){
+            var label=rows[i*3];
+            var dial=rows[i*3+1];
+            var detail=rows[i*3+2];
+            var graph=(Border)dial.Tag;
+            double left=x+(stacked?0:i*cell);
+            double top=y+(stacked?i*room:0);
+            double cx=left+(beside?side/2+8:cell/2);
+            double start=top+(room-side-(beside?0:line+chart))/2;
+            Place(dial,cx-side/2,start,side,side);
+            var value=CardText(dial);
+            value.TextAlignment=TextAlignment.Center;
+            value.FontSize=side*(value.Text.Length>3?.255:.295);
+            value.Margin=new Thickness(side*.14,0,side*.14,side*.08);
+            TypeRow(label,cx-side*.285,start+side*.715,side*.57,side*.26,side*.18);
+            double infoX=beside?left+side+16:left+5;
+            double infoWidth=beside?cell-side-36:cell-10;
+            double infoY=beside?top+(room-chart-line)/2:start+side;
+            TypeRow(detail,infoX,infoY,infoWidth,line,beside?26:23);
+            graph.Visibility=chart>0?Visibility.Visible:Visibility.Collapsed;
+            Place(graph,infoX+6,infoY+line+3,infoWidth-12,Math.Max(0,chart-7));
+        }
+        rows[9].Visibility=foot>0?Visibility.Visible:Visibility.Collapsed;
+        if(foot>0)TypeRow(rows[9],x,y+height-foot,width,foot,footerSize);
     }
     static double CounterValue(string query,string field,string engineId=null){
         using(var search=new ManagementObjectSearcher(query))
@@ -274,23 +343,114 @@ partial class Clock {
             UpdateCard(Card.Network);
         }
     }
-    static void NetworkRows(Grid[] rows,double x,double y,double width,double height){
-        double cell=width/2,line=height/4;
-        for(int i=0;i<6;i++){
-            bool label=i%3==0;
-            TypeRow(rows[i],x+i/3*cell,y+i%3*line,cell,line,label?24:Math.Min(38,cell*.12));
+    // Compare directions on one scale per pair. Live rates use KB/s internally,
+    // while the last test uses Mbps. Neither represents a percentage of capacity.
+    static double NetworkRate(string reading){
+        var parts=reading.Split(' ');
+        double value;
+        if(parts.Length!=2 || !double.TryParse(parts[0].Replace(',','.'),
+            System.Globalization.NumberStyles.AllowDecimalPoint,System.Globalization.CultureInfo.InvariantCulture,out value))return 0;
+        return parts[1]=="MB/s"?value*1024:value;
+    }
+    static double DialScale(double peak){
+        if(peak<=1)return 1;
+        double step=Math.Pow(10,Math.Floor(Math.Log10(peak)));
+        return step*(peak<=2*step?2:peak<=5*step?5:10);
+    }
+    static Brush DialArt(Brush color,double fraction,bool dotted,bool? upload=null){
+        var group=new DrawingGroup();
+        using(var dc=group.Open()){
+            dc.DrawRectangle(Brushes.Transparent,null,new Rect(0,0,100,100));
+            Func<double,Point> at=t=>{
+                double a=(130+280*t)*Math.PI/180;
+                return new Point(50+44*Math.Cos(a),50+44*Math.Sin(a));
+            };
+            if(dotted){
+                for(int i=0;i<32;i++){
+                    dc.PushOpacity(i<32*fraction?1:.18);
+                    dc.DrawEllipse(color,null,at(i/31d),2.65,2.65);
+                    dc.Pop();
+                }
+            }else{
+                var pen=new Pen(color,6){StartLineCap=PenLineCap.Round,EndLineCap=PenLineCap.Round};
+                Action<double> arc=end=>{
+                    var path=new StreamGeometry();
+                    using(var ctx=path.Open()){
+                        ctx.BeginFigure(at(0),false,false);
+                        ctx.ArcTo(at(end),new Size(44,44),0,end*280>180,SweepDirection.Clockwise,true,false);
+                    }
+                    dc.DrawGeometry(null,pen,path);
+                };
+                dc.PushOpacity(.16);arc(1);dc.Pop();
+                if(fraction>0)arc(fraction);
+            }
+            if(upload.HasValue){
+                var arrow=new Pen(color,2.7){StartLineCap=PenLineCap.Round,EndLineCap=PenLineCap.Round};
+                double tip=upload.Value?77:92;
+                dc.DrawLine(arrow,new Point(50,77),new Point(50,92));
+                foreach(int sign in new[]{-1,1})dc.DrawLine(arrow,new Point(50,tip),new Point(50+sign*6,tip+(upload.Value?6:-6)));
+            }
         }
-        TypeRow(rows[6],x,y+3*line,width,line,26);
+        var brush=new DrawingBrush(group){Stretch=Stretch.Uniform};
+        brush.Freeze();return brush;
+    }
+    void NetworkGauge(string reading,bool upload,bool live,double scale){
+        var color=upload?blue:green;
+        var parts=reading.Split(' ');
+        var number=Txt(parts.Length==2?parts[0]:"—",0,0,1,1,28,color,true);
+        MatrixHeading(number);
+        var row=(Grid)number.Parent;
+        var unit=new TextBlock{Text=parts.Length==2?parts[1]:"",FontFamily=widgetFont,Foreground=Paint(muted),
+            VerticalAlignment=VerticalAlignment.Center,HorizontalAlignment=HorizontalAlignment.Center};
+        row.Children.Add(unit);
+        row.Background=DialArt(number.Foreground,NetworkRate(reading)/scale,Dotted,upload);
+        string label=(live?"Live ":"Last test ")+(upload?"upload":"download")+" · "+reading;
+        System.Windows.Automation.AutomationProperties.SetName(row,label);
+        row.ToolTip=label+"\nScale  0 – "+scale+(live?" KB/s":" Mbps");
+    }
+    static void NetworkRows(Grid[] rows,double x,double y,double width,double height,bool wide=false){
+        bool stacked=height>=390;
+        double foot=wide?0:Math.Min(34,height*.17);
+        double gap=stacked?0:16;
+        double groupWidth=((wide?width*.76:width)-gap)/(stacked?1:2);
+        double groupHeight=(height-foot)/(stacked?2:1);
+        double label=Math.Min(36,groupHeight*.23);
+        double side=Math.Min(groupWidth*.48,groupHeight-label);
+        for(int pair=0;pair<2;pair++){
+            double left=x+(stacked?0:pair*(groupWidth+gap));
+            double top=y+(stacked?pair*groupHeight:0)+(groupHeight-label-side)/2;
+            TypeRow(rows[pair*3],left,top,groupWidth,label,23);
+            for(int i=0;i<2;i++){
+                var gauge=rows[pair*3+i+1];
+                var number=CardText(gauge);
+                var unit=(TextBlock)gauge.Children[1];
+                Place(gauge,left+groupWidth*(.25+i*.5)-side/2,top+label,side,side);
+                number.TextAlignment=TextAlignment.Center;
+                double inset=side*(gauge is MatrixGrid?.17:.1);
+                number.Margin=new Thickness(inset,0,inset,side*.16);
+                number.FontSize=Math.Min(side*.27,side*1.29/Math.Max(1,number.Text.Length));
+                if(gauge is MatrixGrid)number.FontSize=side*.26;
+                unit.FontSize=side*.145;
+                unit.Margin=new Thickness(0,side*.255,0,0);
+            }
+        }
+        if(wide){
+            CardText(rows[6]).TextWrapping=TextWrapping.Wrap;
+            TypeRow(rows[6],x+2*groupWidth+gap,y,width-2*groupWidth-gap,height,footerSize);
+        }else TypeRow(rows[6],x,y+height-foot,width,foot,footerSize);
     }
     void NetworkCard(){
         string stamp=ReadValue("speedAt");
+        string testedDown=ReadValue("speedDown","—"),testedUp=ReadValue("speedUp","—");
+        double live=DialScale(Math.Max(NetworkRate(down),NetworkRate(up)));
+        double tested=DialScale(Math.Max(NetworkRate(testedDown),NetworkRate(testedUp)));
         Txt("Live traffic",0,0,1,1,24,accent,true);
-        Txt("↓  "+down,0,0,1,1,30,green,true);
-        Txt("↑  "+up,0,0,1,1,30,blue,true);
+        NetworkGauge(down,false,true,live);
+        NetworkGauge(up,true,true,live);
         Txt("Last test"+(stamp==""?"":" · "+stamp.Substring(Math.Max(0,stamp.Length-5))),0,0,1,1,24,muted,true).ToolTip=stamp;
-        Txt("↓  "+ReadValue("speedDown","—"),0,0,1,1,30,green,true);
-        Txt("↑  "+ReadValue("speedUp","—"),0,0,1,1,30,blue,true);
-        Txt(phase!=null?phase.Progress():speedStatus??latency,0,0,1,1,24,muted);
+        NetworkGauge(testedDown,false,false,tested);
+        NetworkGauge(testedUp,true,false,tested);
+        Footnote(phase!=null?phase.Progress():speedStatus??latency,0,0,1,1,muted);
         NetworkRows(face.Children.OfType<Grid>().Skip(1).ToArray(),20,77,516,180);
         if(speedRun!=null){Controls("Cancel",(Action)StopSpeedTest);return;}
         Controls("Check latency",(Action)(()=>{speedStatus=null;Probe();}),"Speed test",(Action)SpeedTest);
@@ -311,7 +471,7 @@ partial class Clock {
             int height=bin.Count==0?4:bin.Any(v=>v<0)?80:(int)Math.Max(10,Math.Min(80,bin.Average()/6));
             Box(36+i*10,230-height,8,height,bin.Count==0?tile:bin.Any(v=>v<0)?gold:green,3);
         }
-        Txt(empty?"No checks recorded in the last 24 hours":"24h  ·  "+bins.Sum(b=>b.Count(v=>v<0))+" failed checks  ·  gaps unmeasured",30,252,500,49,22,muted).Tag=empty;
+        Footnote(empty?"No checks recorded in the last 24 hours":"24h  ·  "+bins.Sum(b=>b.Count(v=>v<0))+" failed checks  ·  gaps unmeasured",30,252,500,49,muted).Tag=empty;
     }
     struct Metric {
         public readonly string name,value;
@@ -418,18 +578,7 @@ partial class Clock {
         if(c==Card.Clips){ClipBoardCard();return;}
         if(c==Card.Health){HealthChart();return;}
         if(c==Card.Network){NetworkCard();return;}
-        if(c==Card.SystemStats){
-            for(int i=0;i<3;i++){
-                string key=metrics[i];
-                double v=samples.ContainsKey(key)?samples[key].Last():-1;
-                string tone=new[]{green,blue,lavender}[i];
-                Txt(key,22,91+68*i,70,51,25,muted,true);
-                Txt(v<0?"—":v.ToString("0")+"%",96,91+68*i,86,51,27,ink,true);
-                Txt(systemValues[i],186,91+68*i,148,51,24,tone,true).ToolTip=i==0?"Windows processor frequency":i==1?"Installed physical memory":gpuHint;
-                Graph(key,338,92+68*i,192,48,tone);
-            }
-            Txt("GPU · busiest engine and dedicated VRAM",30,283,500,30,20,muted);return;
-        }
+        if(c==Card.SystemStats){SystemCard();return;}
         var rows=c==Card.Storage?drives:devices;
         if(rows.Length==0)Line("Waiting for Windows…");
         int count=(rows.Length+2)/3,j=0;

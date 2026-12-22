@@ -99,6 +99,7 @@ partial class Clock {
         if(Editing||opt.layout!=3||cardLayer==null||awaitingDisplay)return;
         SetFloatsOnly(false);SetThrough(false);
         if(settingsWindow!=null)settingsWindow.Close();
+        if(galleryWindow!=null)galleryWindow.Close();
         if(!IsVisible && tray!=null)Show();
         draft=opt.freeform?SavedBoxes():InitialBoxes();
         FillMissing(draft);
@@ -142,9 +143,9 @@ partial class Clock {
     }
     void EditBar(){
         Label("Drag to move or swap  ·  Pull corners to resize  ·  Alt for fine placement",365,38,1360,66,28,ink,true,true);
-        ActionButton("Undo",1784,41,184,60,UndoEdit,null,"Undo last change");
-        ActionButton("Cancel",1984,41,224,60,()=>FinishEdit(false));
-        ActionButton("Done",2224,41,254,60,()=>FinishEdit(true),accent);
+        HeaderButton("Undo",2006,138,UndoEdit,"Undo last change");
+        HeaderButton("Cancel",2156,164,()=>FinishEdit(false),"Cancel");
+        HeaderButton("Done",2332,146,()=>FinishEdit(true),"Done",false,true);
     }
     // Store coordinates on a reference screen. Map them to the available display on every draw.
     void ArrangeFree(Dictionary<Card,Rect> boxes){

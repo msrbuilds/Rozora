@@ -296,9 +296,9 @@ partial class Clock {
             title.TextWrapping=TextWrapping.Wrap;title.ToolTip=story.title;
             if(story.heat!=null){
                 for(int i=0;i<28;i++)Box(30+17*i,150,14,20,story.heat[i]==0?tile:story.heat[i]>2?green:blue,3);
-                Txt(story.detail,30,172,496,32,19,muted);
+                Footnote(story.detail,30,172,496,32,muted);
             }else Txt(story.detail,30,157,496,43,23,muted).ToolTip=story.detail;
-            Txt((feed.failed?"Stale  ·  ":"")+story.source+"  ·  "+feed.updated.ToLocalTime().ToString("HH:mm"),30,205,495,41,20,feed.failed?gold:accent);
+            Footnote((feed.failed?"Stale  ·  ":"")+story.source+"  ·  "+feed.updated.ToLocalTime().ToString("HH:mm"),30,205,495,41,feed.failed?gold:accent);
         }
         var buttons=new List<object>();
         if(story!=null&&feed.rows.Count>1){buttons.Add("Next");buttons.Add((Action)(()=>NextStory(c)));}

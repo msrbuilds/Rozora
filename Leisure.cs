@@ -160,7 +160,7 @@ partial class Clock {
                 UpdateCard(Card.Games);
             },null,"Cell "+(i+1)+" · "+puzzle[i]);
         }
-        Txt(Solved()?"Solved!":sudoku?"Mini Sudoku":"Sliding tiles",276,86,251,47,30,accent,true);
+        MatrixHeading(Txt(Solved()?"Solved!":sudoku?"Mini Sudoku":"Sliding tiles",276,86,251,47,30,accent,true));
         var help=Txt(sudoku?"Tap to cycle 1–4. Fill rows, columns and blocks.":"Slide tiles into order from 1 to 8.",276,132,249,72,20,muted);
         help.TextWrapping=TextWrapping.Wrap;
         ActionButton("New puzzle",274,209,247,45,()=>{ResetPuzzle();UpdateCard(Card.Games);});

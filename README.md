@@ -27,13 +27,31 @@
   <a href="https://github.com/msrbuilds/Rozora/releases/latest/download/Rozora-win-x64.zip.sha256">SHA-256</a>
 </p>
 
-![Rozora dashboard showing a Lahore clock, forecast and prayer times between productivity widgets and AI usage cards](previews/Lahore6.png)
+![Classic, Liquid Glass and Dot Matrix widgets on one dashboard](site/public/showcase/01-Styles.webp)
 
-*Dashboard with the 11 original widgets enabled. Screenshots use sample data.*
+*Sample data. [Explore all ten feature previews](https://rozora.msrbuilds.com/).*
+
+## v1.6.0 Developer Dashboard
+
+Mix [three card styles](#card-themes), open the gallery with **Ctrl+Alt+G**, and check system and network activity on circular gauges. Media Player follows active Windows sessions, including Firefox. Claude usage combines available reports separately for each active window.
+
+Open **Widget gallery → Developer**. Add a card, then use its header controls to configure it, move to the next item or view all results. Duplicate a card to watch two repositories or providers side by side.
+
+| Widget | Setup and refresh behavior |
+| --- | --- |
+| Docker monitor | Start Docker Desktop. Every 15 seconds the card reads container state, health when configured, CPU and memory from the Docker CLI's current context. |
+| Website uptime | Enter up to six HTTPS addresses, one per line. Each minute Rozora measures time to response headers and reports redirects without following them. Use public paths without credentials. |
+| Repository stats | Enter a public GitHub repository such as `msrbuilds/Rozora`. Stars, forks, latest release and open issues excluding pull requests refresh every ten minutes. |
+| Deployments | Enter a Vercel project ID and optional team ID, a Netlify site ID, or a Dokploy application ID and trusted HTTPS server origin. The card checks the five most recent deployments every two minutes. |
+| AI API costs | Use an OpenAI or Anthropic organization admin key with cost report access. Reported USD totals refresh every 15 minutes and follow UTC days and months. Billing can lag. Subscription limits stay on their own cards. |
+| Domain & TLS | Enter a bare domain such as `example.com`. Every six hours Rozora checks the exact host on port 443 and uses the IANA RDAP directory to query the registry. Subdomains, unsupported registries and invalid certificates can leave a date unavailable. |
+| Service status | Every two minutes Rozora checks the public status pages for OpenAI, Anthropic, GitHub and Cloudflare. Active incidents appear first. |
+
+Keys for deployments and API costs use Windows data protection and stay outside layout exports. Copies and profiles share one key per provider or Dokploy origin. **Edit → Forget shared key** removes it locally. Revoke the key at the provider to disable it everywhere. Never put tokens in a URL or project ID.
 
 ## [v1.5.0 Connected Productivity](https://github.com/msrbuilds/Rozora/releases/tag/v1.5.0)
 
-Open **Settings → Widgets → Browse widget gallery → Connected**. All seven new widgets are optional. Updating keeps your existing layout.
+Open **Widget gallery → Connected**. All seven new widgets are optional. Updating keeps your existing layout.
 
 ![Connected widgets with sample data](site/public/docs/connected.png)
 
@@ -48,7 +66,7 @@ Open **Settings → Widgets → Browse widget gallery → Connected**. All seven
 
 Hover over an icon beside a widget title to see its action. Use **Tab** to move between controls and **Enter** or **Space** to activate one. The pencil edits a card, the circular arrow refreshes it, and the arrow pointing out of a square opens a linked item.
 
-The 57 widgets now adjust their spacing as you resize them. Azan times highlights the next prayer today and shows how long remains. The five times switch to a list on taller cards.
+Widgets adjust their spacing as you resize them. Azan times highlights the next prayer today and shows how long remains. The five times switch to a list on taller cards.
 
 ![Compact widget controls and sample readings](site/public/docs/collection.png)
 
@@ -64,13 +82,13 @@ While the dashboard is active, connected widgets refresh about every five minute
 
 ![Eight Everyday widgets with sample data](site/public/docs/everyday.png)
 
-[Illustrated setup guide](https://rozora.msrbuilds.com/docs/#everyday) · [Explore all 57 widgets](#widget-gallery)
+[Illustrated setup guide](https://rozora.msrbuilds.com/docs/#everyday) · [Explore all 64 widgets](#widget-gallery)
 
-Open **Settings → Widgets → Browse widget gallery → Everyday**. All eight cards are optional. They support duplicate copies, floating windows, saved layouts and the dashboard editor. Existing profiles keep their current widgets.
+Open **Widget gallery → Everyday**. All eight cards are optional. They support duplicate copies, floating windows, saved layouts and the dashboard editor. Existing profiles keep their current widgets.
 
 | Widget | How to use it |
 | --- | --- |
-| Universal media player | Start playback in a compatible app. Select **Source** to cycle Windows media sessions. Only controls supported by that session are active. The Spotify card stays Spotify-specific. |
+| Media Player | Rozora follows playing Windows media sessions, including Firefox. Select **Source** to cycle players manually until new playback starts. Only controls supported by that session are active. The Spotify card stays Spotify-specific. |
 | Audio mixer | Select **Mix** to see volume sliders and mute buttons for apps on the default output. Release a slider to apply it. Sessions with the same process name are grouped. |
 | Quick controls | **Adjust** controls speaker volume, microphone level, mute and the default playback output. Windows sound settings are available if switching is unsupported. **Display** checks for built-in brightness controls and DDC/CI monitors. Select **Apply** for the chosen display. |
 | Smart calculator | Type an expression or use the keypad. Try 240 × 15% for 36. **Convert** supports length, mass, volume, time, data and temperature in both directions. Each copy keeps its last 20 results in memory. |
@@ -90,7 +108,7 @@ Audio controls change Windows settings for the selected device or app. Rozora re
 Open **Settings → Desktop Freedom** or right-click a dashboard widget to get started. Existing dashboards become the **Default** profile.
 
 - **Detach** a widget, drag its background and resize it from the lower-right corner. Right-click it to move it to another screen, pin it above other apps or return it to the dashboard. Choose **Show only floating widgets** to clear the rest of the screen. Restore the dashboard from a floating widget or the tray.
-- **Duplicate** any of the 57 widget types. Each profile supports 32 additional copies. For example, duplicate Weather and right-click the copy to choose a second city. Copies can have their own content, size, color and opacity. Removing a copy deletes its saved content.
+- **Duplicate** any of the 64 widget types. Each profile supports 32 additional copies. For example, duplicate Weather and right-click the copy to choose a second city. Copies can have their own content, size, color and opacity. Removing a copy deletes its saved content.
 - **New profile** starts from the current dashboard. Changes save automatically. Switch profiles from settings or the tray. Layout, visibility, appearance and copies belong to the profile. Original widget data, primary city, connected accounts and startup preferences are shared.
 - **Export** saves a layout as JSON without widget content, city, account details or launcher paths. **Import** previews the widget types and creates a new named profile using local data and connections.
 - **Click-through mode** lets clicks reach the windows underneath Rozora. Right-click the tray icon and choose **Restore mouse input** to turn it off. Click-through and floating-only mode reset when Rozora restarts.
@@ -111,11 +129,11 @@ GitHub activity now shows open issues alongside pull requests for public profile
 
 ## New in [v1.2.0](https://github.com/msrbuilds/Rozora/releases/tag/v1.2.0)
 
-Browse **42 widgets** in the [widget gallery](https://rozora.msrbuilds.com/docs/#gallery). The 31 additions are optional. Search by name, check how many cards you use in each category and add a preview to your dashboard.
+Browse **64 widgets** in the [widget gallery](https://rozora.msrbuilds.com/docs/#gallery). The 53 additions are optional. Search by name, check how many cards you use in each category and add a preview to your dashboard.
 
 ![Searchable widget gallery](site/public/docs/gallery.png)
 
-Track CPU frequency, installed RAM and dedicated GPU memory beside usage graphs. Network monitor keeps your last speed test alongside live traffic. A manual test uses three parallel connections for six seconds each way after warm-up and can transfer hundreds of MB.
+Track CPU frequency, installed RAM and dedicated GPU memory alongside live usage gauges. Network monitor keeps your last speed test alongside live traffic. A manual test uses three parallel connections for six seconds each way after warm-up and can transfer hundreds of MB.
 
 Select **Edit** beside the gear to move and resize widgets. Give the forecast more room, separate prayer times from the clock or swap the music player with your focus timer. Hold **Alt** for fine placement. **Undo** reverses the last move, **Cancel** discards the draft and **Done** saves it.
 
@@ -142,14 +160,17 @@ Select **Edit** beside the gear to move and resize widgets. Give the forecast mo
 
 ## Widget gallery
 
-Open **Settings → Widgets → Browse widget gallery** or right-click empty dashboard space and choose **Widget gallery**. Search 57 previews or filter by category. Utility (3/8) means three of its eight widgets are on your dashboard. The 46 additional widgets start disabled. Add a card, close the gallery and use its controls to configure it. Right-click to hide it. Existing column presets and freeform editing work with the new cards. Crowded columns scroll to keep cards readable.
+Use the **Widget gallery** button beside Edit, press **Ctrl+Alt+G**, or right-click empty dashboard space and choose **Widget gallery**. Use **Ctrl+F** to search 64 sample previews or filter by category. Utility (3/8) means three of its eight widgets are on your dashboard. The 53 additional widgets start disabled. Add a card, close the gallery and use its controls to configure it. Right-click to hide it. Existing column presets and freeform editing work with the new cards. Crowded columns scroll to keep cards readable.
+
+Set the **Dot Matrix accent** under **Settings → Appearance**. Reset restores the default red for light or dark cards.
 
 Smaller widgets automatically adjust spacing, text and controls in both columns and freeform layouts. Resize a card in **Edit** and release it to see the new layout. Wide, shallow cards spread readings and controls across the available width while keeping artwork and puzzle tiles in proportion. Tall forecasts and prayer schedules switch to lists. Short agenda cards put the time beside the event title. Hover over a shortened appointment for its full date and title. The gallery category is hidden on compact cards to leave more space for content.
 
 | Category | Cards |
 | --- | --- |
+| Developer | Docker monitor, Website uptime, Repository stats, Deployments, AI API costs, Domain & TLS, Service status |
 | Connected | Google Calendar, Outlook Calendar, Gmail, Unified agenda, Kanban board, Todoist, Notion |
-| Everyday | Universal media player, Audio mixer, Quick controls, Smart calculator, Air quality, Hourly weather, Process monitor, Quick search |
+| Everyday | Media Player, Audio mixer, Quick controls, Smart calculator, Air quality, Hourly weather, Process monitor, Quick search |
 | Utility | System monitor, Network monitor, World clocks, Quick launcher, Battery & devices, Currency converter, Storage monitor, Clipboard manager |
 | Productivity | Today’s tasks, Calendar & agenda, Sticky notes, Habit tracker, Event countdown, GitHub activity, Break reminder, Work sessions |
 | Entertainment | Photo frame, Live sports, Audio visualizer, Ambient sounds, News feed, Movie & TV tracker, Daily discovery, Mini games |
@@ -160,8 +181,8 @@ Smaller widgets automatically adjust spacing, text and controls in both columns 
 - **Plan your day.** Put one task, habit or project on each line. Start a task with `!` to give it priority. Task checks reset daily. Enable Desk Garden to earn growth points for completed focus sessions and tasks. Break reminders and project timers run while the dashboard is visible.
 - **Schedule.** Calendar and Meeting Mode share a local agenda. Enter one appointment per line, such as `2027-05-12 14:30 | Design review | https://example.org/meeting`. The HTTPS link is optional. Event countdown uses its own list in the same format. Times use the dashboard city. For World clocks, enter IANA names like `Asia/Karachi`, one per line.
 - **Media.** Select a JPEG or PNG folder for Photo frame or On This Day. Anniversaries use file modification dates. Mini games includes 4×4 Sudoku and sliding tiles. The five ambient loops are synthesized locally. Start the visualizer to analyze the default playback device in memory. It requires a supported floating-point mix format. Hiding the dashboard stops audio and clears unpinned clipboard history.
-- **Monitoring.** System monitor shows Windows-reported CPU frequency, installed RAM and dedicated GPU memory alongside usage. On multi-GPU systems it tracks the busiest engine on the adapter with the most dedicated memory. Hover over the VRAM value for the adapter name. A dash indicates an unavailable reading. Network monitor and Internet Health time HTTPS requests to Cloudflare about once a minute. The 24-hour graph marks failed checks in amber and leaves unmeasured intervals blank. A failed request may also mean the endpoint is blocked.
-- **Speed test.** Network monitor shows current adapter activity alongside your last completed test. Choose **Speed test** to measure download and upload through Cloudflare. After warming up three parallel connections, Rozora transfers data for six seconds per direction and includes the time to finish outstanding requests. Uploads use generated data. Fast connections can transfer hundreds of MB or more per test. The result is an estimate in Mbps, saved locally with the test time. Canceling or losing connectivity preserves the previous result.
+- **Monitoring.** System monitor shows CPU, RAM and GPU usage on circular gauges, with Windows-reported CPU frequency, installed RAM and dedicated GPU memory. Hover over a gauge for recent usage history. On multi-GPU systems it tracks the busiest engine on the adapter with the most dedicated memory. Hover over the VRAM value for the adapter name. A dash indicates an unavailable reading. Network monitor and Internet Health time HTTPS requests to Cloudflare about once a minute. The 24-hour graph marks failed checks in amber and leaves unmeasured intervals blank. A failed request may also mean the endpoint is blocked.
+- **Speed test.** Network monitor shows live traffic and the last test as two pairs of gauges. Green points down for downloads and blue points up for uploads. Each pair shares an automatic scale. Hover over a gauge to see its range. Choose **Speed test** to measure download and upload through Cloudflare. After warming up three parallel connections, Rozora transfers data for six seconds per direction and includes the time to finish outstanding requests. Uploads use generated data. Fast connections can transfer hundreds of MB or more per test. The result is an estimate in Mbps, saved locally with the test time. Canceling or losing connectivity preserves the previous result.
 - **Developer tools.** Enter a username or organization name for GitHub activity or `owner/repository` for Developer Pulse. Personal profiles show contributions or recent public events and count open issues and pull requests authored by that user. Organizations show up to 100 public events from the last 28 days and count open issues and pull requests across their public repositories. Select **Next** to browse the five most recently updated items of each kind and **Open** to view an item on GitHub. Optional notifications require a token with notifications read access in the `ROZORA_GITHUB_TOKEN` environment variable. Restart Rozora, then select **Alerts**. The token is used only for the GitHub notifications request and is never saved in Rozora settings.
 
 ### Data and privacy
@@ -169,6 +190,14 @@ Smaller widgets automatically adjust spacing, text and controls in both columns 
 Widget configuration, agenda links, task history, notes, pinned snippets and project totals are stored as plain text in `%LOCALAPPDATA%\LahoreClock\settings.json`. Hiding a card preserves its configuration. Clipboard history requires **Start capture** and is held in memory unless you choose to pin text. Avoid storing passwords or private keys. Photo files and audio samples stay on the PC.
 
 Enabled connected cards request data from their respective providers. Currency converter uses [ExchangeRate-API](https://www.exchangerate-api.com/) reference rates. Enter an amount and two codes such as `25 USD PKR`. Live sports and Cricket Companion use ESPN scoreboards, prioritize Pakistan in Cricket Companion and show available live innings details for the first live cricket match. Coverage varies. News accepts up to five direct HTTPS RSS or Atom feeds and defaults to BBC Technology. Movie & TV tracker combines a local watchlist with US Apple movie listings and the next day's [TVmaze](https://www.tvmaze.com/) schedule. Add a release reminder with `2027-05-12 | Title`. On This Day includes Wikipedia history via Wikimedia. Sky Watch uses the city's Open-Meteo forecast and estimates the lunar phase. Public feeds can change or become unavailable. Stale results are labeled.
+
+## Card themes
+
+Choose **Settings → Appearance → Card theme** for the whole dashboard. Right-click a card or a floating copy and choose **Card theme** to give it its own look. Choose **Use shared theme** to follow the dashboard again. Profiles and exported layouts remember both choices.
+
+- **Classic** keeps the original card surfaces and typography.
+- **Liquid Glass** uses translucent tints, curved highlights, circular controls and light or dark text shadows. Dark tints retain a soft reflection. A highlight follows the pointer along the rim when Windows animations are enabled. Enable **Live wallpaper glass** in Appearance and lower Dashboard opacity to see Windows blur and optical refraction along the edges. Each screen shares a reduced-resolution wallpaper frame across its glass cards, updated up to 11 times per second. The dashboard pauses this work when hidden or minimized. Turn the switch off for the lighter translucent effect.
+- **Dot Matrix** uses a dot alphabet for headings, timers and numeric readouts, with dotted charts and progress meters. Names, longer labels and unsupported characters use the regular font.
 
 ## Clock layouts
 
@@ -205,7 +234,7 @@ Rozora waits in the system tray until the saved display is available, checking o
 
 On multi-monitor systems the Dashboard fills the selected display. The Move to screen menu recenters any layout. Use **Settings → Appearance** to set dashboard opacity (0–100%), card opacity (0–100%) and foreground opacity (10–100%) independently. The foreground includes text, icons, buttons, artwork and meters. Right-click a card to change its color, or use **Settings → Appearance**. Shared color sets the default for cards without individual colors. Choose Use shared color on a card to remove its override. Smaller layouts use the clock card color and card opacity. Changes save immediately. If fully transparent areas pass clicks through, use the tray menu. The dashboard shows seven days including today, with highs on the left and lows on the right. Hover over a forecast icon for conditions.
 
-For Wallpaper Engine, set playback rules for `rozora.exe`.
+For Wallpaper Engine, set the focused, maximized and fullscreen playback rules for `rozora.exe` to **Run**. Rozora reads the wallpaper window or an isolated Windows wallpaper layer in memory. For regular Windows backgrounds it can also read the configured wallpaper image. It does not capture the entire screen, save frames or send them anywhere. If the renderer cannot supply a wallpaper frame, the card keeps its translucent tint.
 
 </details>
 
@@ -242,7 +271,7 @@ Current conditions in °C come from [Open-Meteo](https://open-meteo.com/). Refre
 
 - Grok Bot supplies the percentage and reset time from its weekly usage cache. Expired readings are hidden. The dashboard checks both desktop apps every 30 seconds. Refresh rereads the local reports. Each app controls when it syncs with its service. The local formats may change with app updates.
 
-Codex, Claude and Grok countdowns tick every second. Hover over a countdown for the exact reset time in the selected city. After expiry the dashboard waits for a new report. Claude shows separate five-hour and weekly rows. The widget reads the cachedUsageUtilization section of the local Claude Code configuration and the status-line report for active windows and reset times. A newer desktop weekly percentage can be shown alongside a still-valid weekly reset time. If no five-hour window is reported, no percentage or deadline is assumed. Opening /usage in Claude Code can refresh its local report.
+Codex, Claude and Grok countdowns tick every second. Hover over a countdown for the exact reset time in the selected city. After expiry the dashboard waits for a new report. Claude shows separate five-hour and weekly rows. The widget reads the cachedUsageUtilization section of the local Claude Code configuration and the status-line report for active windows and reset times. A newer desktop weekly percentage can be shown alongside a still-valid weekly reset time. If no five-hour window is reported, no percentage or deadline is assumed. If readings are stale, run /usage in Claude Code. Rozora checks local reports every 30 seconds and cannot force Claude to fetch account usage.
 
 </details>
 

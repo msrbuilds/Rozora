@@ -14,7 +14,9 @@ partial class Clock {
         public string format;
         public bool freeform,light;
         public double opacity,foregroundOpacity,cardOpacity;
-        public string cardColor;
+        public string cardColor,matrixAccent;
+        public string cardTheme=classic;
+        public Dictionary<string,string> cardThemes=new Dictionary<string,string>();
         public string[] hidden,added;
         public LayoutOptions dashboard;
         public Dictionary<string,double[]> positions;
@@ -45,7 +47,7 @@ partial class Clock {
         return new Profile{format=layoutFormat,freeform=opt.freeform,light=opt.light,opacity=opt.opacity,
             cardOpacity=opt.cardOpacity,foregroundOpacity=opt.foregroundOpacity,cardColor=opt.cardColor,
             hidden=opt.hidden??new string[0],added=opt.added,dashboard=LayoutConfig,positions=opt.positions,
-            cardColors=opt.cardColors,cardOpacities=opt.cardOpacities,desktop=opt.desktop};
+            matrixAccent=opt.matrixAccent,cardTheme=opt.cardTheme,cardThemes=opt.cardThemes,cardColors=opt.cardColors,cardOpacities=opt.cardOpacities,desktop=opt.desktop};
     }
     static void ValidateLayout(Profile p){
         if(p==null||p.format!=layoutFormat||!ValidDesktop(p.desktop)||p.hidden==null||p.added==null||
@@ -58,7 +60,8 @@ partial class Clock {
             l.sizes.Any(x=>!ids.Contains(x.Key)||!cardSizes.Contains(x.Value))||
             p.hidden.Any(id=>!widgetIds.Contains(id))||p.added.Any(id=>!Extras.Any(e=>e.id.ToString()==id))||
             (!widgetIds.Except(p.hidden).Any()&&p.added.Length==0)||
-            p.cardColors.Any(x=>!ids.Contains(x.Key)||!ValidColor(x.Value))||p.cardColor!=null&&!ValidColor(p.cardColor)||
+            !styles.Contains(p.cardTheme)||p.cardThemes==null||p.cardThemes.Any(x=>!ids.Contains(x.Key)||!styles.Contains(x.Value))||
+            p.matrixAccent!=null&&!ValidColor(p.matrixAccent)||p.cardColors.Any(x=>!ids.Contains(x.Key)||!ValidColor(x.Value))||p.cardColor!=null&&!ValidColor(p.cardColor)||
             p.cardOpacities.Any(x=>!ids.Contains(x.Key)||!(x.Value>=0&&x.Value<=1))||
             !(p.opacity>=0&&p.opacity<=1&&p.cardOpacity>=0&&p.cardOpacity<=1&&p.foregroundOpacity>=.1&&p.foregroundOpacity<=1))
             throw new InvalidDataException("Invalid widget, appearance or column settings.");
@@ -92,6 +95,7 @@ partial class Clock {
         opt.freeform=p.freeform;opt.dashboard=p.dashboard;opt.positions=p.positions;
         opt.hidden=p.hidden;opt.added=p.added;opt.light=p.light;opt.opacity=p.opacity;
         opt.foregroundOpacity=p.foregroundOpacity;opt.cardColor=p.cardColor;opt.cardOpacity=p.cardOpacity;
+        opt.matrixAccent=p.matrixAccent;opt.cardTheme=p.cardTheme;opt.cardThemes=p.cardThemes;
         opt.cardColors=p.cardColors;opt.cardOpacities=p.cardOpacities;opt.desktop=p.desktop;
         if(!Enabled("Outlook"))inbox=new Mail[0];
         foreach(var key in feeds.Keys.Where(k=>!Enabled(k.ToString())).ToArray())feeds.Remove(key);

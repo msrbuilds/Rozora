@@ -16,11 +16,14 @@ partial class Clock {
             case Card.Spotify:case Card.Ambient:return "M9 17V6L20 3V14 M9 17A3.5 3 0 1 1 2 17A3.5 3 0 1 1 9 17 M20 14A3.5 3 0 1 1 13 14A3.5 3 0 1 1 20 14";
             case Card.Day:case Card.Activity:case Card.World:return "M21 12A9 9 0 1 1 3 12A9 9 0 1 1 21 12 M12 6V12L16 14";
             case Card.Outlook:case Card.Gmail:return "M5 4H19Q22 4 22 7V17Q22 20 19 20H5Q2 20 2 17V7Q2 4 5 4Z M3 6L12 13L21 6";
+            case Card.Docker:return "M3 4H21V12H3Z M3 12H21V20H3Z M7 8H9 M7 16H9";
+            case Card.Expiry:return "M5 10H19V21H5Z M8 10V7A4 4 0 0 1 16 7V10 M12 14V17";
+            case Card.ApiCosts:return "M12 2V22 M18 7Q18 5 12 5Q6 5 6 9Q6 12 12 12Q18 12 18 15Q18 19 12 19Q6 19 6 17";
             case Card.GoogleCalendar:case Card.OutlookCalendar:case Card.Agenda:return "M5 5H19Q21 5 21 7V19Q21 21 19 21H5Q3 21 3 19V7Q3 5 5 5Z M7 2V7 M17 2V7 M3 10H21 M8 15H10 M14 15H16";
             case Card.Unified:return "M3 5H5 M3 12H5 M3 19H5 M10 5H21 M10 12H21 M10 19H17";
             case Card.Kanban:return "M3 4H7V19H3Z M10 4H14V13H10Z M17 4H21V16H17Z";
             case Card.Tasks:case Card.Todoist:case Card.Habits:return "M21 12A9 9 0 1 1 3 12A9 9 0 1 1 21 12 M8 12L11 15L16 9";
-            case Card.GitHub:case Card.Pulse:return "M6 8V16 M6 14Q18 14 18 8 M9 5A3 3 0 1 1 3 5A3 3 0 1 1 9 5 M9 19A3 3 0 1 1 3 19A3 3 0 1 1 9 19 M21 5A3 3 0 1 1 15 5A3 3 0 1 1 21 5";
+            case Card.Repository:case Card.Deployments:case Card.GitHub:case Card.Pulse:return "M6 8V16 M6 14Q18 14 18 8 M9 5A3 3 0 1 1 3 5A3 3 0 1 1 9 5 M9 19A3 3 0 1 1 3 19A3 3 0 1 1 9 19 M21 5A3 3 0 1 1 15 5A3 3 0 1 1 21 5";
             case Card.Codex:return "M8 6L2 12L8 18 M16 6L22 12L16 18 M14 3L10 21";
             case Card.Claude:return "M12 2V22 M2 12H22 M5 5L19 19 M19 5L5 19 M3 8L21 16 M16 3L8 21";
             case Card.Grok:return "M20 9A9 9 0 1 1 15 4 M21 3L9 15 M14 5L21 3L19 10";
@@ -28,7 +31,7 @@ partial class Clock {
             case Card.MediaPlayer:case Card.Watch:return "M21 12A9 9 0 1 1 3 12A9 9 0 1 1 21 12 M10 8L16 12L10 16Z";
             case Card.QuickControls:case Card.Mixer:return "M3 7H6 M12 7H21 M3 17H12 M18 17H21 M12 7A3 3 0 1 1 6 7A3 3 0 1 1 12 7 M18 17A3 3 0 1 1 12 17A3 3 0 1 1 18 17";
             case Card.Search:return "M17 10A7 7 0 1 1 3 10A7 7 0 1 1 17 10 M15 15L21 21";
-            case Card.Processes:case Card.Health:return "M2 12H7L10 4L14 20L17 12H22";
+            case Card.Uptime:case Card.Incidents:case Card.Processes:case Card.Health:return "M2 12H7L10 4L14 20L17 12H22";
             case Card.Battery:return "M2 6H19V18H2Z M22 10V14 M6 10V14 M10 10V14";
             case Card.AirQuality:return "M3 7H12A2.5 2.5 0 1 0 9.5 4.5 M2 12H18A3 3 0 1 0 15 9 M5 17H13A2.5 2.5 0 1 1 10.5 19.5";
             case Card.Hourly:return "M17 18H6A4 4 0 0 1 6 10A6 6 0 0 1 18 10A4 4 0 0 1 17 18Z";
@@ -59,7 +62,9 @@ partial class Clock {
             default:return accent;
         }
     }
-    static void HeaderIcon(Grid header,Card card,string color){
+    void HeaderIcon(Grid header,Card card,string color){
+        if(header is MatrixGrid){((MatrixGrid)header).heading=true;color=accent;}
+        if(ThemeFor(card)==glass)color=lightInkPalette?"#08334B":"#F1FBFF";
         Geometry g;
         if(!icons.TryGetValue(card,out g)){
             g=Geometry.Parse(Symbol(card));g.Freeze();icons[card]=g;
@@ -67,7 +72,7 @@ partial class Clock {
         var line=new System.Windows.Shapes.Path{Data=g,Stroke=Paint(color),StrokeThickness=1.85,
             StrokeStartLineCap=PenLineCap.Round,StrokeEndLineCap=PenLineCap.Round,StrokeLineJoin=PenLineJoin.Round};
         var canvas=new Canvas{Width=24,Height=24,Children={line}};
-        var wash=Paint(color);wash.Opacity=.13;
+        var wash=Paint(color);wash.Opacity=ThemeFor(card)==glass?.18:.13;
         var badge=new Border{Background=wash,HorizontalAlignment=HorizontalAlignment.Left,VerticalAlignment=VerticalAlignment.Center,
             IsHitTestVisible=false,Child=new Viewbox{Child=canvas}};
         header.Children.Add(badge);
@@ -84,18 +89,18 @@ partial class Clock {
     static readonly FontFamily actionFont=new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets");
     static string ActionGlyph(string label){
         switch(label){
-            case "Refresh":case "Refresh daylight":case "Checking…":return "\uE72C";
+            case "Retry":case "Refresh":case "Refresh daylight":case "Checking…":return "\uE72C";
             case "Start":case "Play":case "Start visualizer":return "\uE768";
             case "Pause":return "\uE769";
             case "Stop":case "Stop session":case "Stop visualizer":case "Stop sync":return "\uE71A";
             case "Reset":case "Restart":case "Undo":return "\uE7A7";
             case "5 min break":return "\uE916";
             case "25 min focus":case "Interval":case "24 hours":return "\uE917";
-            case "Edit":case "Edit note":case "Edit shortcuts":case "Edit agenda":case "Edit events":return "\uE70F";
+            case "Set up":case "Edit":case "Edit note":case "Edit shortcuts":case "Edit agenda":case "Edit events":return "\uE70F";
             case "New puzzle":case "Add items":return "\uE710";
             case "Next":case "Next sound":return "\uE76C";
             case "Prev":return "\uE76B";
-            case "View":case "Watchlist":case "Projects":case "Top 3":case "Open board":return "\uE8FD";
+            case "Details":case "View":case "Watchlist":case "Projects":case "Top 3":case "Open board":return "\uE8FD";
             case "Connect":case "Reconnect":case "Connect Outlook":return "\uE77B";
             case "Cancel":return "\uE711";
             case "Clear":case "Stop & clear":return "\uE74D";
@@ -147,9 +152,14 @@ partial class Clock {
         b.Foreground=color;
         var frame=new FrameworkElementFactory(typeof(Border));
         frame.Name="Frame";
-        frame.SetValue(Border.CornerRadiusProperty,new CornerRadius(side*.32));
+        string style=(string)b.GetValue(CardStyleProperty);
+        frame.SetValue(Border.CornerRadiusProperty,new CornerRadius(side*(style==matrix?.18:style==glass?.5:.32)));
         var wash=color.Clone();wash.Opacity=.09;
-        frame.SetValue(Border.BackgroundProperty,wash);
+        if(style==glass){
+            frame.SetValue(Border.BorderBrushProperty,Paint("#57FFFFFF"));
+            frame.SetValue(Border.BorderThicknessProperty,new Thickness(1.2));
+            frame.SetValue(Border.BackgroundProperty,new LinearGradientBrush(ColorOf("#44FFFFFF"),ColorOf("#19092542"),72));
+        }else frame.SetValue(Border.BackgroundProperty,wash);
         var glyph=new FrameworkElementFactory(typeof(TextBlock));
         glyph.SetValue(TextBlock.TextProperty,ActionGlyph(label));
         glyph.SetValue(TextBlock.FontFamilyProperty,actionFont);
