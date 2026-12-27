@@ -334,7 +334,7 @@ partial class Clock {
         if(syncGallery!=null)syncGallery();
     }
     void ThemeChoices(){
-        var strip=new System.Windows.Controls.Primitives.UniformGrid{Columns=4,Margin=new Thickness(0,10,0,8)};
+        var strip=PreviewGrid(4,470);
         foreach(var style in styles){
             var content=new StackPanel();
             var preview=new Grid{Height=64};
@@ -345,7 +345,8 @@ partial class Clock {
             if(style==glass)value.Effect=opt.light?highlight:softShadow;
             value.HorizontalAlignment=HorizontalAlignment.Center;value.VerticalAlignment=VerticalAlignment.Center;
             Grid block=style==matrix?(Grid)new MatrixGrid(value,true){signal=Paint(MatrixAccent(opt.light))}:new Grid();
-            block.Children.Add(value);block.Margin=new Thickness(6);preview.Children.Add(block);
+            block.Children.Add(value);block.Width=96;block.Height=52;
+            preview.Children.Add(new Viewbox{Child=block,Margin=new Thickness(4),StretchDirection=System.Windows.Controls.StretchDirection.DownOnly});
             content.Children.Add(preview);
             var caption=CopyText(style,13,"#163049",true);
             caption.HorizontalAlignment=HorizontalAlignment.Center;caption.Margin=new Thickness(0,6,0,1);content.Children.Add(caption);

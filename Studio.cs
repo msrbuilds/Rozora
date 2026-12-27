@@ -33,7 +33,18 @@ partial class Clock {
         options.Items.Add(colors);
         if(Kind(key)==Card.Clock){
             var clock=new MenuItem{Header="Clock face"};
-            foreach(var f in new string[]{null}.Concat(faces))Command(clock,f??"Use shared face",()=>edit(v=>v.clock=f),d.clock==f);
+            var previews=ClockSamples(key);
+            foreach(var f in new string[]{null}.Concat(faces)){
+                string title=f??"Use shared face";
+                var option=Command(clock,title,()=>edit(v=>v.clock=f),d.clock==f);
+                var line=new StackPanel{Orientation=Orientation.Horizontal};
+                var sample=previews.FaceTile(f??opt.look.clock,44);
+                sample.Width=96;sample.Margin=new Thickness(0,2,12,2);
+                line.Children.Add(sample);line.Children.Add(new TextBlock{Text=title,VerticalAlignment=VerticalAlignment.Center});
+                option.Header=line;
+                System.Windows.Automation.AutomationProperties.SetName(option,title);
+            }
+            previews.Close();
             options.Items.Add(clock);
         }
         Command(options,"Reset personalization",()=>{opt.look.cards.Remove(key.ToString());SaveView();RefreshSettings();});
@@ -56,7 +67,7 @@ partial class Clock {
     void StudioControls(){
         var p=opt.look;
         Group("Widget details");
-        Row("Clock face",Choice("Clock face",faces,Array.IndexOf(faces,p.clock),i=>{p.clock=faces[i];SaveView();}));
+
         Switch("Reveal actions on hover",p.hover,b=>{p.hover=b;SaveView();},"Keyboard focus also reveals the icons.");
         Group("Automatic themes");
         Switch("Follow dashboard time",p.auto,b=>{p.auto=b;SaveView();RefreshSettings();},"Choosing a manual theme turns this off. Widget overrides stay in place.");

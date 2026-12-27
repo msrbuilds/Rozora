@@ -156,6 +156,43 @@ partial class Clock {
       </ControlTemplate>");
     Window galleryWindow;
     Action syncGallery;
+    Clock SampleDashboard(){
+        var preview=new Clock(true);
+        preview.today=new Activity{active=28440,apps=new[]{2160,420,180}};
+        preview.prayerDay=preview.Now.Date;
+        preview.times=Array.ConvertAll(new[]{330,720,925,1020,1110},m=>preview.prayerDay.AddMinutes(m));
+        preview.opt.layout=3;preview.opt.freeform=true;preview.opt.cardOpacity=1;
+        preview.opt.data["Tasks"]="Review launch plan\nSend release notes";
+        preview.opt.data["Notes"]="Pick up the prints after lunch.";
+        preview.opt.data["growth"]="5";
+        preview.opt.data["Work"]="Design";
+        preview.opt.data["Habits"]="Evening walk";
+        preview.opt.data["Agenda"]=DayKey(Now.AddDays(1))+" 14:00 | Design review | https://example.org";
+        preview.opt.data["Countdown"]=DayKey(Now.AddDays(7))+" 12:00 | Launch day";
+        preview.opt.data["Launcher"]="https://github.com\nhttps://example.org";
+        preview.down="3.4 MB/s";preview.up="255 KB/s";preview.latency="46 ms  ·  Cloudflare HTTPS";
+        preview.devices=new[]{new Metric("Laptop","84%",84),new Metric("Headphones","62%",62)};
+        preview.drives=new[]{new Metric("C:","128 / 512 GB free",25),new Metric("D:","640 / 1024 GB free",62.5)};
+        preview.systemValues=new[]{"3.70 GHz","32 GB","12 GB"};
+        for(int i=0;i<48;i++)for(int j=0;j<3;j++)preview.SampleValue(metrics[j],42+24*Math.Sin(i*.54+j)+11*Math.Cos(i*2.9));
+        var dates=Enumerable.Range(0,7).Select(i=>DayKey(preview.Now.AddDays(i))).ToArray();
+        preview.weather=new Reading{temperature_2m=22,apparent_temperature=21,relative_humidity_2m=60,is_day=1,weather_code=2};
+        preview.observed=preview.Now;
+        preview.days=new Forecast{time=dates,weather_code=new[]{2,1,0,3,61,2,0},
+            temperature_2m_max=new double[]{24,25,27,22,21,23,26},temperature_2m_min=new double[]{14,16,16,13,11,13,15},
+            sunrise=dates.Select(d=>d+"T06:30").ToArray(),sunset=dates.Select(d=>d+"T18:00").ToArray()};
+        preview.opt.data["history"]=String.Join("\n",Enumerable.Range(0,48).Select(i=>(DateTime.UtcNow.Ticks/TimeSpan.TicksPerMinute-i*30)+","+(i==18?-1:100+i*59%220)));
+        preview.Example(Card.News,"A closer look at the night sky","Science","RSS");
+        preview.Example(Card.Currency,"280.00 PKR","1 USD","ExchangeRate-API");
+        preview.Example(Card.GitHub,"2 open issues  ·  3 open PRs","28 days of contributions","octocat");
+        preview.Example(Card.Pulse,"Build Windows app","main  ·  success","GitHub Actions");
+        preview.Example(Card.Watch,"Weekend movie night","Personal watchlist","Saved locally");
+        preview.Example(Card.Memories,"1969  ·  The first crewed Moon landing","History","Wikipedia");
+        preview.Example(Card.Sports,"ARS  2     LIV  1","Full time","ESPN");
+        preview.Example(Card.Cricket,"PAK  154/3     NZ  167/6","Pakistan need 14 runs","ESPN  ·  Stand 46");
+        preview.SampleEveryday();preview.SampleProductivity();preview.SampleDeveloper();
+        return preview;
+    }
     void Gallery(){
         if(Editing)return;
         if(galleryWindow!=null){
@@ -223,40 +260,7 @@ partial class Clock {
             }
         };
         scroll.ScrollChanged+=(s,e)=>{if(e.ViewportWidthChange!=0)resize();};
-        var preview=new Clock(true);
-        preview.today=new Activity{active=28440,apps=new[]{2160,420,180}};
-        preview.prayerDay=preview.Now.Date;
-        preview.times=Array.ConvertAll(new[]{330,720,925,1020,1110},m=>preview.prayerDay.AddMinutes(m));
-        preview.opt.layout=3;preview.opt.freeform=true;preview.opt.cardOpacity=1;
-        preview.opt.data["Tasks"]="Review the launch checklist\nSend release notes";
-        preview.opt.data["Notes"]="Pick up the prints after lunch.";
-        preview.opt.data["growth"]="5";
-        preview.opt.data["Work"]="Design";
-        preview.opt.data["Habits"]="Evening walk";
-        preview.opt.data["Agenda"]=DayKey(Now.AddDays(1))+" 14:00 | Design review | https://example.org";
-        preview.opt.data["Countdown"]=DayKey(Now.AddDays(7))+" 12:00 | Launch day";
-        preview.opt.data["Launcher"]="https://github.com\nhttps://example.org";
-        preview.down="3.4 MB/s";preview.up="255 KB/s";preview.latency="46 ms  ·  Cloudflare HTTPS";
-        preview.devices=new[]{new Metric("Laptop","84%",84),new Metric("Headphones","62%",62)};
-        preview.drives=new[]{new Metric("C:","128 / 512 GB free",25),new Metric("D:","640 / 1024 GB free",62.5)};
-        preview.systemValues=new[]{"3.70 GHz","32 GB","12 GB"};
-        for(int i=0;i<48;i++)for(int j=0;j<3;j++)preview.SampleValue(metrics[j],42+24*Math.Sin(i*.54+j)+11*Math.Cos(i*2.9));
-        var dates=Enumerable.Range(0,7).Select(i=>DayKey(preview.Now.AddDays(i))).ToArray();
-        preview.weather=new Reading{temperature_2m=22,apparent_temperature=21,relative_humidity_2m=60,is_day=1,weather_code=2};
-        preview.observed=preview.Now;
-        preview.days=new Forecast{time=dates,weather_code=new[]{2,1,0,3,61,2,0},
-            temperature_2m_max=new double[]{24,25,27,22,21,23,26},temperature_2m_min=new double[]{14,16,16,13,11,13,15},
-            sunrise=dates.Select(d=>d+"T06:30").ToArray(),sunset=dates.Select(d=>d+"T18:00").ToArray()};
-        preview.opt.data["history"]=String.Join("\n",Enumerable.Range(0,48).Select(i=>(DateTime.UtcNow.Ticks/TimeSpan.TicksPerMinute-i*30)+","+(i==18?-1:100+i*59%220)));
-        preview.Example(Card.News,"A closer look at the night sky","Science","RSS");
-        preview.Example(Card.Currency,"280.00 PKR","1 USD","ExchangeRate-API");
-        preview.Example(Card.GitHub,"2 open issues  ·  3 open PRs","28 days of contributions","octocat");
-        preview.Example(Card.Pulse,"Build Windows app","main  ·  success","GitHub Actions");
-        preview.Example(Card.Watch,"Weekend movie night","Personal watchlist","Saved locally");
-        preview.Example(Card.Memories,"1969  ·  The first crewed Moon landing","History","Wikipedia");
-        preview.Example(Card.Sports,"ARS  2     LIV  1","Full time","ESPN");
-        preview.Example(Card.Cricket,"PAK  154/3     NZ  167/6","Pakistan need 14 runs","ESPN  ·  Stand 46");
-        preview.SampleEveryday();preview.SampleProductivity();preview.SampleDeveloper();
+        var preview=SampleDashboard();
         var catalog=widgetIds.Select((id,i)=>new Extra((Card)Enum.Parse(typeof(Card),id),widgetTitles[i],"","Essentials")).Concat(Extras).ToArray();
         var cache=new Dictionary<Card,Viewbox>();
         Action display=null;

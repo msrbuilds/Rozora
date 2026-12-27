@@ -203,13 +203,13 @@ Choose **Settings → Appearance → Card theme** for the whole dashboard. Right
 
 ### Personalization preview · v1.7.0
 
-Open **F10 → Appearance** to choose a Digital, Flip, Analog, Minimalist or Dot Matrix clock. Enable **Reveal actions on hover** to hide action icons until the pointer or keyboard focus enters a widget. Right-click a widget and open **Personalize** for its typeface, accent, corners and clock face. **Background color** and **Card theme** are in the same right-click menu.
+Open **F10 → Appearance** to compare Digital, Flip, Analog, Minimalist and Dot Matrix previews. Select a thumbnail to apply the shared face. Right-click a clock and choose **Personalize → Clock face** to preview and override it individually. Enable **Reveal actions on hover** to hide action icons until the pointer or keyboard focus enters a widget. Right-click a widget and open **Personalize** for its typeface, accent, corners and clock face. **Background color** and **Card theme** are in the same right-click menu.
 
 **Automatic themes** follows the dashboard city’s time. Choose day and night start hours and styles. Choosing a manual shared style pauses the schedule. **Dashboard wallpaper** offers three gradients or a local image up to 32 MB, with optional blur. The wallpaper is confined to Rozora.
 
 **Share a theme** exports appearance settings for the original widgets as JSON. Import replaces appearance in the current profile after confirmation. Local pictures, copies, layout, account information and widget content stay out of the theme file.
 
-In **Desktop Freedom**, create a separate Productivity, Developer, Gaming or Minimal profile. Right-click a dashboard widget and choose **Size in editor** for Small, Medium, Large or Wide. Choose **Done** to save a freeform arrangement. Floating widgets resize immediately. Drag to snap to the grid and follow the cyan edge and center guides. Hold **Alt** for precise placement without snapping.
+In **Desktop Freedom**, select a Productivity, Developer, Gaming or Minimal thumbnail to preview the dashboard with sample data. Choose **Back** to keep browsing or **Create profile…** to name a separate profile. Right-click a dashboard widget and choose **Size in editor** for Small, Medium, Large or Wide. Choose **Done** to save a freeform arrangement. Floating widgets resize immediately. Drag to snap to the grid and follow the cyan edge and center guides. Hold **Alt** for precise placement without snapping.
 
 ## Clock layouts
 

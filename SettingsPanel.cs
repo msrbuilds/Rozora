@@ -212,6 +212,7 @@ partial class Clock {
         }else if(page==1){
             Group("Theme");
             Switch("Light theme",opt.light,v=>{opt.light=v;SaveView();RefreshSettings();});
+            ClockChoices();
             Group("Card theme");ThemeChoices();StudioControls();
             Group("Opacity");
             if(opt.layout==3) OpacityRow("Dashboard",opt.opacity,0,v=>opt.opacity=v);

@@ -1147,6 +1147,42 @@ partial class Clock {
         try{w.CheckPersonalization(AppDomain.CurrentDomain.BaseDirectory);}
         finally{w.Close();}
     }
+    void CheckStylePreviews(string dist){
+        var before=preferences.Serialize(opt);
+        foreach(int page in new[]{1,7}){
+            OpenSettings(page);settingsWindow.UpdateLayout();
+            var grid=settingsBody.Children.OfType<Border>().Select(b=>b.Child).OfType<StackPanel>()
+                .SelectMany(group=>group.Children.OfType<System.Windows.Controls.Primitives.UniformGrid>())
+                .Single(g=>g.Children.Count==(page==1?faces.Length:sets.Length));
+            Require(grid.Children.OfType<Button>().All(b=>b.ActualWidth>80),"Preview widths");
+            if(page==7){
+                var picture=(Image)((StackPanel)((Button)grid.Children[0]).Content).Children[0];
+                var dialog=TemplateWindow(0,(BitmapSource)picture.Source);
+                dialog.Opacity=0;dialog.ShowActivated=false;
+                dialog.ContentRendered+=(s,e)=>{RenderPreviewDialog(dialog,dist);dialog.Close();};
+                Require(dialog.ShowDialog()!=true,"Dismiss template preview");
+            }
+            settingsWindow.Width=630;settingsWindow.UpdateLayout();
+            Require(grid.Columns==(page==1?3:1),"Narrow preview columns");
+            CapturePanel(Path.Combine(dist,"narrow-preview-"+page+".png"));
+            settingsWindow.Close();
+        }
+        Require(preferences.Serialize(opt)==before,"Browsing previews preserves settings");
+    }
+    static void RenderPreviewDialog(Window dialog,string dist){
+        var body=(FrameworkElement)dialog.Content;
+        var bounds=new Rect(0,0,body.ActualWidth+40,body.ActualHeight+40);
+        var bitmap=new RenderTargetBitmap((int)bounds.Width,(int)bounds.Height,96,96,System.Windows.Media.PixelFormats.Pbgra32);
+        var visual=new System.Windows.Media.DrawingVisual();
+        using(var dc=visual.RenderOpen()){
+            dc.DrawRectangle(dialog.Background,null,bounds);
+            dc.DrawRectangle(new System.Windows.Media.VisualBrush(body),null,new Rect(20,20,body.ActualWidth,body.ActualHeight));
+        }
+        bitmap.Render(visual);
+        var png=new PngBitmapEncoder();
+        png.Frames.Add(BitmapFrame.Create(bitmap));
+        using(var output=File.Create(Path.Combine(dist,"template-dialog.png")))png.Save(output);
+    }
     void CheckPersonalization(string dist){
         ThemeSampleData();
         var schedule=new Personalization{auto=true};
@@ -1163,6 +1199,7 @@ partial class Clock {
             Require(cardLayer.Children.Count==boxes.Count,"Template count");
             RenderBoard(Path.Combine(dist,"template-"+templateNames[i]+".png"));
         }
+        CheckStylePreviews(dist);
         opt.look.wall="Image";opt.wallpaperFile=Path.Combine(dist,"template-Gaming.png");
         opt.look.blur=8;opt.look.hover=true;
         opt.look.cards["Clock"]=new Decoration{accent="#FF9988",radius=10,font="Georgia",clock="Flip"};

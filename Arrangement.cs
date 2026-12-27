@@ -106,13 +106,5 @@ partial class Clock {
         }
         return p;
     }
-    void TemplateControls(){
-        Group("Start from a template");
-        settingsGroup.Children.Add(CopyText("Create a separate profile. Widgets use your existing data and connections.",13));
-        foreach(var index in Enumerable.Range(0,sets.Length)){
-            string name=templateNames[index];
-            Row(name,PanelButton("Create…",()=>ChooseProfileName("New "+name+" profile",n=>LoadProfile(n,TemplateProfile(index)))),
-                String.Join(" · ",sets[index].Select(c=>c==Card.Clock?"Clock":cardNames[(int)c])));
-        }
-    }
+
 }
