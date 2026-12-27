@@ -171,7 +171,7 @@ partial class Clock {
     static void PlaceFree(Border panel,Canvas widget,Rect r){
         Canvas.SetLeft(panel,r.X);Canvas.SetTop(panel,r.Y);
         panel.Width=r.Width;panel.Height=r.Height;
-        panel.CornerRadius=new CornerRadius(Math.Min(30,r.Height/8));
+        if(!RadiusSet(panel))panel.CornerRadius=new CornerRadius(Math.Min(30,r.Height/8));
         double scale=Math.Min(r.Width/widget.Width,r.Height/widget.Height);
         widget.RenderTransform=new ScaleTransform(scale,scale);
         Canvas.SetLeft(widget,r.X+(r.Width-widget.Width*scale)/2);
@@ -215,6 +215,7 @@ partial class Clock {
                 var delta=mouse-anchor;
                 pointer=new Point(mouse.X-42,(mouse.Y-137)/sy);
                 proposed=SnapRect(from,delta.X,delta.Y/sy,x,y,!Keyboard.Modifiers.HasFlag(ModifierKeys.Alt));
+                proposed=Guided(board,card,proposed,x,y,sy);
                 var preview=new Rect(42+proposed.X,137+proposed.Y*sy,proposed.Width,proposed.Height*sy);
                 PlaceFree(panel,widget,preview);
                 Canvas.SetLeft(shell,preview.X);Canvas.SetTop(shell,preview.Y);

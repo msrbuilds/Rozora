@@ -484,8 +484,10 @@ partial class Clock {
     }
     Metric[] drives=new Metric[0],devices=new Metric[0];
     void MetricLine(Metric item,int index,string color){
-        Line(item.ToString(),index,item.warning?gold:color,24);
-        ((Grid)face.Children[face.Children.Count-1]).Tag=item;
+        // A metric stays a data row even when the chosen accent matches the text color.
+        var label=Txt(item.ToString(),30,85+index*53,496,50,24,item.warning?gold:color,index==0);
+        label.ToolTip=label.Text;
+        ((Grid)label.Parent).Tag=item;
     }
     bool scanning;
     async void Hardware(){

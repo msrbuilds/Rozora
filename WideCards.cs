@@ -21,7 +21,11 @@ partial class Clock {
             try{
                 widget.Children.Clear();
                 if(card==Card.Weather)ForecastContent(Now,w,height);
-                else{
+                else if(FaceName!="Digital"){
+                    Label(cityHeading,16,22,w*.27-16,height-44,30,accent,true,true);
+                    CustomTime(Now,w*.27,30,w*.46,height-60);
+                    Label(Now.ToString("ddd, d MMM"),w*.73,22,w*.27-16,height-44,32,muted,false,true);
+                }else{
                     TimeSection(card,Now,(int)height);
                     var rows=widget.Children.OfType<Grid>().ToArray();
                     if(w<850)ExpandColumns(widget,card);

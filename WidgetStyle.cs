@@ -52,6 +52,7 @@ partial class Clock {
     }
     static readonly Dictionary<Card,Geometry> icons=new Dictionary<Card,Geometry>();
     string Tint(Card c){
+        if(CustomAccent!=null || ThemeFor(currentCard)=="Monochrome" || ThemeFor(currentCard)=="Neon")return accent;
         switch(c){
             case Card.Todoist:case Card.Gmail:case Card.Breaks:return lightInkPalette?"#AB3546":"#FF989D";
             case Card.GoogleCalendar:case Card.OutlookCalendar:case Card.Network:case Card.Weather:case Card.Hourly:return blue;
@@ -175,6 +176,9 @@ partial class Clock {
             trigger.Setters.Add(new Setter(Border.BackgroundProperty,highlight,"Frame"));
             template.Triggers.Add(trigger);
         }
+        var hidden=new Trigger{Property=HideIconsProperty,Value=true};
+        hidden.Setters.Add(new Setter(UIElement.OpacityProperty,0d,"Frame"));
+        template.Triggers.Add(hidden);
         b.Template=template;
     }
     static double Toolbar(Button[] buttons,double right,double y,double side,Brush color){

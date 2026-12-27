@@ -11,10 +11,11 @@ partial class Clock {
     // A profile describes the dashboard only. Device, main city, integrations,
     // personal records and startup settings stay on this machine.
     public class Profile {
-        public string format;
+        public string format,wallpaperFile;
         public bool freeform,light;
         public double opacity,foregroundOpacity,cardOpacity;
         public string cardColor,matrixAccent;
+        public Personalization look=new Personalization();
         public string cardTheme=classic;
         public Dictionary<string,string> cardThemes=new Dictionary<string,string>();
         public string[] hidden,added;
@@ -44,13 +45,13 @@ partial class Clock {
         if(String.IsNullOrWhiteSpace(opt.activeProfile))opt.activeProfile="Default";
     }
     Profile CaptureProfile(){
-        return new Profile{format=layoutFormat,freeform=opt.freeform,light=opt.light,opacity=opt.opacity,
+        return new Profile{format=layoutFormat,wallpaperFile=opt.wallpaperFile,look=opt.look,freeform=opt.freeform,light=opt.light,opacity=opt.opacity,
             cardOpacity=opt.cardOpacity,foregroundOpacity=opt.foregroundOpacity,cardColor=opt.cardColor,
             hidden=opt.hidden??new string[0],added=opt.added,dashboard=LayoutConfig,positions=opt.positions,
             matrixAccent=opt.matrixAccent,cardTheme=opt.cardTheme,cardThemes=opt.cardThemes,cardColors=opt.cardColors,cardOpacities=opt.cardOpacities,desktop=opt.desktop};
     }
     static void ValidateLayout(Profile p){
-        if(p==null||p.format!=layoutFormat||!ValidDesktop(p.desktop)||p.hidden==null||p.added==null||
+        if(p==null||!ValidLook(p.look)||p.format!=layoutFormat||!ValidDesktop(p.desktop)||p.hidden==null||p.added==null||
             p.dashboard==null||p.dashboard.widths==null||p.dashboard.columns==null||p.dashboard.sizes==null||
             p.positions==null||p.cardOpacities==null||p.cardColors==null)throw new InvalidDataException("Incomplete Rozora layout.");
         var l=p.dashboard;
@@ -73,6 +74,9 @@ partial class Clock {
     }
     Profile Shareable(){
         var p=CaptureProfile();
+        p.wallpaperFile=null;
+        p.look=json.Deserialize<Personalization>(json.Serialize(opt.look));
+        if(p.look.wall=="Image")p.look.wall="Plain";
         p.desktop=new Desktop{floating=p.desktop.floating,copies=p.desktop.copies.Select(r=>new Replica{id=r.id,type=r.type}).ToList()};
         ValidateLayout(p);
         return p;
@@ -82,6 +86,8 @@ partial class Clock {
         var parser=new JavaScriptSerializer{MaxJsonLength=262144,RecursionLimit=12};
         var p=parser.Deserialize<Profile>(text);
         ValidateLayout(p);
+        p.wallpaperFile=null;
+        if(p.look.wall=="Image")p.look.wall="Plain";
         // Never accept widget content, paths, URLs or account preferences from a shared file.
         p.desktop.copies=p.desktop.copies.Select(r=>new Replica{id=r.id,type=r.type}).ToList();
         return p;
@@ -95,7 +101,7 @@ partial class Clock {
         opt.freeform=p.freeform;opt.dashboard=p.dashboard;opt.positions=p.positions;
         opt.hidden=p.hidden;opt.added=p.added;opt.light=p.light;opt.opacity=p.opacity;
         opt.foregroundOpacity=p.foregroundOpacity;opt.cardColor=p.cardColor;opt.cardOpacity=p.cardOpacity;
-        opt.matrixAccent=p.matrixAccent;opt.cardTheme=p.cardTheme;opt.cardThemes=p.cardThemes;
+        opt.wallpaperFile=p.wallpaperFile;opt.look=p.look;opt.matrixAccent=p.matrixAccent;opt.cardTheme=p.cardTheme;opt.cardThemes=p.cardThemes;
         opt.cardColors=p.cardColors;opt.cardOpacities=p.cardOpacities;opt.desktop=p.desktop;
         if(!Enabled("Outlook"))inbox=new Mail[0];
         foreach(var key in feeds.Keys.Where(k=>!Enabled(k.ToString())).ToArray())feeds.Remove(key);
@@ -150,6 +156,7 @@ partial class Clock {
     void FreedomPage(){
         settingsBody.Children.Add(Note("Right-click any dashboard card to detach or duplicate it. Drag a floating widget by its background and resize it from the lower right."));
         if(opt.layout!=3)settingsBody.Children.Add(PanelButton("Switch to Dashboard",()=>ChangeLayout(3)));
+        TemplateControls();
         Group("Dashboard profiles");
         Row(opt.activeProfile+"  ·  Active",PanelButton("Rename",()=>ChooseProfileName("Rename profile",n=>{opt.activeProfile=n;Save();RefreshSettings();})),
             "Changes save automatically. Original widget data is shared.");

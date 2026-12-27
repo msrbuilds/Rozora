@@ -77,6 +77,7 @@ partial class Clock {
         list.Add(r);
         LayoutConfig.columns[id.ToString()]=ColumnOf(key);
         LayoutConfig.sizes[id.ToString()]=SizeOf(key);
+        if(opt.look.cards.ContainsKey(key.ToString()))opt.look.cards[id.ToString()]=opt.look.cards[key.ToString()].Clone();
         if(opt.cardThemes.ContainsKey(key.ToString()))opt.cardThemes[id.ToString()]=ThemeFor(key);
         string color=OverrideFor(key);
         if(color!=null)opt.cardColors[id.ToString()]=color;
@@ -88,7 +89,7 @@ partial class Clock {
         opt.desktop.copies.RemoveAll(r=>r.id==(int)key);
         opt.desktop.floating.Remove(id);opt.positions.Remove(id);
         LayoutConfig.columns.Remove(id);LayoutConfig.sizes.Remove(id);
-        opt.cardThemes.Remove(id);opt.cardColors.Remove(id);opt.cardOpacities.Remove(id);
+        opt.look.cards.Remove(id);opt.cardThemes.Remove(id);opt.cardColors.Remove(id);opt.cardOpacities.Remove(id);
         DisposeCopy(key);
         SaveView();RefreshSettings();
     }
@@ -111,6 +112,7 @@ partial class Clock {
                 child.RestoreLocation();
                 copies.Add(key,child);
             }
+            child.opt.look=CopyLook(key,kind);
             child.opt.light=opt.light;child.opt.cardColor=FillFor(key);child.opt.opacity=opt.opacity;
             child.opt.matrixAccent=opt.matrixAccent;child.opt.cardTheme=ThemeFor(key);child.opt.cardOpacity=CardAlpha(key);
             BeginCard(key);
@@ -328,7 +330,7 @@ partial class Clock {
         if(Kind(id)==Card.Clock)Command(menu,"24-hour clock",()=>{child.opt.military=!child.opt.military;child.SaveView();},child.opt.military);
         if(Kind(id)==Card.Outlook)Command(menu,"Stop sync",child.StopMail,false,child.opt.outlook);
         AddOpacity(menu,"Card opacity",CardAlpha(id),v=>opt.cardOpacities[id.ToString()]=v);
-        menu.Items.Add(ThemeMenu(id));
+        menu.Items.Add(ThemeMenu(id));PersonalMenu(menu,id);
         menu.Items.Add(ColorMenu(id,"Background color"));
         WindowCommands(menu,id);
         if(!Freeform&&!Floating(id))CardLayoutMenu(menu,id);

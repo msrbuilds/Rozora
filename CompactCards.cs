@@ -229,10 +229,11 @@ partial class Clock {
             var city=Label(cityHeading,24,edge,508,room*.20,25,accent,true,true);
             city.Cursor=Cursors.Hand;city.MouseLeftButtonUp+=(s,e)=>LocationDialog();
             var time=now.ToString(opt.military?"HH:mm":"h:mm",CultureInfo.InvariantCulture);
+            if(!CustomTime(now,20,edge+room*.24,516,room*.52)){
             var digits=CardText(Label(time,20,edge+room*.20,516,room*.60,Math.Min(172,room*.50),ink,true,true));
             if(!opt.military)digits.Inlines.Add(new System.Windows.Documents.Run("  "+now.ToString("tt",CultureInfo.InvariantCulture)){
                 Foreground=Paint(accent),FontSize=Limit(h*.19,24,40)
-            });
+            });}
             Label(now.ToString("dddd, d MMMM yyyy",CultureInfo.InvariantCulture),24,edge+room*.80,508,room*.20,27,muted,false,true);
             return;
         }
@@ -313,7 +314,7 @@ partial class Clock {
             text.Margin=new Thickness(0,0,right,strip);
             var amount=new TextBlock{Text=data.value,HorizontalAlignment=HorizontalAlignment.Right,
                 VerticalAlignment=VerticalAlignment.Center,TextTrimming=TextTrimming.CharacterEllipsis,
-                MaxWidth=right,Margin=new Thickness(0,0,0,strip),Foreground=color,FontFamily=widgetFont,
+                MaxWidth=right,Margin=new Thickness(0,0,0,strip),Foreground=color,FontFamily=text.FontFamily,
                 FontWeight=FontWeights.SemiBold,FontSize=card==Card.Storage?Math.Min(size,25):size};
             if(row is MatrixGrid && right>0){
                 var readout=new MatrixGrid(amount){Width=right,HorizontalAlignment=HorizontalAlignment.Right};
@@ -373,7 +374,7 @@ partial class Clock {
                 var color=i==0?CardText(rows[2]).Foreground:i==1?hue:CardText(rows[1]).Foreground;
                 var lane=new Grid{Margin=new Thickness(i==0?0:5,0,i==2?0:5,0)};
                 ShadeRow(lane,color,.12);
-                lane.Children.Add(new TextBlock{Text=lanes[i]+"  "+counts[i],FontFamily=widgetFont,FontSize=23,
+                lane.Children.Add(new TextBlock{Text=lanes[i]+"  "+counts[i],FontFamily=CardText(rows[0]).FontFamily,FontSize=23,
                     FontWeight=FontWeights.SemiBold,HorizontalAlignment=HorizontalAlignment.Center,
                     VerticalAlignment=VerticalAlignment.Center,Foreground=color});
                 lanesGrid.Children.Add(lane);
@@ -400,11 +401,11 @@ partial class Clock {
                 for(int i=0;i<3;i++){
                     var cell=new Grid();
                     cell.Children.Add(new Border{Background=original.Foreground,Opacity=.095,CornerRadius=new CornerRadius(14)});
-                    var digit=new TextBlock{Text=numbers[i].ToString(i==0?"0":"00"),FontFamily=widgetFont,FontWeight=FontWeights.SemiBold,FontSize=Math.Min(68,height*.48),Foreground=CardText(rows[0]).Foreground};
+                    var digit=new TextBlock{Text=numbers[i].ToString(i==0?"0":"00"),FontFamily=original.FontFamily,FontWeight=FontWeights.SemiBold,FontSize=Math.Min(68,height*.48),Foreground=CardText(rows[0]).Foreground};
                     var number=new Viewbox{Child=digit,StretchDirection=StretchDirection.DownOnly};
                     Grid digits=clock is MatrixGrid?(Grid)new MatrixGrid(digit,true):new Grid();
                     digits.Margin=new Thickness(6,0,6,height*.28);digits.Children.Add(number);cell.Children.Add(digits);
-                    cell.Children.Add(new TextBlock{Text=units[i]+(numbers[i]!=1 && (units[i]=="day" || units[i]=="hour")?"s":""),FontFamily=widgetFont,Foreground=CardText(rows[2]).Foreground,FontSize=Math.Min(24,height*.24),HorizontalAlignment=HorizontalAlignment.Center,VerticalAlignment=VerticalAlignment.Bottom,Margin=new Thickness(0,0,0,height*.06)});
+                    cell.Children.Add(new TextBlock{Text=units[i]+(numbers[i]!=1 && (units[i]=="day" || units[i]=="hour")?"s":""),FontFamily=original.FontFamily,Foreground=CardText(rows[2]).Foreground,FontSize=Math.Min(24,height*.24),HorizontalAlignment=HorizontalAlignment.Center,VerticalAlignment=VerticalAlignment.Bottom,Margin=new Thickness(0,0,0,height*.06)});
                     cell.Margin=new Thickness(i==0?0:6,0,i==2?0:6,0);
                     strip.Children.Add(cell);
                 }

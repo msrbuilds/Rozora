@@ -289,6 +289,7 @@ partial class Clock {
                 if(sample.Parent is Border)((Border)sample.Parent).Child=null;
                 var style=ThemeFor(item.id);bool light=UseDarkText(item.id);
                 var tile=new ThemeSurface{style=style,light=light,CornerRadius=new CornerRadius(12),Background=ThemePaint(style,light,FillFor(item.id),FillFor(item.id)==null?preview.WidgetFill:Paint(FillFor(item.id))),Padding=new Thickness(5),Child=sample};
+                StyleSurface(tile,item.id);
                 if(style==glass)stack.Children.Add(new Border{CornerRadius=new CornerRadius(15),Background=new LinearGradientBrush(ColorOf("#166680"),ColorOf("#75387B"),30),Child=tile});
                 else stack.Children.Add(tile);
                 var row=new DockPanel{Margin=new Thickness(4,13,4,1)};
@@ -329,11 +330,11 @@ partial class Clock {
         // The dashboard and settings remain usable while this window is open.
         string state=null;
         Action sync=()=>{
-            var current=json.Serialize(new{opt.light,opt.cardTheme,opt.cardThemes,opt.matrixAccent,opt.cardColor,opt.cardColors,opt.opacity,opt.cardOpacity,opt.cardOpacities});
+            var current=json.Serialize(new{SharedTheme,opt.look,opt.light,opt.cardTheme,opt.cardThemes,opt.matrixAccent,opt.cardColor,opt.cardColors,opt.opacity,opt.cardOpacity,opt.cardOpacities});
             if(state==current){display();return;}
             state=current;
             cache.Clear();
-            preview.opt.light=opt.light;preview.opt.cardTheme=opt.cardTheme;preview.opt.cardThemes=opt.cardThemes;
+            preview.opt.light=opt.light;preview.opt.look=opt.look;preview.opt.cardTheme=opt.cardTheme;preview.opt.cardThemes=opt.cardThemes;
             preview.opt.matrixAccent=opt.matrixAccent;
             preview.opt.cardColor=opt.cardColor;preview.opt.cardColors=opt.cardColors;preview.opt.opacity=opt.opacity;
             display();

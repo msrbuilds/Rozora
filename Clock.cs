@@ -52,6 +52,8 @@ partial class Clock : Window {
         public int layout;
         public double opacity=1, foregroundOpacity=1;
         public string cardColor,matrixAccent;
+        public Personalization look=new Personalization();
+        public string wallpaperFile;
         public string cardTheme=classic;
         public bool liveGlass=true;
         public System.Collections.Generic.Dictionary<string,string> cardThemes=new System.Collections.Generic.Dictionary<string,string>();
@@ -120,9 +122,9 @@ partial class Clock : Window {
     System.Drawing.Icon trayIcon;
     Stream iconStream;
     DispatcherTimer timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
-    string ink { get { return lightInkPalette ? "#132339" : "#F6FAFF"; } }
-    string muted { get { return lightInkPalette ? "#425875" : "#B6C7DE"; } }
-    string accent { get { if(Dotted)return MatrixAccent(lightInkPalette); return lightInkPalette ? "#00665D" : "#71E6CA"; } }
+    string ink { get { if(Mono)return lightInkPalette?"#171717":"#FAFAFA";return lightInkPalette ? "#132339" : "#F6FAFF"; } }
+    string muted { get { if(Mono)return lightInkPalette?"#505050":"#BEBEBE";return lightInkPalette ? "#425875" : "#B6C7DE"; } }
+    string accent { get { return CardAccent(); } }
     static Color ColorOf(string s) { return (Color)ColorConverter.ConvertFromString(s); }
     static Brush Paint(string s) { return new SolidColorBrush(ColorOf(s)); }
     static void Write(string path,string data) {
@@ -255,6 +257,7 @@ partial class Clock : Window {
     void NormalizeAppearance(){
         opt.opacity=Math.Max(0,Math.Min(1,opt.opacity));
         if(host==null)NormalizeDesktop();
+        if(!ValidLook(opt.look))opt.look=new Personalization();
         if(opt.added==null)opt.added=new string[0];
         if(opt.data==null)opt.data=new System.Collections.Generic.Dictionary<string,string>();
         if(opt.positions==null)opt.positions=new System.Collections.Generic.Dictionary<string,double[]>();
@@ -399,7 +402,7 @@ partial class Clock : Window {
         Canvas.SetLeft(element,x); Canvas.SetTop(element,y); face.Children.Add(element);
     }
     Grid Label(string text,double x,double y,double w,double h,double size,string color,bool bold=false,bool center=false) {
-        TextBlock t=new TextBlock {Text=text, FontFamily=widgetFont, FontSize=size,
+        TextBlock t=new TextBlock {Text=text, FontFamily=CardFont, FontSize=size,
             FontWeight=bold?FontWeights.SemiBold:FontWeights.Normal, Foreground=Paint(color)};
         Viewbox box=new Viewbox {Child=t,StretchDirection=StretchDirection.DownOnly,Stretch=Stretch.Uniform,
             HorizontalAlignment=center?HorizontalAlignment.Center:HorizontalAlignment.Left,VerticalAlignment=VerticalAlignment.Center};
@@ -452,6 +455,7 @@ partial class Clock : Window {
     }
     void Draw(DateTime now) {
         if(dragging || disposedCopy)return;
+        themeHour=now.Hour;
         if(opt.layout!=3){boardScroll=null;SyncWindows();}
         last=now.ToString("yyyyMMddHHmm");
         face=new Canvas();
@@ -478,8 +482,9 @@ partial class Clock : Window {
             location.MouseLeftButtonUp+=(s,e)=>LocationDialog();
             int group=face.Children.Count;
             if(Enabled("Clock")){
+            if(!CustomTime(now,140,61,980,235)){
             Label(clock,140,44,Dotted&&!opt.military?820:980,283,230,ink,true,true);
-            Label(period,Dotted?960:clock.Length==4?868:930,207,104,70,43,accent,true,true);
+            Label(period,Dotted?960:clock.Length==4?868:930,207,104,70,43,accent,true,true);}
             Label(date,25,315,1210,65,44,ink,false,true);
             }
             int mid=face.Children.Count;
@@ -521,8 +526,9 @@ partial class Clock : Window {
             }
         } else if(opt.layout==0) {
             Label(cityHeading,28,19,200,26,14,accent,true);
+            if(!CustomTime(now,22,51,318,104)){
             Label(clock,22,40,opt.military?320:275,125,106,ink,true);
-            Label(period,Dotted?298:clock.Length==4?226:304,109,44,34,21,accent,true);
+            Label(period,Dotted?298:clock.Length==4?226:304,109,44,34,21,accent,true);}
             Label(date,29,167,325,39,22,muted);
             Rule(367,27,1,178);
             WeatherIcon(glyph,438,25,42);
@@ -531,7 +537,7 @@ partial class Clock : Window {
             Label(status,375,170,183,30,14,muted,false,true);
         } else if(opt.layout==1) {
             Label(cityHeading,0,20,348,30,14,accent,true,true);
-            Label(clock,18,43,312,125,111,ink,true,true);
+            if(!CustomTime(now,18,52,312,105,false))Label(clock,18,43,312,125,111,ink,true,true);
             Label(period==""?date:period+"   ·   "+date,15,165,318,33,18,muted,false,true);
             Rule(26,220,296,1);
             WeatherIcon(glyph,41,250,56);
@@ -540,8 +546,9 @@ partial class Clock : Window {
             Label(details,12,326,324,25,16,accent,false,true);
             Label(status,15,357,318,22,14,muted,false,true);
         } else {
+            if(!CustomTime(now,17,13,210,68)){
             Label(clock,17,5,opt.military?208:168,83,68,ink,true);
-            Label(period,Dotted?186:clock.Length==4?150:192,47,33,25,16,accent,true);
+            Label(period,Dotted?186:clock.Length==4?150:192,47,33,25,16,accent,true);}
             Label(now.ToString("ddd, d MMM yyyy",CultureInfo.InvariantCulture),22,86,212,31,18,muted);
             Rule(243,20,1,96);
             Label(cityName,266,12,140,22,13,accent,true);

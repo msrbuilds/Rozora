@@ -26,6 +26,7 @@ class Verify {
             else if(args.Length==1 && args[0]=="--developer-live")Clock.VerifyDeveloperLive();
             else if(args.Length==1 && args[0]=="--theme-catalog")Clock.VerifyThemeCatalog();
             else if(args.Length==1 && args[0]=="--glass-live")Clock.VerifyGlassLive();
+            else if(args.Length==1 && args[0]=="--personal")Clock.VerifyPersonalization();
             else if(args.Length==1 && args[0]=="--themes")Clock.VerifyThemes();
             else Clock.VerifyRelease();
             return 0;
@@ -646,7 +647,7 @@ partial class Clock {
         times=Array.ConvertAll(new[]{330,720,925,1020,1110},m=>prayerDay.AddMinutes(m));
     }
     internal static void VerifyThemeCatalog(){
-        foreach(string style in new[]{matrix,glass}){
+        foreach(string style in styles.Where(styleName=>styleName!=classic)){
             var w=new Clock(true);
             var path=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,style);
             Directory.CreateDirectory(path);
@@ -1033,6 +1034,7 @@ partial class Clock {
             w.VerifyActionLinks(dist);
             VerifyFreedom();
             VerifyThemes();
+            VerifyPersonalization();
             var connected=new Clock(true);connected.VerifyProductivity(dist);connected.Close();
             var developer=new Clock(true);developer.VerifyDeveloper(dist);developer.Close();
             var essentials=new Clock(true);essentials.VerifyEveryday(dist);essentials.Close();
@@ -1139,6 +1141,81 @@ partial class Clock {
 }
 
 partial class Clock {
+    internal static void VerifyPersonalization(){
+        var w=new Clock(true){Width=1080,Height=610,Opacity=0,ShowActivated=false};
+        w.Show();
+        try{w.CheckPersonalization(AppDomain.CurrentDomain.BaseDirectory);}
+        finally{w.Close();}
+    }
+    void CheckPersonalization(string dist){
+        ThemeSampleData();
+        var schedule=new Personalization{auto=true};
+        Require(schedule.At(7,classic)==schedule.day&&schedule.At(19,classic)==schedule.night,"Schedule boundaries");
+        schedule.morning=20;schedule.evening=6;
+        Require(schedule.At(23,classic)==schedule.day&&schedule.At(6,classic)==schedule.night,"Overnight schedule");
+        for(int i=0;i<sets.Length;i++){
+            var p=TemplateProfile(i);ValidateLayout(p);
+            opt=new Options{layout=3,freeform=true,hidden=p.hidden,added=p.added,look=p.look,
+                positions=p.positions,cardTheme=p.cardTheme,cardOpacity=p.cardOpacity};
+            var boxes=SavedBoxes();
+            Require(boxes.Count==sets[i].Length,"Template bounds "+templateNames[i]);
+            Draw(Now);
+            Require(cardLayer.Children.Count==boxes.Count,"Template count");
+            RenderBoard(Path.Combine(dist,"template-"+templateNames[i]+".png"));
+        }
+        opt.look.wall="Image";opt.wallpaperFile=Path.Combine(dist,"template-Gaming.png");
+        opt.look.blur=8;opt.look.hover=true;
+        opt.look.cards["Clock"]=new Decoration{accent="#FF9988",radius=10,font="Georgia",clock="Flip"};
+        opt.cardThemes["Clock"]="Neon";
+        opt.data["private"]="secret-value";
+        Draw(Now);
+        Require(Shareable().wallpaperFile==null&&opt.look.wall=="Image","Layout excludes wallpaper path");
+        var board=(Canvas)((Viewbox)foregroundLayer).Child;
+        var focus=board.Children.OfType<Canvas>().Single(c=>Equals(c.Tag,Card.Focus));
+        var button=focus.Children.OfType<Button>().First();
+        button.ApplyTemplate();
+        var frame=(Border)button.Template.FindName("Frame",button);
+        focus.SetValue(HideIconsProperty,true);
+        Require(frame.Opacity==0,"Hover hides action icons");
+        focus.SetValue(HideIconsProperty,false);
+        Require(frame.Opacity==1,"Hover reveals action icons");
+        Require(wallpaperImage!=null&&FaceName=="Flip"&&ThemeFor(Card.Clock)=="Neon","Wallpaper and card overrides");
+        var text=ExportTheme();
+        Require(!text.Contains("secret-value")&&!text.Contains("template-Gaming")&&ReadTheme(text).look.wall=="Plain","Theme privacy");
+        var t=ReadTheme(text);
+        opt.look=new Personalization();ApplyTheme(t);
+        Require(FaceName=="Flip"&&Decor(Card.Clock).font=="Georgia"&&opt.look.hover&&opt.data["private"]=="secret-value","Theme round trip");
+        bool rejected=false;
+        try{ReadTheme(text.Replace("#FF9988","bad"));}catch(InvalidDataException){rejected=true;}
+        Require(rejected,"Reject bad accent");
+        var restored=ReadLayout(json.Serialize(Shareable()));
+        Require(restored.look.cards["Clock"].radius==10,"Profile appearance round trip");
+        opt.look.cards.Clear();opt.cardThemes.Clear();
+        var slots=new System.Collections.Generic.Dictionary<Card,Rect>{{Card.Clock,new Rect(0,0,360,204)},{Card.Day,new Rect(372,0,360,204)}};
+        foreach(var size in footprints){
+            var slot=SizeSlot(slots,Card.Clock,size);
+            Require(slot.Size==size&&Fits(slots,Card.Clock,slot),"Non-overlapping size preset");
+        }
+        double? guide;
+        var aligned=AlignAxis(new Rect(4,360,360,204),slots.Values,true,0,true,out guide);
+        Require(guide==0&&aligned.X==0,"Edge alignment");
+        foreach(var style in styles){
+            opt.cardTheme=style;
+            opt.look.clock=faces[Array.IndexOf(styles,style)%faces.Length];
+            Draw(Now);Require(cardLayer.Children.OfType<ThemeSurface>().All(b=>b.style==style),"Shared style "+style);
+        }
+        opt.cardTheme="Neon";opt.look.wall="Aurora";opt.look.blur=0;
+        foreach(var mode in faces){
+            opt.look.clock=mode;
+            foreach(var size in footprints){
+                opt.positions["Clock"]=new[]{0d,0d,size.Width,size.Height};
+                Draw(Now);
+            }
+            opt.positions["Clock"]=new[]{0d,0d,1452d,1236d};
+            Draw(Now);
+            RenderBoard(Path.Combine(dist,"face-"+mode+".png"));
+        }
+    }
     internal static void VerifyThemes(){
         var w=new Clock(true);
         w.ThemeExamples(AppDomain.CurrentDomain.BaseDirectory);

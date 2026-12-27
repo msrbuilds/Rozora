@@ -59,6 +59,7 @@ partial class Clock {
         var panel=new ThemeSurface{style=style,light=lightInkPalette,Width=w,Height=h,CornerRadius=new CornerRadius(style==glass?radius*1.35:radius),
             Tag=currentCard,Background=ThemePaint(style,lightInkPalette,fill,fill!=null?Paint(fill):brush is LinearGradientBrush?brush:WidgetFill),
             BorderThickness=new Thickness(1.2),BorderBrush=Paint(lightInkPalette?"#15152E49":"#1AFFFFFF")};
+        StyleSurface(panel,currentCard);
         Canvas.SetLeft(panel,x); Canvas.SetTop(panel,y);
         cardLayer.Children.Add(panel);
     }
@@ -66,7 +67,7 @@ partial class Clock {
         var layers=new Grid();
         BeginCard(Card.Clock);
         if(opt.layout==3){
-            backdrop=new Border{Background=Paint(dashboardColor),IsHitTestVisible=false};
+            backdrop=DashboardBackdrop();
             layers.Children.Add(backdrop);
             face=new Canvas{Width=2520,Height=1418};
             cardLayer=new Canvas{Width=face.Width,Height=face.Height};
@@ -84,6 +85,7 @@ partial class Clock {
             cardFills=new ThemeSurface{Tag=Card.Clock,style=style,light=lightInkPalette,IsHitTestVisible=false,CornerRadius=new CornerRadius(24),
                 Background=ThemePaint(style,lightInkPalette,color,color==null?new LinearGradientBrush(ColorOf(opt.light?"#FCFEFF":"#111829"),
                 ColorOf(opt.light?"#DBF4F2":"#153C47"),28):Paint(color))};
+            StyleSurface((ThemeSurface)cardFills,Card.Clock);
             foregroundLayer=face;
         }
         layers.Children.Add(cardFills);

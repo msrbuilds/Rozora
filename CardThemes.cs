@@ -17,12 +17,12 @@ partial class Clock {
         if(row!=null)row.heading=true;
     }
     const string classic="Classic",glass="Liquid Glass",matrix="Dot Matrix";
-    static readonly string[] styles={classic,glass,matrix};
+    static readonly string[] styles={classic,glass,matrix,"Minimal","Neon","Solid","Monochrome"};
     bool drawingHeader;
     string ThemeFor(Card card){
-        if(drawingHeader)return opt.cardTheme;
+        if(drawingHeader)return SharedTheme;
         string value;
-        return opt.cardThemes.Count!=0 && opt.cardThemes.TryGetValue(card.ToString(),out value)?value:opt.cardTheme;
+        return opt.cardThemes.Count!=0 && opt.cardThemes.TryGetValue(card.ToString(),out value)?value:SharedTheme;
     }
     bool Dotted {get{return ThemeFor(currentCard)==matrix;}}
     void GlassShadow(TextBlock text){
@@ -34,7 +34,7 @@ partial class Clock {
     }
     static readonly System.Windows.Media.Effects.DropShadowEffect deepShadow=Shadow(7,2.5,.66),softShadow=Shadow(4,1.5,.58),highlight=Shadow(3,1,.46,true);
     void SetCardTheme(Card? card,string style){
-        if(!card.HasValue)opt.cardTheme=style;
+        if(!card.HasValue){opt.cardTheme=style;opt.look.auto=false;}
         else if(style==null)opt.cardThemes.Remove(card.ToString());
         else opt.cardThemes[card.ToString()]=style;
         SaveView();RefreshSettings();
@@ -43,7 +43,7 @@ partial class Clock {
         var menu=new MenuItem{Header="Card theme"};
         foreach(string choice in (card.HasValue?new string[]{null}.Concat(styles):styles)){
             var item=new MenuItem{Header=choice??"Use shared theme",IsChecked=card.HasValue?
-                (opt.cardThemes.ContainsKey(card.ToString())?ThemeFor(card.Value)==choice:choice==null):opt.cardTheme==choice};
+                (opt.cardThemes.ContainsKey(card.ToString())?ThemeFor(card.Value)==choice:choice==null):SharedTheme==choice};
             item.Click+=(s,e)=>SetCardTheme(card,choice);
             menu.Items.Add(item);
         }
@@ -52,8 +52,8 @@ partial class Clock {
     // All decoration belongs to the existing background layer, independent of the text opacity.
     sealed class ThemeSurface:Border {
         public string style;
-        public bool toolbar;
-        public double GlassRadius {get{return toolbar?ActualHeight*.5:Math.Min(Math.Min(ActualWidth,ActualHeight)*.17,CornerRadius.TopLeft*1.55);}}
+        public bool toolbar,fixedRadius;
+        public double GlassRadius {get{return fixedRadius?CornerRadius.TopLeft:toolbar?ActualHeight*.5:Math.Min(Math.Min(ActualWidth,ActualHeight)*.17,CornerRadius.TopLeft*1.55);}}
         public bool light;
         // The broad reflections and narrow specular edge are independent of the user's tint.
         // In particular, smoked glass still reflects light when the tint is pure black.
@@ -187,6 +187,10 @@ partial class Clock {
         }
     }
     static Brush ThemePaint(string style,bool light,string tint,Brush original){
+        if(style=="Minimal")return Paint(tint??(light?"#FFFFFF":"#13151B"));
+        if(style=="Solid")return Paint(tint??(light?"#D7E9FA":"#20364D"));
+        if(style=="Monochrome")return Paint(tint??(light?"#F7F7F7":"#191919"));
+        if(style=="Neon")return new LinearGradientBrush(ColorOf(tint??(light?"#E4FFFF":"#071526")),ColorOf(tint??(light?"#EFE7FF":"#271045")),40);
         if(style==matrix)return Paint(tint??(light?"#F9F8F3":"#060608"));
         if(style!=glass)return original;
         Color c=ColorOf(tint??(light?"#EBF6FF":"#142033"));
@@ -330,7 +334,7 @@ partial class Clock {
         if(syncGallery!=null)syncGallery();
     }
     void ThemeChoices(){
-        var strip=new System.Windows.Controls.Primitives.UniformGrid{Rows=1,Columns=3,Margin=new Thickness(0,10,0,8)};
+        var strip=new System.Windows.Controls.Primitives.UniformGrid{Columns=4,Margin=new Thickness(0,10,0,8)};
         foreach(var style in styles){
             var content=new StackPanel();
             var preview=new Grid{Height=64};
@@ -346,9 +350,9 @@ partial class Clock {
             var caption=CopyText(style,13,"#163049",true);
             caption.HorizontalAlignment=HorizontalAlignment.Center;caption.Margin=new Thickness(0,6,0,1);content.Children.Add(caption);
             var b=new Button{Content=content,Margin=new Thickness(3),Padding=new Thickness(4),HorizontalContentAlignment=HorizontalAlignment.Stretch,
-                BorderThickness=new Thickness(2),BorderBrush=opt.cardTheme==style?Paint("#088579"):Brushes.Transparent,
-                Background=opt.cardTheme==style?Paint("#DDF7F2"):Brushes.White};
-            System.Windows.Automation.AutomationProperties.SetName(b,style+(opt.cardTheme==style?", selected":""));
+                BorderThickness=new Thickness(2),BorderBrush=SharedTheme==style?Paint("#088579"):Brushes.Transparent,
+                Background=SharedTheme==style?Paint("#DDF7F2"):Brushes.White};
+            System.Windows.Automation.AutomationProperties.SetName(b,style+(SharedTheme==style?", selected":""));
             b.Click+=(s,e)=>SetCardTheme(null,style);
             strip.Children.Add(b);
         }

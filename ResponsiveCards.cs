@@ -21,8 +21,9 @@ partial class Clock {
                     city.MouseLeftButtonUp+=(s,e)=>LocationDialog();
                     var time=now.ToString(opt.military?"HH:mm":"h:mm",CultureInfo.InvariantCulture);
                     int extra=opt.military?0:narrow?84:135;
+                    if(!CustomTime(now,20,76,width-40,216)){
                     Label(time,14,65,width-28-extra,245,narrow?170:230,ink,true,true);
-                    if(!opt.military)Label(now.ToString("tt",CultureInfo.InvariantCulture),narrow?565:938,193,100,78,42,accent,true,true);
+                    if(!opt.military)Label(now.ToString("tt",CultureInfo.InvariantCulture),narrow?565:938,193,100,78,42,accent,true,true);}
                     Label(now.ToString("dddd, d MMMM yyyy",CultureInfo.InvariantCulture),24,308,width-48,66,narrow?32:44,ink,false,true);
                 }else if(c==Card.Weather)ForecastCard(now,ratio);
                 else PrayerCard(now,ratio);
