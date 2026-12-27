@@ -31,9 +31,19 @@
 
 *Sample data. [Explore all ten feature previews](https://rozora.msrbuilds.com/).*
 
+## [v1.7.0 Personalization](https://github.com/msrbuilds/Rozora/releases/tag/v1.7.0)
+
+Open **F10 → Appearance** to compare five clock faces and seven card themes. Schedule day and night styles, add a wallpaper and share your theme. **Desktop Freedom** lets you preview four dashboard templates and create a separate profile. Right-click a widget to choose a size, font, accent or corner shape.
+
+Codex and Claude Code now show daily, monthly and lifetime token totals from available local sessions. Hover over the counts for exact values and the first recorded date.
+
+[Personalization guide](https://rozora.msrbuilds.com/docs/#personalization) · [Local token history](https://rozora.msrbuilds.com/docs/#ai)
+
+![Four dashboard templates with sample data](site/public/docs/panel7.png)
+
 ## v1.6.0 Developer Dashboard
 
-Mix [three card styles](#card-themes), open the gallery with **Ctrl+Alt+G**, and check system and network activity on circular gauges. Media Player follows active Windows sessions, including Firefox. Claude usage combines available reports separately for each active window.
+Mix [card styles](#card-themes), open the gallery with **Ctrl+Alt+G**, and check system and network activity on circular gauges. Media Player follows active Windows sessions, including Firefox. Claude usage combines available reports separately for each active window.
 
 Open **Widget gallery → Developer**. Add a card, then use its header controls to configure it, move to the next item or view all results. Duplicate a card to watch two repositories or providers side by side.
 
@@ -199,6 +209,18 @@ Choose **Settings → Appearance → Card theme** for the whole dashboard. Right
 - **Liquid Glass** uses translucent tints, curved highlights, circular controls and light or dark text shadows. Dark tints retain a soft reflection. A highlight follows the pointer along the rim when Windows animations are enabled. Enable **Live wallpaper glass** in Appearance and lower Dashboard opacity to see Windows blur and optical refraction along the edges. Each screen shares a reduced-resolution wallpaper frame across its glass cards, updated up to 11 times per second. The dashboard pauses this work when hidden or minimized. Turn the switch off for the lighter translucent effect.
 - **Dot Matrix** uses a dot alphabet for headings, timers and numeric readouts, with dotted charts and progress meters. Names, longer labels and unsupported characters use the regular font.
 
+- **Minimal** removes the card outlines. **Solid** adds a flat blue surface. **Neon** combines a gradient and a bright rim. **Monochrome** uses neutral text and accents.
+
+### Personalization · v1.7.0
+
+Open **F10 → Appearance** to compare Digital, Flip, Analog, Minimalist and Dot Matrix previews. Select a thumbnail to apply the shared face. Right-click a clock and choose **Personalize → Clock face** to preview and override it individually. Enable **Reveal actions on hover** to hide action icons until the pointer or keyboard focus enters a widget. Right-click a widget and open **Personalize** for its typeface, accent, corners and clock face. **Background color** and **Card theme** are in the same right-click menu.
+
+**Automatic themes** follows the dashboard city’s time. Choose day and night start hours and styles. Choosing a manual shared style pauses the schedule. **Dashboard wallpaper** offers three gradients or a local image up to 32 MB, with optional blur. The wallpaper is confined to Rozora.
+
+**Share a theme** exports appearance settings for the original widgets as JSON. Import replaces appearance in the current profile after confirmation. Local pictures, copies, layout, account information and widget content stay out of the theme file.
+
+In **Desktop Freedom**, select a Productivity, Developer, Gaming or Minimal thumbnail to preview the dashboard with sample data. Choose **Back** to keep browsing or **Create profile…** to name a separate profile. Right-click a dashboard widget and choose **Size in editor** for Small, Medium, Large or Wide. Choose **Done** to save a freeform arrangement. Floating widgets resize immediately. Drag to snap to the grid and follow the cyan edge and center guides. Hold **Alt** for precise placement without snapping.
+
 ## Clock layouts
 
 Switch from the full dashboard to a smaller, draggable clock. Each layout has a light and dark theme.
@@ -265,6 +287,10 @@ Current conditions in °C come from [Open-Meteo](https://open-meteo.com/). Refre
 <details>
 <summary><strong>Codex, Claude and Grok Bot usage and reset times</strong></summary>
 
+**Local tokens** shows today, the current calendar month and the lifetime of the session history available on this computer. Hover over the totals for exact counts and the earliest included date. Calendar boundaries follow the dashboard city. Removing session files can reduce the lifetime total. Missing history and incomplete scans are labeled.
+
+- Codex counts increases in cumulative token totals from local JSONL files in `~/.codex/sessions` and `~/.codex/archived_sessions`. Claude Code counts input, output, cache reads and cache writes from `~/.claude/projects`, counting each assistant message once. Claude Desktop and Grok Bot plan percentages cannot be converted into token counts.
+- The first scan runs in the background. Rozora checks for changes every 30 seconds. The local token index in `%LOCALAPPDATA%\LahoreClock` contains counts, timestamps, file metadata and hashed identifiers. It excludes message text and stays out of profile and theme exports.
 - Codex reports the last available plan limits and credit balance from recent local session reports. Every 30 seconds the widget checks the ends of up to six recent Codex log files. No conversations are saved or sent by this widget. Expired windows disappear.
 
 - Claude Desktop supplies the latest recorded plan percentage from its plan-usage-history.json. The dashboard omits desktop history over 24 hours old. A more recent seven-day Claude Code report takes priority. To use the optional status line, configure Claude Code to run `node "C:/path/to/Rozora/claude-usage.cjs"` as its status line command, using your actual install path. Open a new Claude Code terminal session and send a normal request. If Claude supplies rate limits, the helper stores only window labels, usage percentages and resets in claude.json. The desktop history does not provide a reset time. To remove the integration, remove the statusLine entry that points to this script from ~/.claude/settings.json before moving or deleting this folder.

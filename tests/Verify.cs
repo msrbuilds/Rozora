@@ -26,6 +26,8 @@ class Verify {
             else if(args.Length==1 && args[0]=="--developer-live")Clock.VerifyDeveloperLive();
             else if(args.Length==1 && args[0]=="--theme-catalog")Clock.VerifyThemeCatalog();
             else if(args.Length==1 && args[0]=="--glass-live")Clock.VerifyGlassLive();
+            else if(args.Length==1 && args[0]=="--tokens-live")Clock.VerifyLocalTokens();
+            else if(args.Length==1 && args[0]=="--personal")Clock.VerifyPersonalization();
             else if(args.Length==1 && args[0]=="--themes")Clock.VerifyThemes();
             else Clock.VerifyRelease();
             return 0;
@@ -249,12 +251,15 @@ partial class Clock {
     }
     void VerifyActionLinks(string dist){
         var original=opt;
+        SampleTokens();
         opt=new Options{layout=3,cardOpacity=1,hidden=widgetIds.Where(id=>id!="Codex" && id!="Claude" && id!="Grok").ToArray()};
         Draw(Now);
         var board=(Canvas)((Viewbox)foregroundLayer).Child;
         var stack=new StackPanel{Background=Paint(dashboardColor)};
         foreach(var card in new[]{Card.Codex,Card.Claude,Card.Grok}){
             var canvas=board.Children.OfType<Canvas>().Single(x=>Equals(x.Tag,card));
+            var strip=canvas.Children.OfType<System.Windows.Controls.Primitives.UniformGrid>().Single();
+            Require(strip.Children.Count==(card==Card.Grok?1:4),"Token strip "+card);
             var link=canvas.Children.OfType<Button>().Single();
             link.ApplyTemplate();
             Require(link.Template.FindName("Frame",link) is Border && link.Focusable && link.ToolTip!=null && Canvas.GetTop(link)<60,"Usage toolbar "+card);
@@ -637,6 +642,7 @@ partial class Clock {
         ApplyCity(Lahore(),1,1);Require(forecasts.Count==0,"City change resets forecasts");
     }
     void ThemeSampleData(){
+        SampleTokens();
         weather=new Reading{temperature_2m=24,apparent_temperature=25,relative_humidity_2m=61,is_day=1};
         observed=Now;
         days=new Forecast{time=Enumerable.Range(0,7).Select(i=>Now.AddDays(i).ToString("yyyy-MM-dd")).ToArray(),
@@ -646,7 +652,7 @@ partial class Clock {
         times=Array.ConvertAll(new[]{330,720,925,1020,1110},m=>prayerDay.AddMinutes(m));
     }
     internal static void VerifyThemeCatalog(){
-        foreach(string style in new[]{matrix,glass}){
+        foreach(string style in styles.Where(styleName=>styleName!=classic)){
             var w=new Clock(true);
             var path=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,style);
             Directory.CreateDirectory(path);
@@ -654,6 +660,7 @@ partial class Clock {
         }
     }
     void VerifySmallCards(string dist,string style=classic){
+        SampleTokens();
         Require(NetworkRate("1.5 MB/s")==1536 && NetworkRate("1,25 Mbps")==1.25 && NetworkRate("—")==0 && DialScale(151)==200,"Network gauge scaling");
         Require(MemorySize(12UL<<30)=="12 GB" && MemorySize(512UL<<20)=="512 MB","Dedicated memory sizes");
         systemValues=new[]{"3.37 GHz","32 GB","11.7 GB"};
@@ -989,6 +996,50 @@ partial class Clock {
         CapturePanel(Path.Combine(dist,"profiles.png"));
         settingsWindow.Close();
     }
+    internal static void VerifyLocalTokens(){
+        var directory=Path.Combine(folder,"token-test");
+        Directory.CreateDirectory(directory);
+        try{
+        foreach(bool code in new[]{false,true}){
+            var index=new TokenIndex(code,directory);
+            var rows=index.Refresh().GetAwaiter().GetResult();
+            var summary=CountTokens(rows,DateTime.Now,TimeZoneInfo.Local,index.partial);
+            Require(!index.partial,"Incomplete local history");
+            Require(summary.lifetime>0&&summary.lifetime>=summary.month&&summary.month>=summary.today,"Token history");
+            var cached=new TokenIndex(code,directory).Refresh().GetAwaiter().GetResult();
+            Require(cached.Length>=rows.Length,"Cached history");
+        }
+        }finally{Directory.Delete(directory,true);}
+    }
+    static void VerifyTokenHistory(){
+        string root=Path.Combine(folder,"history");
+        Directory.CreateDirectory(root);
+        var log=Path.Combine(root,"session.jsonl");
+        Func<string,long,string> snapshot=(stamp,total)=>json.Serialize(new{type="event_msg",timestamp=stamp,
+            payload=new{type="token_count",info=new{total_token_usage=new{total_tokens=total,cached_input_tokens=19,reasoning_output_tokens=3}}}})+"\n";
+        var first=snapshot("2026-01-31T18:59:00Z",100);
+        var second=snapshot("2026-01-31T19:00:00Z",170);
+        File.WriteAllText(log,first+second+snapshot("2026-01-31T20:00:00Z",170));
+        var day=new DateTime(2026,2,2);
+        var tz=TimeZoneInfo.FindSystemTimeZoneById("Pakistan Standard Time");
+        var index=new TokenIndex(false,folder);
+        var totals=CountTokens(index.Scan(root),day,tz,index.partial);
+        Require(totals.lifetime==170&&totals.month==70&&totals.today==0,"Cumulative tokens, duplicates and local month");
+        File.AppendAllText(log,snapshot("2026-02-02T01:00:00Z",201)+snapshot("2026-02-02T01:01:00Z",12));
+        File.WriteAllText(Path.Combine(root,"fork.jsonl"),first+second);
+        index=new TokenIndex(false,folder);
+        totals=CountTokens(index.Scan(root),day,tz,index.partial);
+        Require(totals.lifetime==213&&totals.month==113&&totals.today==43,"Cached append, copied history and counter reset");
+        Func<int,string> response=n=>json.Serialize(new{type="assistant",timestamp="2026-02-02T01:00:00Z",
+            message=new{id="same-reply",usage=new{input_tokens=3,output_tokens=n,cache_read_input_tokens=7,cache_creation_input_tokens=4}}})+"\n";
+        File.WriteAllText(log,response(1)+response(6)+"{\"input_tokens\":");
+        index=new TokenIndex(true,folder);
+        totals=CountTokens(index.Scan(root),day,tz,index.partial);
+        Require(index.partial&&totals.today==20&&totals.month==20&&totals.lifetime==20,"Deduplicate Claude blocks and skip broken record");
+        File.WriteAllText(log,response(2));
+        totals=CountTokens(index.Scan(root),day,tz,index.partial);
+        Require(!index.partial&&totals.today==16,"Reindex replaced history");
+    }
     static void VerifyClaudeWindows(){
         var now=TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow,zone);
         var epoch=DateTimeOffset.UtcNow;
@@ -1005,6 +1056,7 @@ partial class Clock {
     }
     internal static void VerifyRelease(){
         VerifyClaudeWindows();
+        VerifyTokenHistory();
         var dist=AppDomain.CurrentDomain.BaseDirectory;
         var stage=Path.Combine(folder,"staged");
         var output=Path.Combine(folder,"install");
@@ -1033,6 +1085,7 @@ partial class Clock {
             w.VerifyActionLinks(dist);
             VerifyFreedom();
             VerifyThemes();
+            VerifyPersonalization();
             var connected=new Clock(true);connected.VerifyProductivity(dist);connected.Close();
             var developer=new Clock(true);developer.VerifyDeveloper(dist);developer.Close();
             var essentials=new Clock(true);essentials.VerifyEveryday(dist);essentials.Close();
@@ -1139,6 +1192,118 @@ partial class Clock {
 }
 
 partial class Clock {
+    internal static void VerifyPersonalization(){
+        var w=new Clock(true){Width=1080,Height=610,Opacity=0,ShowActivated=false};
+        w.Show();
+        try{w.CheckPersonalization(AppDomain.CurrentDomain.BaseDirectory);}
+        finally{w.Close();}
+    }
+    void CheckStylePreviews(string dist){
+        var before=preferences.Serialize(opt);
+        foreach(int page in new[]{1,7}){
+            OpenSettings(page);settingsWindow.UpdateLayout();
+            var grid=settingsBody.Children.OfType<Border>().Select(b=>b.Child).OfType<StackPanel>()
+                .SelectMany(group=>group.Children.OfType<System.Windows.Controls.Primitives.UniformGrid>())
+                .Single(g=>g.Children.Count==(page==1?faces.Length:sets.Length));
+            Require(grid.Children.OfType<Button>().All(b=>b.ActualWidth>80),"Preview widths");
+            if(page==7){
+                var picture=(Image)((StackPanel)((Button)grid.Children[0]).Content).Children[0];
+                var dialog=TemplateWindow(0,(BitmapSource)picture.Source);
+                dialog.Opacity=0;dialog.ShowActivated=false;
+                dialog.ContentRendered+=(s,e)=>{RenderPreviewDialog(dialog,dist);dialog.Close();};
+                Require(dialog.ShowDialog()!=true,"Dismiss template preview");
+            }
+            settingsWindow.Width=630;settingsWindow.UpdateLayout();
+            Require(grid.Columns==(page==1?3:1),"Narrow preview columns");
+            CapturePanel(Path.Combine(dist,"narrow-preview-"+page+".png"));
+            settingsWindow.Close();
+        }
+        Require(preferences.Serialize(opt)==before,"Browsing previews preserves settings");
+    }
+    static void RenderPreviewDialog(Window dialog,string dist){
+        var body=(FrameworkElement)dialog.Content;
+        var bounds=new Rect(0,0,body.ActualWidth+40,body.ActualHeight+40);
+        var bitmap=new RenderTargetBitmap((int)bounds.Width,(int)bounds.Height,96,96,System.Windows.Media.PixelFormats.Pbgra32);
+        var visual=new System.Windows.Media.DrawingVisual();
+        using(var dc=visual.RenderOpen()){
+            dc.DrawRectangle(dialog.Background,null,bounds);
+            dc.DrawRectangle(new System.Windows.Media.VisualBrush(body),null,new Rect(20,20,body.ActualWidth,body.ActualHeight));
+        }
+        bitmap.Render(visual);
+        var png=new PngBitmapEncoder();
+        png.Frames.Add(BitmapFrame.Create(bitmap));
+        using(var output=File.Create(Path.Combine(dist,"template-dialog.png")))png.Save(output);
+    }
+    void CheckPersonalization(string dist){
+        ThemeSampleData();
+        var schedule=new Personalization{auto=true};
+        Require(schedule.At(7,classic)==schedule.day&&schedule.At(19,classic)==schedule.night,"Schedule boundaries");
+        schedule.morning=20;schedule.evening=6;
+        Require(schedule.At(23,classic)==schedule.day&&schedule.At(6,classic)==schedule.night,"Overnight schedule");
+        for(int i=0;i<sets.Length;i++){
+            var p=TemplateProfile(i);ValidateLayout(p);
+            opt=new Options{layout=3,freeform=true,hidden=p.hidden,added=p.added,look=p.look,
+                positions=p.positions,cardTheme=p.cardTheme,cardOpacity=p.cardOpacity};
+            var boxes=SavedBoxes();
+            Require(boxes.Count==sets[i].Length,"Template bounds "+templateNames[i]);
+            Draw(Now);
+            Require(cardLayer.Children.Count==boxes.Count,"Template count");
+            RenderBoard(Path.Combine(dist,"template-"+templateNames[i]+".png"));
+        }
+        CheckStylePreviews(dist);
+        opt.look.wall="Image";opt.wallpaperFile=Path.Combine(dist,"template-Gaming.png");
+        opt.look.blur=8;opt.look.hover=true;
+        opt.look.cards["Clock"]=new Decoration{accent="#FF9988",radius=10,font="Georgia",clock="Flip"};
+        opt.cardThemes["Clock"]="Neon";
+        opt.data["private"]="secret-value";
+        Draw(Now);
+        Require(Shareable().wallpaperFile==null&&opt.look.wall=="Image","Layout excludes wallpaper path");
+        var board=(Canvas)((Viewbox)foregroundLayer).Child;
+        var focus=board.Children.OfType<Canvas>().Single(c=>Equals(c.Tag,Card.Focus));
+        var button=focus.Children.OfType<Button>().First();
+        button.ApplyTemplate();
+        var frame=(Border)button.Template.FindName("Frame",button);
+        focus.SetValue(HideIconsProperty,true);
+        Require(frame.Opacity==0,"Hover hides action icons");
+        focus.SetValue(HideIconsProperty,false);
+        Require(frame.Opacity==1,"Hover reveals action icons");
+        Require(wallpaperImage!=null&&FaceName=="Flip"&&ThemeFor(Card.Clock)=="Neon","Wallpaper and card overrides");
+        var text=ExportTheme();
+        Require(!text.Contains("secret-value")&&!text.Contains("template-Gaming")&&ReadTheme(text).look.wall=="Plain","Theme privacy");
+        var t=ReadTheme(text);
+        opt.look=new Personalization();ApplyTheme(t);
+        Require(FaceName=="Flip"&&Decor(Card.Clock).font=="Georgia"&&opt.look.hover&&opt.data["private"]=="secret-value","Theme round trip");
+        bool rejected=false;
+        try{ReadTheme(text.Replace("#FF9988","bad"));}catch(InvalidDataException){rejected=true;}
+        Require(rejected,"Reject bad accent");
+        var restored=ReadLayout(json.Serialize(Shareable()));
+        Require(restored.look.cards["Clock"].radius==10,"Profile appearance round trip");
+        opt.look.cards.Clear();opt.cardThemes.Clear();
+        var slots=new System.Collections.Generic.Dictionary<Card,Rect>{{Card.Clock,new Rect(0,0,360,204)},{Card.Day,new Rect(372,0,360,204)}};
+        foreach(var size in footprints){
+            var slot=SizeSlot(slots,Card.Clock,size);
+            Require(slot.Size==size&&Fits(slots,Card.Clock,slot),"Non-overlapping size preset");
+        }
+        double? guide;
+        var aligned=AlignAxis(new Rect(4,360,360,204),slots.Values,true,0,true,out guide);
+        Require(guide==0&&aligned.X==0,"Edge alignment");
+        foreach(var style in styles){
+            opt.cardTheme=style;
+            opt.look.clock=faces[Array.IndexOf(styles,style)%faces.Length];
+            Draw(Now);Require(cardLayer.Children.OfType<ThemeSurface>().All(b=>b.style==style),"Shared style "+style);
+        }
+        opt.cardTheme="Neon";opt.look.wall="Aurora";opt.look.blur=0;
+        foreach(var mode in faces){
+            opt.look.clock=mode;
+            foreach(var size in footprints){
+                opt.positions["Clock"]=new[]{0d,0d,size.Width,size.Height};
+                Draw(Now);
+            }
+            opt.positions["Clock"]=new[]{0d,0d,1452d,1236d};
+            Draw(Now);
+            RenderBoard(Path.Combine(dist,"face-"+mode+".png"));
+        }
+    }
     internal static void VerifyThemes(){
         var w=new Clock(true);
         w.ThemeExamples(AppDomain.CurrentDomain.BaseDirectory);

@@ -4,6 +4,10 @@ set "extra="
 set target=rozora.exe
 if /i "%~1"=="test" set target=Updated.exe
 cd /d "%~dp0"
+if /i "%~1"=="personal" (
+    if not exist dist\personal mkdir dist\personal
+    set target=dist\personal\rozora.exe
+)
 if /i "%~1"=="release" set target=dist\rozora.exe
 if /i "%~1"=="gallery" (
     if not exist dist\widget-gallery mkdir dist\widget-gallery
@@ -27,4 +31,4 @@ if not defined winmd (
   exit /b 1
 )
 set "fx=%SystemRoot%\Microsoft.NET\Framework64\v4.0.30319"
-"%fx%\csc.exe" /nologo /codepage:65001 /target:winexe /optimize+ /win32icon:brand\Rozora.ico /resource:brand\Rozora.ico,Rozora.ico /resource:brand\rozora.svg,rozora.svg /resource:brand\tray.svg,tray.svg /resource:brand\wordmark.svg,wordmark.svg /out:%target% /r:"%fx%\WPF\PresentationCore.dll" /r:"%fx%\WPF\PresentationFramework.dll" /r:"%fx%\WPF\WindowsBase.dll" /r:System.Xaml.dll /r:System.Web.dll /r:System.Web.Extensions.dll /r:System.Net.Http.dll /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:"%fx%\System.Runtime.WindowsRuntime.dll" /r:"%fx%\System.Runtime.dll" /r:"%winmd%" /r:System.IO.Compression.dll /r:System.Xml.Linq.dll /r:Microsoft.VisualBasic.dll /r:System.Management.dll /r:System.Security.dll WallpaperGlass.cs CardThemes.cs Developer.cs DeveloperSources.cs WidgetStyle.cs Productivity.cs Connections.cs Providers.cs Everyday.cs AudioControls.cs Utilities.cs LocalForecast.cs DesktopFreedom.cs Profiles.cs Widgets.cs Organize.cs Monitors.cs Feeds.cs Leisure.cs Playback.cs DashboardEditor.cs ResponsiveCards.cs CompactCards.cs WideCards.cs DashboardLayout.cs SettingsPanel.cs CardMenu.cs Setup.cs Updates.cs Brand.cs Clock.cs Dashboard.cs Sources.cs DesktopUsage.cs Appearance.cs Location.cs %extra%
+"%fx%\csc.exe" /nologo /codepage:65001 /target:winexe /optimize+ /win32icon:brand\Rozora.ico /resource:brand\Rozora.ico,Rozora.ico /resource:brand\rozora.svg,rozora.svg /resource:brand\tray.svg,tray.svg /resource:brand\wordmark.svg,wordmark.svg /out:%target% /r:"%fx%\WPF\PresentationCore.dll" /r:"%fx%\WPF\PresentationFramework.dll" /r:"%fx%\WPF\WindowsBase.dll" /r:System.Xaml.dll /r:System.Web.dll /r:System.Web.Extensions.dll /r:System.Net.Http.dll /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:"%fx%\System.Runtime.WindowsRuntime.dll" /r:"%fx%\System.Runtime.dll" /r:"%winmd%" /r:System.IO.Compression.dll /r:System.Xml.Linq.dll /r:Microsoft.VisualBasic.dll /r:System.Management.dll /r:System.Security.dll StylePreviews.cs Arrangement.cs Personalization.cs ClockFaces.cs Studio.cs WallpaperGlass.cs CardThemes.cs Developer.cs DeveloperSources.cs WidgetStyle.cs Productivity.cs Connections.cs Providers.cs Everyday.cs AudioControls.cs Utilities.cs LocalForecast.cs DesktopFreedom.cs Profiles.cs Widgets.cs Organize.cs Monitors.cs Feeds.cs Leisure.cs Playback.cs DashboardEditor.cs ResponsiveCards.cs CompactCards.cs WideCards.cs DashboardLayout.cs SettingsPanel.cs CardMenu.cs Setup.cs Updates.cs Brand.cs Clock.cs Dashboard.cs Sources.cs TokenHistory.cs TokenStrip.cs DesktopUsage.cs Appearance.cs Location.cs %extra%

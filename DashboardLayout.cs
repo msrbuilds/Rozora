@@ -76,6 +76,7 @@ partial class Clock {
         BeginCard(card);
         var board=face;
         face=new Canvas{Tag=card};
+        PrepareActions(face);
         draw();
         var bg=(Border)cardLayer.Children[cardLayer.Children.Count-1];
         face.Width=bg.Width;face.Height=bg.Height;

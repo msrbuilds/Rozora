@@ -8,11 +8,11 @@ using System.Globalization;
 
 partial class Clock {
     string panelColor {get{return opt.light?"#F9FCFF":"#162235";}}
-    string tile {get{if(Dotted)return lightInkPalette?"#DDDCD9":"#242428";return lightInkPalette?"#DFE8F2":"#2A3C52";}}
-    string gold {get{return lightInkPalette?"#92520C":"#FFD08C";}}
-    string lavender {get{return lightInkPalette?"#54449F":"#C5B4FF";}}
-    string blue {get{return lightInkPalette?"#1B5E9B":"#91C6FF";}}
-    string green {get{return lightInkPalette?"#006D40":"#75E5A5";}}
+    string tile {get{if(Mono)return lightInkPalette?"#DDDDDD":"#353535";if(Dotted)return lightInkPalette?"#DDDCD9":"#242428";return lightInkPalette?"#DFE8F2":"#2A3C52";}}
+    string gold {get{if(Mono)return accent;return lightInkPalette?"#92520C":"#FFD08C";}}
+    string lavender {get{if(Mono)return accent;return lightInkPalette?"#54449F":"#C5B4FF";}}
+    string blue {get{if(Mono)return accent;return lightInkPalette?"#1B5E9B":"#91C6FF";}}
+    string green {get{if(Mono)return accent;return lightInkPalette?"#006D40":"#75E5A5";}}
     void Repaint(){ if(opt.layout==3) Draw(Now); }
     void Box(double x,double y,double w,double h,string fill,int radius=26){
         var brush=Paint(fill);
@@ -28,7 +28,7 @@ partial class Clock {
     }
     TextBlock Txt(string str,int x,int y,int width,int height,int size,string color,bool bold=false){
         TextBlock text=new TextBlock();
-        text.Text=str;text.FontFamily=widgetFont;text.FontSize=size;text.Foreground=Paint(color);
+        text.Text=str;text.FontFamily=CardFont;text.FontSize=size;text.Foreground=Paint(color);
         text.FontWeight=bold?FontWeights.SemiBold:FontWeights.Normal;
         text.TextTrimming=TextTrimming.CharacterEllipsis;text.VerticalAlignment=VerticalAlignment.Center;
         Grid grid=Dotted?(Grid)new MatrixGrid(text){signal=Paint(accent)}:new Grid();
@@ -39,7 +39,7 @@ partial class Clock {
     void ActionButton(string label,int x,int y,int w,int h,Action click,string tone=null,string hint=null,bool icon=false){
         var color=tone??tile;
         var b=new Button{Width=w,Height=h,Content=label,Foreground=Paint(tone==null?ink:lightInkPalette?"#FFFFFF":"#102032"),
-            Background=Paint(color),FontFamily=icon?new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"):widgetFont,FontSize=icon?28:23,
+            Background=Paint(color),FontFamily=icon?new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"):CardFont,FontSize=icon?28:23,
             FontWeight=FontWeights.SemiBold,BorderThickness=new Thickness(0),Cursor=Cursors.Hand,ToolTip=hint};
         b.SetValue(CardStyleProperty,ThemeFor(currentCard));
         SetActionTemplate(b);
@@ -98,7 +98,7 @@ partial class Clock {
     // The button lives in the text layer. Its surface follows shared card opacity
     // independently, including when the clock has its own color or theme.
     void HeaderButton(string label,int x,int width,Action click,string hint,bool icon=false,bool primary=false){
-        string style=opt.cardTheme;
+        string style=SharedTheme;
         bool dark=DarkTextOn(opt.cardColor,opt.cardOpacity);
         string tone=dark?"#142339":"#F6FAFF";
         string emphasis=style==matrix?MatrixAccent(dark):(dark?"#00665D":"#71E6CA");
@@ -148,7 +148,7 @@ partial class Clock {
         resets.Clear();
         var center=face;
         BuildLayers();
-        if(HasCenter && !SeparateCenter){center.Tag=Card.Clock;Put(center,630,179);}
+        if(HasCenter && !SeparateCenter){center.Tag=Card.Clock;PrepareActions(center);Put(center,630,179);}
         drawingHeader=true;
         lightInkPalette=opt.light;
         var mark=new Image{Source=RozoraBrand.Artwork("rozora.svg"),Width=46,Height=46};

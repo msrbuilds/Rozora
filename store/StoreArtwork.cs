@@ -129,12 +129,12 @@ partial class Clock {
     DateTime? listingTime;
     internal static void ListingScreens(string root){
         var pages=new[]{
-            "Styles|One desktop. Three styles.|Choose a look for all 64 widgets or mix styles card by card.|Classic,Liquid Glass,Dot Matrix|SystemStats Clock Activity Network Weather MediaPlayer",
+            "Styles|Seven styles. One desktop.|Choose a look for all 64 widgets or mix styles card by card.|Classic,Liquid Glass,Dot Matrix|SystemStats Clock Activity Network Weather MediaPlayer",
             "Daily|Start with your day.|Check the forecast, see the next prayer and keep local time in view.|Local time,Seven-day forecast,Prayer times|Clock Weather Azan Hourly AirQuality World",
             "Planning|Plan the next move.|See meetings and deadlines together. Move tasks across your own Kanban board.|Unified agenda,Kanban board,Gmail|Unified Kanban Gmail GoogleCalendar OutlookCalendar Todoist Notion",
             "Hardware|See what’s working hard.|Watch CPU, RAM and GPU usage, compare network speeds and spot busy apps.|System monitor,Network monitor,Top processes|SystemStats Network Processes Battery Storage Health",
             "Developer|From commit to deployment.|Follow repositories, containers and deployments alongside uptime and service health.|Repository stats,Docker monitor,Deployments|Repository Docker Deployments Uptime Expiry Incidents GitHub",
-            "AI|Keep an eye on AI usage.|See reported plan limits and resets. Track API costs separately from subscriptions.|Codex,Claude,Grok Bot|Codex Claude Grok ApiCosts Activity Pulse",
+            "AI|Keep an eye on AI usage.|See local token totals, plan limits and reset times. Track API costs separately.|Codex,Claude,Grok Bot|Codex Claude Grok ApiCosts Activity Pulse",
             "Focus|Make room for focus.|Set a timer, control your music and grow a desk garden as you finish tasks.|Focus timer,Media Player,Desk Garden|Focus MediaPlayer Garden Habits Mixer Countdown",
             "Layout|Arrange it your way.|Drag and resize cards, save profiles and float individual widgets on your desktop.|Clock and date,Sticky notes,Day progress|Clock Notes Day Tasks Agenda Work",
             "Leisure|Take a break.|Check the score, catch up on headlines or play a quick puzzle.|Live sports,News feed,Mini games|Sports News Games Cricket Watch Ambient",
@@ -189,6 +189,9 @@ partial class Clock {
         Example(Card.Pulse,"Build Windows app","main · success","GitHub Actions");
         opt.cardTheme=new[]{glass,glass,classic,matrix,classic,classic,glass,classic,classic,glass}[page];
         opt.light=page==2;
+        if(page==0)opt.look.clock="Flip";
+        if(page==1)opt.look.clock="Analog";
+        if(page==7)opt.look.clock="Minimalist";
         if(page==3)opt.matrixAccent="#66E6CA";
         for(int i=0;i<ids.Length;i++){
             int count=i<3?3:ids.Length-3;
