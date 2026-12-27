@@ -35,7 +35,7 @@ const githubViews=[
 ];
 const features=[
  [CloudSun,'Time & weather','Set your city for local time, current conditions and a seven-day forecast with daily highs and lows.'],
- [ChartNoAxesColumn,'AI usage limits','See Codex, Claude and Grok Bot usage and reset countdowns when their local reports provide them.'],
+ [ChartNoAxesColumn,'AI usage','See daily, monthly and lifetime tokens from local Codex and Claude Code history. Check plan limits and reset times for Codex, Claude and Grok Bot.'],
  [Timer,'Focus & screen time','Run a 25-minute focus session, take a five-minute break and see how much active time you spend in AI apps.'],
  [AudioLines,'Music & priority mail','Switch media sources, adjust app volume and see important unread messages from Outlook.'],
  [MoonStar,'Prayer times','Follow five daily prayers with the next one highlighted. Choose your calculation method and Asr convention.'],
@@ -50,7 +50,7 @@ const tour=[
  ['editor','Move and resize','Drag a widget to move it, drop it on another to swap places, or pull a corner to resize. Select Done to save.'],
  ['panel6','Choose a layout','Start with one of six presets. Adjust column widths, spacing and card sizes to fit your screen.'],
  ['widgets','Plan your day','Pair your agenda with tasks, work sessions and Desk Garden. Complete a task to grow your plant.'],
- ['panel1','Adjust the colors','Right-click a card to set its color and opacity. Tune the background and text separately in Appearance.']
+ ['panel1','Choose a clock face','Compare Digital, Flip, Analog, Minimalist and Dot Matrix. Set a shared face or give a floating clock its own look.']
 ];
 const faqs=[
  ['Can I switch back to columns?', 'Yes. Open Settings → Layout and select Use columns. Restore freeform brings back your saved arrangement.'],
@@ -61,7 +61,7 @@ const faqs=[
  ['How do updates work?', 'Microsoft Store manages updates for Store installations. For portable copies, choose Settings → Updates → Check for updates or enable daily checks. Rozora checks GitHub Releases, asks before installing and verifies the ZIP against GitHub’s SHA-256 digest.']
 ];
 const title='Rozora — Desktop dashboard for Windows 11';
-const description='Build a Windows 11 dashboard with 64 widgets for calendars, Kanban, tasks, weather, media playback, system monitoring, prayer times and AI usage.';
+const description='Customize a Windows 11 dashboard with 64 widgets, seven themes, five clock faces and four templates. Track tasks, weather, system performance and AI token usage.';
 ---
 <!doctype html>
 <html lang="en">
@@ -82,16 +82,24 @@ const description='Build a Windows 11 dashboard with 64 widgets for calendars, K
 <button id="menu" aria-expanded="false" aria-controls="links" aria-label="Toggle navigation"><Menu/></button>
 </header>
 <section class="hero">
-<a class="version" href="#developer"><i></i>v1.6.0 · Developer Dashboard <ArrowRight size={14}/></a>
+<a class="version" href="#personalization"><i></i>v1.7.0 · Personalization <ArrowRight size={14}/></a>
 <h1>Your day, <span>at a glance.</span></h1>
-<p>Build a Windows 11 dashboard with 64 widgets. Mix Classic, Liquid Glass and Dot Matrix, or float a few favorites over your wallpaper. Free and open source.</p>
+<p>Build a Windows 11 dashboard with 64 widgets. Choose from seven themes, five clock faces and four ready-made dashboards. Free and open source.</p>
 <div class="actions"><a href={store}><img src="/store-badge.svg" width="205" height="56" alt="Get it from Microsoft Store"/></a><a class="btn light" href={download}><Download size={18}/>Portable ZIP</a></div>
 <button id="dashboard" aria-label="Enlarge selected feature"><img src={showcase[0].src} width="1920" height="1080" fetchpriority="high" alt={showcase[0].alt}/><span><Expand size={19}/></span></button>
 <div class="showcase" role="group" aria-label="Explore Rozora features">{showcase.map(({label,alt,src},i)=><button data-banner={src} data-description={alt} aria-pressed={i===0}>{label}</button>)}</div>
 </section>
 </div>
+<section id="personalization" class="wrap block split">
+<div><b><a href={repo+'/releases/tag/v1.7.0'}>New in v1.7.0 <ArrowUpRight size={15}/></a></b>
+<h2>Make it your desktop.</h2>
+<p>Preview a dashboard for work, development, gaming or a quieter desktop. Save it as a new profile to keep your current layout.</p>
+<p>Press <kbd>F10</kbd> and open Appearance to try a flip clock, schedule a night theme or add a photo. Right-click a widget to change its font, accent and corners.</p>
+<a class="guide" href="/docs/#personalization">Explore personalization <ArrowRight size={17}/></a></div>
+<a href="/docs/#personalization"><img style="width:100%;border-radius:16px" src="/docs/template-Productivity.png" loading="lazy" alt="Productivity template with a flip clock, focus timer, tasks, Kanban board, notes and day progress"/></a>
+</section>
 <section id="developer" class="wrap block split">
-<div><b>New in v1.6.0</b><h2>From commit to deployment.</h2>
+<div><b>v1.6.0 · Developer Dashboard</b><h2>From commit to deployment.</h2>
 <p>Keep seven developer widgets beside your work. Follow Docker containers, GitHub repositories and deployments. Watch site uptime, domain and TLS expiry, provider incidents and AI API spending.</p>
 <p>Press <kbd>Ctrl + Alt + G</kbd> to open the widget gallery, then choose Developer.</p>
 <a class="guide" href="/docs/#developer">Set up developer widgets <ArrowRight size={17}/></a></div>

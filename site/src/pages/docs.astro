@@ -30,6 +30,19 @@ const sections = [
     images:[['docs/collection','Icon controls on compact cards']]
   },
   {
+    id:'personalization',title:'Personalization and templates',
+    text:'Press F10 and open Desktop Freedom. Select a thumbnail to enlarge a dashboard with sample data. Back closes the preview. Create profile… asks for a name before switching to the new layout.',
+    items:[
+      ['Choose a starting point','Productivity pairs a flip clock with tasks and Kanban. Developer brings together builds, containers and uptime. Gaming shows system activity and media controls. Minimal keeps just the clock, forecast and focus timer.'],
+      ['Keep your layout','Switch back under Dashboard profiles. Original widgets share their data and connections across profiles.'],
+      ['Clock faces','Open Appearance and select Digital, Flip, Analog, Minimalist or Dot Matrix. For an individual clock, right-click → Personalize → Clock face. Choose Use shared face to follow the profile again.'],
+      ['Widget styling','Right-click → Personalize to change the typeface, accent or corners. Use Background color for a custom fill. Reset personalization clears the font, accent, corners and clock override.'],
+      ['Action icons','In Appearance, turn on Reveal actions on hover to show controls when the pointer or keyboard focus enters the widget.'],
+      ['Share a theme','In Appearance → Share a theme, export a JSON file. Import replaces the active profile’s appearance after confirmation. It preserves the layout and excludes local pictures, account details, widget content and copy overrides.']
+    ],
+    images:[['docs/panel7','Preview four dashboard templates'],['docs/template-dialog','Inspect a dashboard before creating a profile'],['docs/panel1','Compare clock faces and card themes']]
+  },
+  {
     id:'developer',title:'Developer Dashboard',
     text:'Press Ctrl + Alt + G and choose Developer. Add only the widgets you need. Use the Edit icon on a widget to change its source.',
     items:[
@@ -211,6 +224,8 @@ const sections = [
     id:'editor',title:'Edit the dashboard',
     text:'Select Edit beside the gear. The clock, weather and Azan now have separate handles, so you can move and resize each independently.',
     items:[
+      ['Size presets','Right-click a card → Size in editor and choose Small, Medium, Large or Wide. Choose Done to save. If there is no room, move another widget first. Detached widgets resize immediately.'],
+      ['Alignment guides','Cyan lines show matching edges and centers while dragging. Hold Alt for free placement.'],
       ['Move or swap','Drag inside a widget. Hold Alt to bypass grid snapping. Drop over another widget when the outline turns gold to exchange positions.'],
       ['Resize','Drag an edge or corner. Red indicates an invalid placement. Release to return to the previous position. In a narrow card the forecast wraps into rows and prayer times switch to a list.'],
       ['Save or discard','Undo reverses the last change. Cancel or Esc discards the draft. Done saves the arrangement for future launches.'],
@@ -256,7 +271,9 @@ const sections = [
     id:'appearance',title:'Card themes, opacity and colors',
     text:'Open Settings → Appearance to switch the light theme or drag a slider. Changes save immediately. For a translucent dashboard over an animated wallpaper, try 20% dashboard, 75% card and 100% foreground opacity.',
     items:[
-      ['Card theme','Choose Classic, Liquid Glass or Dot Matrix in Settings → Appearance. Right-click any card to override it. Choose Use shared theme to follow the dashboard again. Profiles remember the choices.'],
+      ['Card theme','Choose Classic, Liquid Glass, Dot Matrix, Minimal, Neon, Solid or Monochrome in Settings → Appearance. Right-click any card to override it. Choose Use shared theme to follow the dashboard again. Profiles remember the choices.'],
+      ['Automatic themes','Enable Follow dashboard time. Set the start hour and card style for day and night in the dashboard city. Choosing a shared theme manually pauses the schedule. Individual widget overrides stay in place.'],
+      ['Dashboard wallpaper','Choose Aurora, Sunset, Ocean or a local JPG, PNG or BMP up to 32 MB. Select a blur level and adjust dashboard opacity. Plain restores the default background. This changes only Rozora.'],
       ['Dot Matrix accent','Select the color swatch to change the accent on all Dot Matrix cards. Reset returns to the default red.'],
       ['Live wallpaper glass','Enable blur and refraction for Liquid Glass. Lower dashboard opacity to reveal the wallpaper. When Windows cannot provide a wallpaper frame, cards retain a translucent tint. Disable live glass to reduce resource use.'],
       ['Dashboard opacity · 0–100%','Controls the surface behind all cards in Dashboard mode. At 0% the wallpaper is visible between cards.'],
@@ -266,7 +283,7 @@ const sections = [
       ['Individual cards','Right-click a card and choose its color, or select it from Card background colors. Right-click to set an opacity override. Select Use shared opacity or click × in Appearance to reset it. Use shared color removes an individual override.'],
       ['Wallpaper Engine','If animation pauses when Rozora has focus, check the playback rule for rozora.exe in Wallpaper Engine.']
     ],
-    images:[['docs/styles','Classic, Liquid Glass and Dot Matrix'],['docs/panel1','Card themes and accent controls'],['docs/palette','Presets and custom color']]
+    images:[['docs/styles','Classic, Liquid Glass and Dot Matrix'],['docs/face-Analog','Analog clock with Neon cards'],['docs/palette','Presets and custom color']]
   },
   {
     id:'productivity',title:'Music and productivity',
@@ -290,16 +307,19 @@ const sections = [
     code:'$dir = Join-Path $env:LOCALAPPDATA "LahoreClock\\Modules"\nNew-Item -ItemType Directory -Force -Path $dir | Out-Null\nSave-Module Microsoft.Graph.Authentication -RequiredVersion 2.42.0 -Path $dir'
   },
   {
-    id:'ai',title:'AI usage and reset times',
+    id:'ai',title:'AI tokens, usage and reset times',
     text:'Enable Codex usage, Claude usage and Grok Bot usage separately. Rozora checks local reports every 30 seconds. Each app controls when it publishes data. A missing reading does not mean zero usage.',
     items:[
+      ['Local tokens','Today and This month follow the dashboard city’s calendar. Lifetime covers available local sessions. Removing files can reduce the total. Hover for exact counts and the earliest date. Partial means some records could not be read.'],
+      ['How counts work','Codex uses increases in cumulative totals from active and archived sessions. Claude Code counts input, output, cache reads and cache writes once per assistant message. Claude Desktop and Grok Bot percentages do not supply token totals.'],
+      ['First scan','Large histories take time to index in the background. Subsequent checks reuse the local index and read changes. Token history is separate from subscription limits and API spending.'],
       ['Codex','Recent session logs provide plan limits and, when available, credit balance. View usage opens the provider’s usage page. Rozora does not save or send conversations.'],
       ['Claude','Desktop history provides a plan percentage without a reset time. Reports older than 24 hours are skipped. Claude Code can supply separate five-hour and weekly windows. Rozora reads the available windows separately every 30 seconds. Run /usage in Claude Code if the source is stale. Opening the desktop usage screen alone may leave the local history unchanged.'],
       ['Grok Bot','The desktop app’s weekly cache supplies the percentage and reset time. Refresh rereads the local cache.'],
       ['Countdowns','Hover over a countdown for the exact reset time in your selected city. Expired windows disappear until a new report arrives.'],
       ['Optional Claude Code status line','With Node.js installed, set the command below as the Claude Code status line, replacing the folder with your install path. Keep a copy of any previous command. Start a new session and send a request. The helper saves only window labels, percentages and reset times. Remove the command before moving or deleting Rozora.']
     ],
-    images:[['docs/ai-dashboard','Sample plan limits and API spending']],
+    images:[['docs/usage-links','Local token totals and plan reset times'],['docs/ai-dashboard','Sample plan limits and API spending']],
     code:'node "C:/path/to/Rozora/claude-usage.cjs"'
   },
   {
@@ -327,7 +347,7 @@ const sections = [
 <body id="top">
 <header class="wrap"><a href="/"><img src="/Logo.png" width="145" height="32" alt="Rozora"/></a><a class="btn small" href={store}><Download size={17}/>Get Rozora</a></header>
 <main>
-<div class="mast"><div class="wrap"><a href="/"><ArrowLeft size={16}/>Home</a><h1>Rozora <span>documentation</span></h1><p>Windows 11 · Version 1.6.0 · Developer Dashboard · Screenshots show sample settings and data.</p></div></div>
+<div class="mast"><div class="wrap"><a href="/"><ArrowLeft size={16}/>Home</a><h1>Rozora <span>documentation</span></h1><p>Windows 11 · Version 1.7.0 · Personalization · Screenshots show sample settings and data.</p></div></div>
 <div class="wrap manual">
 <aside>
 <label><Search size={18}/><input type="search" aria-label="Find a setting" placeholder="Find a setting"/></label>

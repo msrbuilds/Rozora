@@ -31,9 +31,19 @@
 
 *Sample data. [Explore all ten feature previews](https://rozora.msrbuilds.com/).*
 
+## [v1.7.0 Personalization](https://github.com/msrbuilds/Rozora/releases/tag/v1.7.0)
+
+Open **F10 → Appearance** to compare five clock faces and seven card themes. Schedule day and night styles, add a wallpaper and share your theme. **Desktop Freedom** lets you preview four dashboard templates and create a separate profile. Right-click a widget to choose a size, font, accent or corner shape.
+
+Codex and Claude Code now show daily, monthly and lifetime token totals from available local sessions. Hover over the counts for exact values and the first recorded date.
+
+[Personalization guide](https://rozora.msrbuilds.com/docs/#personalization) · [Local token history](https://rozora.msrbuilds.com/docs/#ai)
+
+![Four dashboard templates with sample data](site/public/docs/panel7.png)
+
 ## v1.6.0 Developer Dashboard
 
-Mix [three card styles](#card-themes), open the gallery with **Ctrl+Alt+G**, and check system and network activity on circular gauges. Media Player follows active Windows sessions, including Firefox. Claude usage combines available reports separately for each active window.
+Mix [card styles](#card-themes), open the gallery with **Ctrl+Alt+G**, and check system and network activity on circular gauges. Media Player follows active Windows sessions, including Firefox. Claude usage combines available reports separately for each active window.
 
 Open **Widget gallery → Developer**. Add a card, then use its header controls to configure it, move to the next item or view all results. Duplicate a card to watch two repositories or providers side by side.
 
@@ -201,7 +211,7 @@ Choose **Settings → Appearance → Card theme** for the whole dashboard. Right
 
 - **Minimal** removes the card outlines. **Solid** adds a flat blue surface. **Neon** combines a gradient and a bright rim. **Monochrome** uses neutral text and accents.
 
-### Personalization preview · v1.7.0
+### Personalization · v1.7.0
 
 Open **F10 → Appearance** to compare Digital, Flip, Analog, Minimalist and Dot Matrix previews. Select a thumbnail to apply the shared face. Right-click a clock and choose **Personalize → Clock face** to preview and override it individually. Enable **Reveal actions on hover** to hide action icons until the pointer or keyboard focus enters a widget. Right-click a widget and open **Personalize** for its typeface, accent, corners and clock face. **Background color** and **Card theme** are in the same right-click menu.
 
