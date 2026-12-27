@@ -26,6 +26,7 @@ class Verify {
             else if(args.Length==1 && args[0]=="--developer-live")Clock.VerifyDeveloperLive();
             else if(args.Length==1 && args[0]=="--theme-catalog")Clock.VerifyThemeCatalog();
             else if(args.Length==1 && args[0]=="--glass-live")Clock.VerifyGlassLive();
+            else if(args.Length==1 && args[0]=="--tokens-live")Clock.VerifyLocalTokens();
             else if(args.Length==1 && args[0]=="--personal")Clock.VerifyPersonalization();
             else if(args.Length==1 && args[0]=="--themes")Clock.VerifyThemes();
             else Clock.VerifyRelease();
@@ -250,12 +251,15 @@ partial class Clock {
     }
     void VerifyActionLinks(string dist){
         var original=opt;
+        SampleTokens();
         opt=new Options{layout=3,cardOpacity=1,hidden=widgetIds.Where(id=>id!="Codex" && id!="Claude" && id!="Grok").ToArray()};
         Draw(Now);
         var board=(Canvas)((Viewbox)foregroundLayer).Child;
         var stack=new StackPanel{Background=Paint(dashboardColor)};
         foreach(var card in new[]{Card.Codex,Card.Claude,Card.Grok}){
             var canvas=board.Children.OfType<Canvas>().Single(x=>Equals(x.Tag,card));
+            var strip=canvas.Children.OfType<System.Windows.Controls.Primitives.UniformGrid>().Single();
+            Require(strip.Children.Count==(card==Card.Grok?1:4),"Token strip "+card);
             var link=canvas.Children.OfType<Button>().Single();
             link.ApplyTemplate();
             Require(link.Template.FindName("Frame",link) is Border && link.Focusable && link.ToolTip!=null && Canvas.GetTop(link)<60,"Usage toolbar "+card);
@@ -638,6 +642,7 @@ partial class Clock {
         ApplyCity(Lahore(),1,1);Require(forecasts.Count==0,"City change resets forecasts");
     }
     void ThemeSampleData(){
+        SampleTokens();
         weather=new Reading{temperature_2m=24,apparent_temperature=25,relative_humidity_2m=61,is_day=1};
         observed=Now;
         days=new Forecast{time=Enumerable.Range(0,7).Select(i=>Now.AddDays(i).ToString("yyyy-MM-dd")).ToArray(),
@@ -655,6 +660,7 @@ partial class Clock {
         }
     }
     void VerifySmallCards(string dist,string style=classic){
+        SampleTokens();
         Require(NetworkRate("1.5 MB/s")==1536 && NetworkRate("1,25 Mbps")==1.25 && NetworkRate("—")==0 && DialScale(151)==200,"Network gauge scaling");
         Require(MemorySize(12UL<<30)=="12 GB" && MemorySize(512UL<<20)=="512 MB","Dedicated memory sizes");
         systemValues=new[]{"3.37 GHz","32 GB","11.7 GB"};
@@ -990,6 +996,50 @@ partial class Clock {
         CapturePanel(Path.Combine(dist,"profiles.png"));
         settingsWindow.Close();
     }
+    internal static void VerifyLocalTokens(){
+        var directory=Path.Combine(folder,"token-test");
+        Directory.CreateDirectory(directory);
+        try{
+        foreach(bool code in new[]{false,true}){
+            var index=new TokenIndex(code,directory);
+            var rows=index.Refresh().GetAwaiter().GetResult();
+            var summary=CountTokens(rows,DateTime.Now,TimeZoneInfo.Local,index.partial);
+            Require(!index.partial,"Incomplete local history");
+            Require(summary.lifetime>0&&summary.lifetime>=summary.month&&summary.month>=summary.today,"Token history");
+            var cached=new TokenIndex(code,directory).Refresh().GetAwaiter().GetResult();
+            Require(cached.Length>=rows.Length,"Cached history");
+        }
+        }finally{Directory.Delete(directory,true);}
+    }
+    static void VerifyTokenHistory(){
+        string root=Path.Combine(folder,"history");
+        Directory.CreateDirectory(root);
+        var log=Path.Combine(root,"session.jsonl");
+        Func<string,long,string> snapshot=(stamp,total)=>json.Serialize(new{type="event_msg",timestamp=stamp,
+            payload=new{type="token_count",info=new{total_token_usage=new{total_tokens=total,cached_input_tokens=19,reasoning_output_tokens=3}}}})+"\n";
+        var first=snapshot("2026-01-31T18:59:00Z",100);
+        var second=snapshot("2026-01-31T19:00:00Z",170);
+        File.WriteAllText(log,first+second+snapshot("2026-01-31T20:00:00Z",170));
+        var day=new DateTime(2026,2,2);
+        var tz=TimeZoneInfo.FindSystemTimeZoneById("Pakistan Standard Time");
+        var index=new TokenIndex(false,folder);
+        var totals=CountTokens(index.Scan(root),day,tz,index.partial);
+        Require(totals.lifetime==170&&totals.month==70&&totals.today==0,"Cumulative tokens, duplicates and local month");
+        File.AppendAllText(log,snapshot("2026-02-02T01:00:00Z",201)+snapshot("2026-02-02T01:01:00Z",12));
+        File.WriteAllText(Path.Combine(root,"fork.jsonl"),first+second);
+        index=new TokenIndex(false,folder);
+        totals=CountTokens(index.Scan(root),day,tz,index.partial);
+        Require(totals.lifetime==213&&totals.month==113&&totals.today==43,"Cached append, copied history and counter reset");
+        Func<int,string> response=n=>json.Serialize(new{type="assistant",timestamp="2026-02-02T01:00:00Z",
+            message=new{id="same-reply",usage=new{input_tokens=3,output_tokens=n,cache_read_input_tokens=7,cache_creation_input_tokens=4}}})+"\n";
+        File.WriteAllText(log,response(1)+response(6)+"{\"input_tokens\":");
+        index=new TokenIndex(true,folder);
+        totals=CountTokens(index.Scan(root),day,tz,index.partial);
+        Require(index.partial&&totals.today==20&&totals.month==20&&totals.lifetime==20,"Deduplicate Claude blocks and skip broken record");
+        File.WriteAllText(log,response(2));
+        totals=CountTokens(index.Scan(root),day,tz,index.partial);
+        Require(!index.partial&&totals.today==16,"Reindex replaced history");
+    }
     static void VerifyClaudeWindows(){
         var now=TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow,zone);
         var epoch=DateTimeOffset.UtcNow;
@@ -1006,6 +1056,7 @@ partial class Clock {
     }
     internal static void VerifyRelease(){
         VerifyClaudeWindows();
+        VerifyTokenHistory();
         var dist=AppDomain.CurrentDomain.BaseDirectory;
         var stage=Path.Combine(folder,"staged");
         var output=Path.Combine(folder,"install");

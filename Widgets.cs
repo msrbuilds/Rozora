@@ -158,6 +158,7 @@ partial class Clock {
     Action syncGallery;
     Clock SampleDashboard(){
         var preview=new Clock(true);
+        preview.SampleTokens();
         preview.today=new Activity{active=28440,apps=new[]{2160,420,180}};
         preview.prayerDay=preview.Now.Date;
         preview.times=Array.ConvertAll(new[]{330,720,925,1020,1110},m=>preview.prayerDay.AddMinutes(m));

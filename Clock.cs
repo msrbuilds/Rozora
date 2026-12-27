@@ -568,6 +568,7 @@ partial class Clock : Window {
                 opt.layout=3; opt.military=opt.light=false; Width=1680; Height=945;
                 // Release previews must never include account, activity, or mail data.
                 var now=Now;
+                SampleTokens();
                 observed=codexAt=claudeAt=now.AddMinutes(-3);
                 long epoch=DateTimeOffset.UtcNow.ToUnixTimeSeconds();
                 codex=new[]{new Usage{label="7d",used=32,reset=epoch+223200}};

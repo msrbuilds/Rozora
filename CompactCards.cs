@@ -14,7 +14,11 @@ partial class Clock {
     double DisplayScale {get{return Width>0?Width/2520:2.0/3;}}
     bool FitCompact(Card card,Canvas widget,double width,double height){
         double aspect=width/height;
-        if(aspect>556.0/224)return WideCard(card,widget,aspect);
+        if(aspect>556.0/224){
+            bool wide=WideCard(card,widget,aspect);
+            TokenStrip(card,widget);
+            return wide;
+        }
         if(card==Card.Focus)return false;
         if(card==Card.Weather && width*DisplayScale>=540 && height*DisplayScale>=245)return false;
         widget.Width=556;
@@ -32,6 +36,7 @@ partial class Clock {
                 TimeSection(card,Now,(int)widget.Height);
             }finally{face=old;BeginCard(previous);}
         }else CompactOriginal(card,widget);
+        TokenStrip(card,widget);
         return true;
     }
     static void Place(FrameworkElement e,double x,double y,double width,double height){
@@ -107,7 +112,7 @@ partial class Clock {
         double header=Limit(h*.15,38,48),pad=VerticalInset(h);
         TypeRow(rows[0],24,pad,316,header,26,TextAlignment.Left);
         TypeRow(rows[1],342,pad,190,header,21,TextAlignment.Right);
-        double top=header+pad+5,foot=Limit(h*.15,40,50);
+        double top=header+pad+5,foot=IsUsageCard(card)?TokenHeight(h):Limit(h*.15,40,50);
         double space=h-top-foot-pad;
         if(card==Card.Spotify || card==Card.Outlook){
             var commands=card==Card.Spotify?buttons:buttons.Where(b=>Canvas.GetTop(b)>=380).ToArray();

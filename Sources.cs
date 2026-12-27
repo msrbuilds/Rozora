@@ -72,6 +72,8 @@ partial class Clock {
     async void CheckLimits(){
         if(checking) return;
         checking=true;
+        if(Enabled("Codex"))RefreshTokens(false);
+        if(Enabled("Claude"))RefreshTokens(true);
         try{
             DateTime stamp=default(DateTime);
             if(Enabled("Codex")) codex=await Task.Run(()=>ReadCodex(out stamp));

@@ -277,6 +277,10 @@ Current conditions in °C come from [Open-Meteo](https://open-meteo.com/). Refre
 <details>
 <summary><strong>Codex, Claude and Grok Bot usage and reset times</strong></summary>
 
+**Local tokens** shows today, the current calendar month and the lifetime of the session history available on this computer. Hover over the totals for exact counts and the earliest included date. Calendar boundaries follow the dashboard city. Removing session files can reduce the lifetime total. Missing history and incomplete scans are labeled.
+
+- Codex counts increases in cumulative token totals from local JSONL files in `~/.codex/sessions` and `~/.codex/archived_sessions`. Claude Code counts input, output, cache reads and cache writes from `~/.claude/projects`, counting each assistant message once. Claude Desktop and Grok Bot plan percentages cannot be converted into token counts.
+- The first scan runs in the background. Rozora checks for changes every 30 seconds. The local token index in `%LOCALAPPDATA%\LahoreClock` contains counts, timestamps, file metadata and hashed identifiers. It excludes message text and stays out of profile and theme exports.
 - Codex reports the last available plan limits and credit balance from recent local session reports. Every 30 seconds the widget checks the ends of up to six recent Codex log files. No conversations are saved or sent by this widget. Expired windows disappear.
 
 - Claude Desktop supplies the latest recorded plan percentage from its plan-usage-history.json. The dashboard omits desktop history over 24 hours old. A more recent seven-day Claude Code report takes priority. To use the optional status line, configure Claude Code to run `node "C:/path/to/Rozora/claude-usage.cjs"` as its status line command, using your actual install path. Open a new Claude Code terminal session and send a normal request. If Claude supplies rate limits, the helper stores only window labels, usage percentages and resets in claude.json. The desktop history does not provide a reset time. To remove the integration, remove the statusLine entry that points to this script from ~/.claude/settings.json before moving or deleting this folder.
