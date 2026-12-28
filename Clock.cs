@@ -33,6 +33,7 @@ partial class Clock : Window {
         return TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow,copyZone??zone);
     } }
     public class Options {
+        public WorkspaceOptions workspace=new WorkspaceOptions();
         public Desktop desktop=new Desktop();
         public Dictionary<string,Profile> profiles=new Dictionary<string,Profile>();
         public string activeProfile="Default";
@@ -131,6 +132,7 @@ partial class Clock : Window {
         try { Directory.CreateDirectory(folder); File.WriteAllText(path,data); } catch(IOException) {} catch(UnauthorizedAccessException) {}
     }
     void Save() {
+        if(companion)return;
         if(host!=null){ SaveCopy();return; }
         if(placedOn==opt.monitor){opt.x=Left; opt.y=Top;}
         try{
@@ -172,7 +174,7 @@ partial class Clock : Window {
         DateTime now=Now;
         Sample(now);
         TickWidgets();
-        TickDesktop();
+        TickDesktop();WorkspaceTick(now);
 #if !STORE
         if(counter%3600==1) CheckUpdates(false);
 #endif
@@ -274,6 +276,9 @@ partial class Clock : Window {
         return modifiers==ModifierKeys.None && (key==Key.System?systemKey:key)==Key.F10;
     }
     void DashboardKey(object sender,KeyEventArgs e){
+        if(Editing && e.KeyboardDevice.Modifiers==ModifierKeys.Control && (e.Key==Key.Z||e.Key==Key.Y)){
+            if(e.Key==Key.Z)UndoEdit();else RedoEdit();e.Handled=true;return;
+        }
         if(!SettingsShortcut(e.Key,e.SystemKey,e.KeyboardDevice.Modifiers))return;
         e.Handled=true;
         if(!Editing && !e.IsRepeat)OpenSettings();
@@ -311,8 +316,8 @@ partial class Clock : Window {
             if(awaitingDisplay || e.Button==Forms.MouseButtons.Right) Menu();
             else { SetFloatsOnly(false);Show(); Activate(); }
         }));
-        IsVisibleChanged+=(s,e)=>{SyncWindows();if(!IsVisible)StopWidgets();else RefreshExtras();};
-        Closed+=(s,e)=>{ if(galleryWindow!=null && galleryWindow.Owner==null)galleryWindow.Close(); if(settingsWindow!=null && settingsWindow.Owner==null) settingsWindow.Close(); timer.Stop(); CloseDesktop(); StopWidgets(); if(boardStarted) StoreActivity(); tray.Dispose(); trayIcon.Dispose(); iconStream.Dispose(); };
+        IsVisibleChanged+=(s,e)=>{SyncWindows();if(!IsVisible){StopWidgets();CloseCompanions();}else RefreshExtras();};
+        Closed+=(s,e)=>{ if(galleryWindow!=null && galleryWindow.Owner==null)galleryWindow.Close(); if(settingsWindow!=null && settingsWindow.Owner==null) settingsWindow.Close(); timer.Stop(); CloseCompanions(); CloseDesktop(); StopWidgets(); if(boardStarted) StoreActivity(); tray.Dispose(); trayIcon.Dispose(); iconStream.Dispose(); };
         timer.Tick+=(s,e)=>{if(!boardStarted) CheckDisplay(); else Tick();};
         Loaded+=(s,e)=>{ if(boardStarted) return; boardStarted=true; Save(); InitBoard(); Tick(); };
     }

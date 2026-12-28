@@ -26,6 +26,7 @@ partial class Clock {
         public bool pinned;
     }
     public class Desktop {
+        public List<Cluster> clusters=new List<Cluster>();
         public List<Replica> copies=new List<Replica>();
         public Dictionary<string,Placement> floating=new Dictionary<string,Placement>();
     }
@@ -50,13 +51,13 @@ partial class Clock {
     }
     bool Floating(Card key){return opt.desktop.floating.ContainsKey(key.ToString());}
     static readonly Card[] middle={Card.Clock,Card.Weather,Card.Azan};
-    bool SeparateCenter {get{return Freeform || middle.Any(Floating);}}
+    bool SeparateCenter {get{return Freeform || middle.Any(Floating) || opt.desktop.clusters.Any(g=>g.stack);}}
     IEnumerable<Card> BoardOrder(){
         return cardOrder.Concat(SeparateCenter?middle.Skip(1):Enumerable.Empty<Card>()).Concat(opt.desktop.copies.Select(d=>(Card)d.id));
     }
     IEnumerable<Card> Docked(){
         return Enum.GetValues(typeof(Card)).Cast<Card>().Where(c=>Enabled(c.ToString()))
-            .Concat(opt.desktop.copies.Select(d=>(Card)d.id)).Where(c=>!Floating(c));
+            .Concat(opt.desktop.copies.Select(d=>(Card)d.id)).Where(c=>!Floating(c)&&!Behind(c));
     }
     void SaveCopy(){
         if(disposedCopy)return;
@@ -74,7 +75,7 @@ partial class Clock {
         // Start with the visible configuration, leaving unrelated private records behind.
         foreach(string k in new[]{r.type,kind==Card.Meeting?"Agenda":null})
             if(k!=null && origin.opt.data.ContainsKey(k))r.data[k]=origin.opt.data[k];
-        list.Add(r);
+        ResetHistory();list.Add(r);
         LayoutConfig.columns[id.ToString()]=ColumnOf(key);
         LayoutConfig.sizes[id.ToString()]=SizeOf(key);
         if(opt.look.cards.ContainsKey(key.ToString()))opt.look.cards[id.ToString()]=opt.look.cards[key.ToString()].Clone();
@@ -86,6 +87,7 @@ partial class Clock {
     }
     void RemoveCopy(Card key){
         string id=key.ToString();
+        ResetHistory();LeaveCluster(key);
         opt.desktop.copies.RemoveAll(r=>r.id==(int)key);
         opt.desktop.floating.Remove(id);opt.positions.Remove(id);
         LayoutConfig.columns.Remove(id);LayoutConfig.sizes.Remove(id);
@@ -298,6 +300,7 @@ partial class Clock {
         return win;
     }
     void WindowCommands(ContextMenu menu,Card key){
+        WorkspaceMenu(menu,key);
         var keys=key==Card.Clock&&!SeparateCenter?middle.Where(c=>Enabled(c.ToString())).ToArray():new[]{key};
         foreach(var k in keys){
             var id=k;

@@ -34,6 +34,7 @@ partial class Clock {
     }
     static readonly System.Windows.Media.Effects.DropShadowEffect deepShadow=Shadow(7,2.5,.66),softShadow=Shadow(4,1.5,.58),highlight=Shadow(3,1,.46,true);
     void SetCardTheme(Card? card,string style){
+        Transition();
         if(!card.HasValue){opt.cardTheme=style;opt.look.auto=false;}
         else if(style==null)opt.cardThemes.Remove(card.ToString());
         else opt.cardThemes[card.ToString()]=style;

@@ -32,6 +32,7 @@ partial class Clock {
         foreach(var r in desktop.copies){
             if(r==null||r.id<100||r.id>=132||!ids.Add(r.id.ToString())||!AllIds.Contains(r.type)||r.data==null)return false;
         }
+        if(!ValidClusters(desktop,ids))return false;
         foreach(var pair in desktop.floating){
             var p=pair.Value;
             if(!ids.Contains(pair.Key)||p==null||!(Math.Abs(p.x)<100000 && Math.Abs(p.y)<100000 &&
@@ -77,7 +78,7 @@ partial class Clock {
         p.wallpaperFile=null;
         p.look=json.Deserialize<Personalization>(json.Serialize(opt.look));
         if(p.look.wall=="Image")p.look.wall="Plain";
-        p.desktop=new Desktop{floating=p.desktop.floating,copies=p.desktop.copies.Select(r=>new Replica{id=r.id,type=r.type}).ToList()};
+        p.desktop=new Desktop{clusters=p.desktop.clusters,floating=p.desktop.floating,copies=p.desktop.copies.Select(r=>new Replica{id=r.id,type=r.type}).ToList()};
         ValidateLayout(p);
         return p;
     }
@@ -92,22 +93,25 @@ partial class Clock {
         p.desktop.copies=p.desktop.copies.Select(r=>new Replica{id=r.id,type=r.type}).ToList();
         return p;
     }
-    void LoadProfile(string name,Profile p){
-        ValidateLayout(p);
-        StopWidgets();ResetDesktop();
-        opt.profiles[opt.activeProfile]=CaptureProfile();
-        opt.profiles.Remove(name);
-        opt.activeProfile=name;
+    void AdoptProfile(Profile p){
         opt.freeform=p.freeform;opt.dashboard=p.dashboard;opt.positions=p.positions;
         opt.hidden=p.hidden;opt.added=p.added;opt.light=p.light;opt.opacity=p.opacity;
         opt.foregroundOpacity=p.foregroundOpacity;opt.cardColor=p.cardColor;opt.cardOpacity=p.cardOpacity;
         opt.wallpaperFile=p.wallpaperFile;opt.look=p.look;opt.matrixAccent=p.matrixAccent;opt.cardTheme=p.cardTheme;opt.cardThemes=p.cardThemes;
         opt.cardColors=p.cardColors;opt.cardOpacities=p.cardOpacities;opt.desktop=p.desktop;
+    }
+    void LoadProfile(string name,Profile p){
+        ValidateLayout(p);
+        StopWidgets();ResetDesktop();
+        opt.profiles[opt.activeProfile]=CaptureProfile();
+        opt.profiles.Remove(name);
+        opt.activeProfile=name;ResetHistory();
+        AdoptProfile(p);
         if(!Enabled("Outlook"))inbox=new Mail[0];
         foreach(var key in feeds.Keys.Where(k=>!Enabled(k.ToString())).ToArray())feeds.Remove(key);
         if(opt.layout!=3){opt.layout=3;var screen=PreferredDisplay();if(screen!=null)PlaceOn(screen);}
         SetFloatsOnly(false);SetThrough(false);
-        SaveView();RefreshSettings();
+        SaveView();Transition();RefreshSettings();
         if(boardStarted){
             if(Enabled("Spotify"))Player();
             if(Enabled("Outlook")&&opt.outlook)Outlook(false);
@@ -154,11 +158,12 @@ partial class Clock {
             RemoveCopy(id);
     }
     void FreedomPage(){
-        settingsBody.Children.Add(Note("Right-click any dashboard card to detach or duplicate it. Drag a floating widget by its background and resize it from the lower right."));
+        settingsBody.Children.Add(Note("Right-click a dashboard card to stack, group, duplicate or detach it. Select the number on a stack to switch widgets."));
         if(opt.layout!=3)settingsBody.Children.Add(PanelButton("Switch to Dashboard",()=>ChangeLayout(3)));
+        WorkspaceSettings();
         TemplateControls();
         Group("Dashboard profiles");
-        Row(opt.activeProfile+"  ·  Active",PanelButton("Rename",()=>ChooseProfileName("Rename profile",n=>{opt.activeProfile=n;Save();RefreshSettings();})),
+        Row(opt.activeProfile+"  ·  Active",PanelButton("Rename",()=>ChooseProfileName("Rename profile",n=>{UpdateBindings(opt.activeProfile,n);opt.activeProfile=n;Save();RefreshSettings();})),
             "Changes save automatically. Original widget data is shared.");
         foreach(string name in opt.profiles.Keys.OrderBy(n=>n)){
             string key=name;
@@ -166,7 +171,7 @@ partial class Clock {
             line.Children.Add(PanelButton("Switch",()=>SwitchProfile(key)));
             var remove=PanelButton("Delete",()=>{
                 if(MessageBox.Show(settingsWindow,"Delete this profile and its widget copies?",key,MessageBoxButton.YesNo)!=MessageBoxResult.Yes)return;
-                opt.profiles.Remove(key);Save();RefreshSettings();
+                UpdateBindings(key,null);opt.profiles.Remove(key);Save();RefreshSettings();
             });
             remove.Margin=new Thickness(6,0,0,0);line.Children.Add(remove);
             Row(key,line);

@@ -77,6 +77,9 @@ partial class Clock {
         sample.opt.cardOpacity=profile.cardOpacity;sample.opt.cardTheme=profile.cardTheme;
         sample.opt.look=profile.look;sample.opt.positions=profile.positions;
         sample.Draw(sample.Now);
+        return RenderWorkspace(sample);
+    }
+    static BitmapSource RenderWorkspace(Clock sample){
         var board=(FrameworkElement)sample.Content;
         var size=new Size(sample.Width,sample.Height);
         board.Measure(size);board.Arrange(new Rect(size));board.UpdateLayout();

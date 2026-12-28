@@ -29,6 +29,7 @@ class Verify {
             else if(args.Length==1 && args[0]=="--tokens-live")Clock.VerifyLocalTokens();
             else if(args.Length==1 && args[0]=="--personal")Clock.VerifyPersonalization();
             else if(args.Length==1 && args[0]=="--themes")Clock.VerifyThemes();
+            else if(args.Length==1 && args[0]=="--workspace")Clock.VerifyWorkspace();
             else Clock.VerifyRelease();
             return 0;
         }
@@ -889,6 +890,72 @@ partial class Clock {
         var png=new PngBitmapEncoder();png.Frames.Add(BitmapFrame.Create(bmp));
         using(var file=File.Create(Path.Combine(dist,(columns==6?"small-"+size.Width+(page==1?"":"-"+page):"wide-"+size.Width+"-"+page)+".png")))png.Save(file);
     }
+    internal static void VerifyWorkspace(){
+        var w=new Clock(true){Width=1260,Height=710,Opacity=0,ShowActivated=false};
+        try{w.WorkspaceChecks();}finally{w.CloseCompanions();w.CloseDesktop();w.Close();}
+    }
+    void WorkspaceChecks(){
+        opt.layout=3;opt.hidden=widgetIds.Except(new[]{"Clock","Day","Focus","Weather"}).ToArray();
+        opt.freeform=true;NormalizeAppearance();
+        opt.positions["Clock"]=new double[]{0,0,500,300};
+        opt.positions["Day"]=new double[]{510,0,500,300};
+        opt.positions["Focus"]=new double[]{0,510,500,300};
+        opt.positions["Weather"]=new double[]{510,510,500,300};
+        Draw(Now);
+        LinkCards(Card.Clock,Card.Day,true);
+        Require(Behind(Card.Day)&&cardLayer.Children.Count==3,"Collapsed stack");
+        var cluster=ClusterOf(Card.Day);cluster.seconds=10;
+        for(int i=0;i<10;i++)RotateStacks();
+        Require(Behind(Card.Clock)&&SavedBoxes()[Card.Day].X==0,"Rotate in same slot");
+        ContextFor(Card.Day);
+        Preset(0);
+        var slot=BoundsOf(cardLayer.Children.OfType<Border>().Single(b=>Equals(b.Tag,Card.Day)));
+        for(int i=0;i<10;i++)RotateStacks();
+        Require(BoundsOf(cardLayer.Children.OfType<Border>().Single(b=>Equals(b.Tag,Card.Clock)))==slot,"Column stack slot");
+        RestoreLayout(false);Require(Freeform,"Undo preset");
+        Space.rules="08:00 | Work\n19:00 | Default\nCode.exe | Work";
+        Space.actions="Private | https://example.org";opt.profiles["Work"]=CaptureProfile();
+        Require(ProfileTarget(DateTime.Today.AddHours(9),"")=="Work"&&ProfileTarget(DateTime.Today,"")=="Default"&&
+            ProfileTarget(DateTime.Today,"Code.exe")=="Work","Profile precedence and overnight rules");
+        var shared=json.Serialize(Shareable());
+        Require(!shared.Contains("Private")&&ReadLayout(shared).desktop.clusters.Count==1,"Portable stack without private rules");
+        var malformed=ReadLayout(shared);malformed.desktop.clusters[0].members.Add("Clock");
+        Require(!ValidDesktop(malformed.desktop),"Reject duplicates in stacks");
+        LinkCards(Card.Focus,Card.Weather,false);
+        StartEdit();
+        var before=draft[Card.Focus];
+        Require(DropCard(Card.Focus,new Rect(40,510,500,300),true)&&draft[Card.Weather].X==550,"Group translation");
+        UndoEdit();Require(draft[Card.Focus]==before,"Undo");
+        RedoEdit();Require(draft[Card.Focus].X==40,"Redo");
+        Require(DropCard(Card.Focus,new Rect(40,510,600,300),false)&&draft[Card.Weather].Width==600,"Group scale");
+        ClusterOf(Card.Focus).locked=true;
+        Require(!DropCard(Card.Focus,before,true),"Group lock");
+        FinishEdit(true);RestoreLayout(false);Require(SavedBoxes()[Card.Focus]==before,"Restore committed layout");
+        RestoreLayout(true);Require(SavedBoxes()[Card.Focus].Width==600,"Redo committed layout");
+        Threshold("CPU",90,80);Require(raised.Contains("CPU"),"Alert threshold");
+        Threshold("CPU",60,80);Require(!raised.Contains("CPU"),"Re-arm alert");
+        Duplicate(Card.Day);LinkCards(Card.Day,(Card)100,true);
+        Require(Behind((Card)100),"Stack copy");RemoveCopy((Card)100);
+        Require(ValidDesktop(opt.desktop),"Remove copy from stack");
+        var sample=SampleDashboard();sample.Width=1120;sample.Height=630;
+        sample.AdoptProfile(ReadLayout(json.Serialize(Shareable())));sample.Draw(sample.Now);
+        Require(RenderWorkspace(sample).PixelWidth==1120,"Community preview");CheckCompanion();
+        sample.Close();
+    }
+    void CheckCompanion(){
+        var displays=System.Windows.Forms.Screen.AllScreens;
+        if(displays.Length<2)return;
+        var main=displays[0];var other=displays[1];
+        opt.monitor=main.DeviceName;PlaceOn(main);Show();
+        opt.profiles["Side"]=TemplateProfile(3);
+        Space.screens[other.DeviceName]="Side";SyncCompanions();
+        var side=companions[other.DeviceName];
+        Require(side.IsVisible&&side.placedOn==other.DeviceName&&side.opt.positions!=opt.positions&&
+            side.opt.cardTheme=="Minimal"&&side.companion,"Simultaneous independent dashboards");
+        Space.screens.Clear();SyncCompanions();
+        Require(!side.IsVisible&&companions.Count==0,"Close companion");
+        File.WriteAllText(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"workspace-displays.txt"),"Passed on "+displays.Length+" displays");
+    }
     internal static void VerifyFreedom(bool standalone=false){
         var w=new Clock(true){Opacity=0,ShowActivated=false};
         try{w.TestDesktop();}finally{w.CloseDesktop();w.Close();if(standalone && Directory.Exists(folder))Directory.Delete(folder,true);}
@@ -1083,7 +1150,7 @@ partial class Clock {
             w.VerifyWidgets(dist);
             w.VerifyCompactFocus(dist);
             w.VerifyActionLinks(dist);
-            VerifyFreedom();
+            VerifyWorkspace();VerifyFreedom();
             VerifyThemes();
             VerifyPersonalization();
             var connected=new Clock(true);connected.VerifyProductivity(dist);connected.Close();
@@ -1347,7 +1414,7 @@ partial class Clock {
         opt=new Options{layout=3,freeform=true,cardOpacity=.75,opacity=.35,foregroundOpacity=.96,
             hidden=widgetIds.Where(id=>id!="Azan").ToArray()};
         opt.positions["Azan"]=new[]{0d,0d,2436d,400d};
-        foreach(var style in new[]{classic,glass,matrix}){
+        foreach(var style in styles){
             opt.cardTheme=style;
             opt.cardThemes["Clock"]=style==classic?matrix:classic;
             opt.cardColors["Clock"]="#FFFFFF";
@@ -1356,7 +1423,7 @@ partial class Clock {
                 var root=(Grid)Content;
                 var board=(Canvas)((Viewbox)foregroundLayer).Child;
                 var buttons=board.Children.OfType<Button>().ToArray();
-                var labels=edit?new[]{"Undo last change","Cancel","Done"}:new[]{"Widget gallery","Edit dashboard","Dashboard settings","Hide to tray"};
+                var labels=edit?new[]{"Redo last change","Undo last change","Cancel","Done"}:new[]{"Quick actions","Widget gallery","Edit dashboard","Dashboard settings","Hide to tray"};
                 Require(buttons.Select(b=>System.Windows.Automation.AutomationProperties.GetName(b)).SequenceEqual(labels),"Header actions "+style);
                 Require(headerFills.Children.OfType<ThemeSurface>().Count(b=>b.toolbar&&b.style==style&&b.Opacity==opt.cardOpacity)==labels.Length,"Shared header surfaces "+style);
                 Require(foregroundLayer.Opacity==(edit?1:opt.foregroundOpacity),"Header foreground");
@@ -1366,14 +1433,14 @@ partial class Clock {
                 var shot=new RenderTargetBitmap((int)Width,60,96,96,System.Windows.Media.PixelFormats.Pbgra32);
                 shot.Render(root);
                 strip.Children.Add(new Image{Source=shot});
-                Press(buttons[1]);
+                Press(buttons.Single(b=>System.Windows.Automation.AutomationProperties.GetName(b)==(edit?"Cancel":"Edit dashboard")));
             }
             Require(!Editing,"Cancel dashboard editing");
         }
         opt=original;
-        var area=new Size(Width,360);
+        var area=new Size(Width,120*styles.Length);
         strip.Measure(area);strip.Arrange(new Rect(area));strip.UpdateLayout();
-        var image=new RenderTargetBitmap((int)Width,360,96,96,System.Windows.Media.PixelFormats.Pbgra32);
+        var image=new RenderTargetBitmap((int)Width,120*styles.Length,96,96,System.Windows.Media.PixelFormats.Pbgra32);
         image.Render(strip);
         var png=new PngBitmapEncoder();
         png.Frames.Add(BitmapFrame.Create(image));

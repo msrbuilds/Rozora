@@ -31,6 +31,24 @@
 
 *Sample data. [Explore all ten feature previews](https://rozora.msrbuilds.com/).*
 
+## v1.8.0 Smart Workspaces preview
+
+Build with `build.cmd workspace` and open `dist\workspace\rozora.exe` after quitting any running instance. The preview shares the portable app’s settings. Export your layout before testing if you want a separate copy.
+
+- **Stacks** — Right-click a dashboard widget, choose **Widget stack → Stack with…**, then select another card. Click the page indicator to advance. Right-click to select a page, unstack, or rotate every 10, 30 or 60 seconds.
+- **Groups** — Choose **Widget group → Group with…**. In Edit mode, move or resize a member to transform the group. Invalid moves are rejected. Lock or ungroup from the same menu. Creating a stack or group switches to free placement. A widget can belong to one stack or group.
+- **Copies** — Use the duplicate icon on an active gallery tile or right-click a card. Copies have independent settings, including location on supported widgets.
+- **Quick actions** — The lightning button opens pinned Quick launcher targets and named shortcuts. Add one per line, for example `Docs | https://rozora.msrbuilds.com/docs/`. Local folders and full executable paths also work.
+- **Layout history** — Use Ctrl+Z and Ctrl+Y while editing. The lightning menu restores up to 20 committed geometry, column and grouping changes during the session. Changing profiles or adding or removing a copy clears this history.
+
+Open **F10 → Desktop Freedom** for the remaining controls.
+
+- **Smart profiles** — Create profiles first, then enter one rule per line, such as `08:00 | Work`, `19:00 | Default` or `Code.exe | Developer`. Enable automatic profiles. Foreground apps take priority over dashboard city time. Automatic switching pauses while editing or browsing settings and the gallery.
+- **Additional dashboards** — Assign a saved profile to another display. It opens as a read-only live dashboard with floating cards docked. Select Off and reselect the profile to refresh its layout.
+- **Community layouts** — Browse one or more shared JSON files, preview them with sample data and import a selection as a new profile. Export a layout to share it. Rules, actions, monitor assignments and private content stay local.
+- **Transitions** — Toggle fades between profiles, stack pages and themes. Windows animation preferences take priority.
+- **Smart alerts** — Select CPU, RAM, GPU or AI plan thresholds and a reminder interval for upcoming events and deadlines. Usage alerts depend on active widgets and available reports. Windows notification settings apply.
+
 ## [v1.7.0 Personalization](https://github.com/msrbuilds/Rozora/releases/tag/v1.7.0)
 
 Open **F10 → Appearance** to compare five clock faces and seven card themes. Schedule day and night styles, add a wallpaper and share your theme. **Desktop Freedom** lets you preview four dashboard templates and create a separate profile. Right-click a widget to choose a size, font, accent or corner shape.

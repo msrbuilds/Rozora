@@ -103,25 +103,26 @@ partial class Clock {
         if(!IsVisible && tray!=null)Show();
         draft=opt.freeform?SavedBoxes():InitialBoxes();
         FillMissing(draft);
-        history.Clear();Draw(Now);Activate();
+        redo.Clear();history.Clear();Draw(Now);Activate();
     }
     void FinishEdit(bool commit){
         if(!Editing)return;
         dragging=false;
         if(commit){
+            RememberLayout();
             foreach(var p in draft){
                 var r=p.Value;
-                opt.positions[p.Key.ToString()]=new[]{r.X,r.Y,r.Width,r.Height};
+                foreach(var member in Pages(p.Key))opt.positions[member.ToString()]=new[]{r.X,r.Y,r.Width,r.Height};
             }
             opt.freeform=true;
         }
-        draft=null;history.Clear();
+        draft=null;redo.Clear();history.Clear();
         if(commit)Save();
         Draw(Now);
     }
     void UndoEdit(){
         if(history.Count==0||dragging)return;
-        draft=history.Pop();Draw(Now);
+        redo.Push(draft);draft=history.Pop();Draw(Now);
     }
     Card? SwapTarget(Card card,Point point){
         foreach(var p in draft)if(p.Key!=card&&p.Value.Contains(point))return p.Key;
@@ -129,20 +130,22 @@ partial class Clock {
     }
     bool DropCard(Card card,Rect next,bool move,Point? pointer=null){
         var original=draft[card];
-        if(next==original)return false;
+        if(next==original||Locked(card))return false;
+        if(Grouped(card))return TransformGroup(card,next);
         var changes=new Dictionary<Card,Rect>(draft);
         if(Fits(draft,card,next))changes[card]=next;
         else{
             if(!move)return false;
             var center=new Point(next.X+next.Width/2,next.Y+next.Height/2);
             var swap=SwapTarget(card,pointer??center);
-            if(!swap.HasValue)return false;
+            if(!swap.HasValue||Grouped(swap.Value))return false;
             changes[card]=draft[swap.Value];changes[swap.Value]=original;
         }
-        history.Push(draft);draft=changes;return true;
+        redo.Clear();history.Push(draft);draft=changes;return true;
     }
     void EditBar(){
         Label("Drag to move or swap  ·  Pull corners to resize  ·  Alt for fine placement",365,38,1360,66,28,ink,true,true);
+        HeaderButton("Redo",1856,138,RedoEdit,"Redo last change");
         HeaderButton("Undo",2006,138,UndoEdit,"Undo last change");
         HeaderButton("Cancel",2156,164,()=>FinishEdit(false),"Cancel");
         HeaderButton("Done",2332,146,()=>FinishEdit(true),"Done",false,true);
@@ -164,7 +167,8 @@ partial class Clock {
             else if(card!=Card.Azan && !FitCompact(card,widget,bounds.Width,bounds.Height))
                 AdaptWidget(card,widget,bounds.Width/bounds.Height);
             PlaceFree(panel,widget,bounds);
-            if(Editing)EditHandles(face,panel,widget,card,sy);
+            if(Editing&&!Locked(card))EditHandles(face,panel,widget,card,sy);
+            WorkspaceMarker(card,bounds);
         }
 
     }
@@ -179,7 +183,7 @@ partial class Clock {
     }
     void EditHandles(Canvas board,Border panel,Canvas widget,Card card,double sy){
         widget.IsHitTestVisible=false;
-        var shell=new Grid{Width=panel.Width,Height=panel.Height};
+        var shell=new Grid{Tag=card,Width=panel.Width,Height=panel.Height};
         var frame=new Border{BorderBrush=Paint("#28BDA6"),BorderThickness=new Thickness(3),
             CornerRadius=panel.CornerRadius,Background=Paint("#1100AD94"),IsHitTestVisible=false};
         shell.Children.Add(frame);
@@ -221,8 +225,23 @@ partial class Clock {
                 Canvas.SetLeft(shell,preview.X);Canvas.SetTop(shell,preview.Y);
                 shell.Width=preview.Width;shell.Height=preview.Height;
                 bool valid=Fits(draft,card,proposed);
-                Card? swap=!valid && move?SwapTarget(card,pointer):null;
+                if(Grouped(card)){
+                    var group=GroupChange(card,proposed);
+                    valid=group!=null;
+                    foreach(var peer in ActiveMembers(ClusterOf(card)).Where(k=>k!=card&&draft.ContainsKey(k))){
+                        var r=(group??draft)[peer];
+                        var bounds=new Rect(42+r.X,137+r.Y*sy,r.Width,r.Height*sy);
+                        var background=cardLayer.Children.OfType<Border>().Single(b=>Equals(b.Tag,peer));
+                        var content=board.Children.OfType<Canvas>().Single(b=>Equals(b.Tag,peer));
+                        var outline=board.Children.OfType<Grid>().Single(b=>Equals(b.Tag,peer));
+                        PlaceFree(background,content,bounds);
+                        Canvas.SetLeft(outline,bounds.X);Canvas.SetTop(outline,bounds.Y);
+                        outline.Width=bounds.Width;outline.Height=bounds.Height;
+                    }
+                }
+                Card? swap=!valid && move&&!Grouped(card)?SwapTarget(card,pointer):null;
                 if(target!=null){target.BorderThickness=new Thickness(0);target=null;}
+                if(swap.HasValue&&Grouped(swap.Value))swap=null;
                 if(swap.HasValue){
                     target=cardLayer.Children.OfType<Border>().Single(b=>(Card)b.Tag==swap.Value);
                     target.BorderBrush=Paint("#FFBD4D");target.BorderThickness=new Thickness(8);

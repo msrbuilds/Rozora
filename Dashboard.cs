@@ -156,9 +156,10 @@ partial class Clock {
         System.Windows.Automation.AutomationProperties.SetName(nameplate,Title);
         Put(mark,42,47);
         Put(nameplate,97,56);
-        if(!Freeform && ShowAIHeading()) Txt("AI USAGE",1922,41,210,60,28,muted,true);
+        if(!Freeform && ShowAIHeading()) Txt("AI USAGE",1902,41,169,60,28,muted,true);
         if(Editing)EditBar();
         else{
+            HeaderButton("\uE945",2082,60,QuickActions,"Quick actions",true);
             HeaderButton("\uECA5",2154,60,Gallery,"Widget gallery",true);
             HeaderButton("Edit",2226,108,StartEdit,"Edit dashboard");
             HeaderButton("\uE713",2346,60,OpenSettings,"Dashboard settings",true);
@@ -194,11 +195,11 @@ partial class Clock {
             FillMissing(boxes);
             DrawSeparateCards(now,WithFloating(boxes));
             MountWindows();
-            ArrangeFree(boxes);
+            HideStackPages();ArrangeFree(boxes);
         }
         else {
             if(SeparateCenter)DrawSeparateCards(now,WithFloating(null));
-            MountWindows();ArrangeDashboard();
+            MountWindows();HideStackPages();ArrangeDashboard();
         }
         ApplyLayers();
         if(Editing)foregroundLayer.Opacity=1;

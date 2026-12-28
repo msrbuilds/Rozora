@@ -305,6 +305,13 @@ partial class Clock {
                 AutomationProperties.SetName(button,(on?"Remove ":"Add ")+item.title);
                 button.Padding=new Thickness(13,8,13,8);button.Background=Paint(on?"#CAD2E5":"#70E5CD");
                 DockPanel.SetDock(button,Dock.Right);row.Children.Add(button);
+                if(on&&opt.layout==3){
+                    var duplicate=PanelButton("⧉",()=>Duplicate(item.id));
+                    duplicate.ToolTip="Duplicate "+item.title;
+                    AutomationProperties.SetName(duplicate,"Duplicate "+item.title);
+                    duplicate.Padding=new Thickness(8,7,8,7);duplicate.Margin=new Thickness(0,0,5,0);
+                    DockPanel.SetDock(duplicate,Dock.Right);row.Children.Add(duplicate);
+                }
                 var description=new StackPanel{Margin=new Thickness(0,0,6,0)};
                 description.Children.Add(CopyText(item.title,16,"#F7F8FF",true));
                 description.Children.Add(CopyText(item.category+"   ·   "+style,12,on?"#75E5D2":"#B4BFD8"));

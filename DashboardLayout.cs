@@ -54,7 +54,7 @@ partial class Clock {
         return LayoutConfig.sizes.TryGetValue(card.ToString(),out v)&&cardSizes.Contains(v)?v:100;
     }
     void Preset(int n){
-        opt.freeform=false;
+        RememberLayout();opt.freeform=false;
         var l=opt.dashboard=new LayoutOptions{widths=(int[])splits[n].Clone(),fit=splits[n].Length>=3};
         foreach(Card c in cardOrder) l.columns[c.ToString()]=DefaultColumn(n,c);
         if(n==4)foreach(Card c in cardOrder)l.sizes[c.ToString()]=60;
@@ -102,10 +102,12 @@ partial class Clock {
             double start=left+(i==0?margin:l.gap/2.0);
             double end=left+track-(i==l.widths.Length-1?margin:l.gap/2.0);
             left+=track;
-            var cards=BoardOrder().Where(c=>panels.ContainsKey(c)&&ColumnOf(c)==i).ToArray();
+            var order=BoardOrder().ToList();
+            var cards=order.Where(c=>panels.ContainsKey(c)&&ColumnOf(StackAnchor(c))==i)
+                .OrderBy(c=>order.IndexOf(StackAnchor(c))).ToArray();
             if(cards.Length==0)continue;
             double width=end-start;
-            var natural=cards.Sum(c=>width*content[c].Height/content[c].Width);
+            var natural=cards.Sum(c=>width*ColumnRatio(c,content[c]));
             double gaps=(cards.Length-1)*l.gap;
             double available=viewport-top-margin-gaps;
             double factor=l.fit?Math.Min(1,Math.Max(cards.Any(c=>c>Card.Azan)?Math.Min(1,440/width):0,available/natural)):1;
@@ -113,9 +115,9 @@ partial class Clock {
             foreach(var c in cards){
                 var box=content[c];
                 var panel=panels[c];
-                double w=width*factor*SizeOf(c)/100.0;
+                double w=width*factor*SizeOf(StackAnchor(c))/100.0;
                 // Keep the selected column footprint even when the inner content reflows.
-                double height=w*box.Height/box.Width;
+                double height=w*ColumnRatio(c,box);
                 if(IsCopy(c))SizeCopy(c,box,w,height);
                 else if(SeparateCenter && c<=Card.Azan)FitSingle(c,box,w,height);
                 else if(c==Card.Focus)CompactFocus(box,w/height);
@@ -127,6 +129,7 @@ partial class Clock {
                 box.RenderTransform=new ScaleTransform(scale,scale);
                 Canvas.SetLeft(panel,x);Canvas.SetTop(panel,y);
                 Canvas.SetLeft(box,x+(w-box.Width*scale)/2);Canvas.SetTop(box,y+(height-box.Height*scale)/2);
+                WorkspaceMarker(c,new Rect(x,y,w,height));
                 y+=panel.Height+l.gap;
             }
             extent=Math.Max(extent,y-l.gap+margin);
@@ -151,13 +154,13 @@ partial class Clock {
         var move=new MenuItem{Header="Move to column"};
         for(int i=0;i<l.widths.Length;i++){
             int col=i;
-            Command(move,"Column "+(i+1),()=>{l.columns[card.ToString()]=col;LayoutChanged();},ColumnOf(card)==col);
+            Command(move,"Column "+(i+1),()=>{RememberLayout();l.columns[StackAnchor(card).ToString()]=col;LayoutChanged();},ColumnOf(StackAnchor(card))==col);
         }
         if(l.widths.Length>1)menu.Items.Add(move);
         var size=new MenuItem{Header="Card size"};
         foreach(var percent in cardSizes){
             int v=percent;
-            Command(size,v+"%",()=>{l.sizes[card.ToString()]=v;LayoutChanged();},SizeOf(card)==v);
+            Command(size,v+"%",()=>{RememberLayout();l.sizes[StackAnchor(card).ToString()]=v;LayoutChanged();},SizeOf(StackAnchor(card))==v);
         }
         menu.Items.Add(size);
     }
@@ -183,7 +186,7 @@ partial class Clock {
             var controls=new StackPanel{Orientation=Orientation.Horizontal,Margin=new Thickness(0,12,0,4)};
             controls.Children.Add(PanelButton("Edit dashboard",()=>{settingsWindow.Close();StartEdit();}));
             if(opt.freeform || opt.positions.Count>0){
-                var toggle=PanelButton(opt.freeform?"Use columns":"Restore freeform",()=>{opt.freeform=!opt.freeform;LayoutChanged();});
+                var toggle=PanelButton(opt.freeform?"Use columns":"Restore freeform",()=>{RememberLayout();opt.freeform=!opt.freeform;LayoutChanged();});
                 toggle.Margin=new Thickness(8,0,0,0);controls.Children.Add(toggle);
             }
             settingsBody.Children.Add(controls);
@@ -230,7 +233,7 @@ partial class Clock {
                 line.Children.Add(slider);line.Children.Add(labels[i]);Row(title,line);
                 slider.ValueChanged+=(s,e)=>{
                     if(syncing)return;
-                    SetWidth(l.widths,idx,(int)slider.Value);
+                    RememberLayout();SetWidth(l.widths,idx,(int)slider.Value);
                     syncing=true;
                     for(int j=0;j<sliders.Length;j++){sliders[j].Value=l.widths[j];labels[j].Text=l.widths[j]+"%";}
                     syncing=false;
@@ -238,19 +241,19 @@ partial class Clock {
                 };
             }
         }
-        Switch("Fit columns to screen",l.fit,v=>{l.fit=v;SaveView();},"Turn off for larger cards with vertical scrolling.");
-        Row("Spacing",Choice("Spacing",new[]{"Tight","Regular","Wide"},l.gap==8?0:l.gap==23?1:2,i=>{l.gap=new[]{8,23,48}[i];SaveView();}));
+        Switch("Fit columns to screen",l.fit,v=>{RememberLayout();l.fit=v;SaveView();},"Turn off for larger cards with vertical scrolling.");
+        Row("Spacing",Choice("Spacing",new[]{"Tight","Regular","Wide"},l.gap==8?0:l.gap==23?1:2,i=>{RememberLayout();l.gap=new[]{8,23,48}[i];SaveView();}));
         Group("Card placement and size");
         settingsBody.Children.Add(Note("Size is relative to the available space in each column. Clock, weather and Azan share a card."));
         foreach(Card c in cardOrder){
             var card=c;
             var line=new StackPanel{Orientation=Orientation.Horizontal};
             string title=cardNames[(int)c];
-            var move=Choice(title+" column",Enumerable.Range(1,l.widths.Length).Select(i=>"Column "+i).ToArray(),ColumnOf(c),
-                i=>{l.columns[card.ToString()]=i;SaveView();});
+            var move=Choice(title+" column",Enumerable.Range(1,l.widths.Length).Select(i=>"Column "+i).ToArray(),ColumnOf(StackAnchor(c)),
+                i=>{RememberLayout();l.columns[StackAnchor(card).ToString()]=i;SaveView();});
             move.Margin=new Thickness(0,0,8,0);line.Children.Add(move);
-            line.Children.Add(Choice(title+" size",cardSizes.Select(v=>v+"%").ToArray(),Array.IndexOf(cardSizes,SizeOf(c)),
-                i=>{l.sizes[card.ToString()]=cardSizes[i];SaveView();}));
+            line.Children.Add(Choice(title+" size",cardSizes.Select(v=>v+"%").ToArray(),Array.IndexOf(cardSizes,SizeOf(StackAnchor(c))),
+                i=>{RememberLayout();l.sizes[StackAnchor(card).ToString()]=cardSizes[i];SaveView();}));
             Row(title,line,CardWidgets(c).Any(Enabled)?null:"Hidden");
         }
         settingsBody.Children.Add(PanelButton("Reset to Classic",()=>Preset(0)));
