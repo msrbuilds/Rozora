@@ -129,14 +129,14 @@ partial class Clock {
     DateTime? listingTime;
     internal static void ListingScreens(string root){
         var pages=new[]{
-            "Styles|Seven styles. One desktop.|Choose a look for all 64 widgets or mix styles card by card.|Classic,Liquid Glass,Dot Matrix|SystemStats Clock Activity Network Weather MediaPlayer",
+            "Styles|One space, three widgets.|Switch between your clock, tasks and notes, or let them rotate automatically.|Widget stacks,Quick actions,Custom themes|SystemStats Clock Activity Network Weather MediaPlayer",
             "Daily|Start with your day.|Check the forecast, see the next prayer and keep local time in view.|Local time,Seven-day forecast,Prayer times|Clock Weather Azan Hourly AirQuality World",
             "Planning|Plan the next move.|See meetings and deadlines together. Move tasks across your own Kanban board.|Unified agenda,Kanban board,Gmail|Unified Kanban Gmail GoogleCalendar OutlookCalendar Todoist Notion",
             "Hardware|See what’s working hard.|Watch CPU, RAM and GPU usage, compare network speeds and spot busy apps.|System monitor,Network monitor,Top processes|SystemStats Network Processes Battery Storage Health",
             "Developer|From commit to deployment.|Follow repositories, containers and deployments alongside uptime and service health.|Repository stats,Docker monitor,Deployments|Repository Docker Deployments Uptime Expiry Incidents GitHub",
             "AI|Keep an eye on AI usage.|See local token totals, plan limits and reset times. Track API costs separately.|Codex,Claude,Grok Bot|Codex Claude Grok ApiCosts Activity Pulse",
             "Focus|Make room for focus.|Set a timer, control your music and grow a desk garden as you finish tasks.|Focus timer,Media Player,Desk Garden|Focus MediaPlayer Garden Habits Mixer Countdown",
-            "Layout|Arrange it your way.|Drag and resize cards, save profiles and float individual widgets on your desktop.|Clock and date,Sticky notes,Day progress|Clock Notes Day Tasks Agenda Work",
+            "Layout|Arrange it your way.|Move and resize grouped cards together. Lock a group to keep it in place.|Clock and date,Sticky notes,Day progress|Clock Notes Day Tasks Agenda Work",
             "Leisure|Take a break.|Check the score, catch up on headlines or play a quick puzzle.|Live sports,News feed,Mini games|Sports News Games Cricket Watch Ambient",
             "Tools|Keep everyday tools close.|Convert currencies, adjust your speakers and launch the apps you use most.|Currency converter,Quick controls,Quick launcher|Currency QuickControls Launcher Calculator Search Breaks"
         };
@@ -201,7 +201,16 @@ partial class Clock {
             if(style==glass)opt.cardOpacities[ids[i]]=.78;
             opt.positions[ids[i]]=new[]{(i<3?i:i-3)*step,i<3?0d:627d,step-30,597d};
         }
-        if(page==7)draft=SavedBoxes();
+        if(page==0){
+            opt.added=opt.added.Concat(new[]{"Tasks","Notes"}).ToArray();
+            opt.desktop.clusters.Add(new Cluster{stack=true,seconds=30,members={"Clock","Tasks","Notes"}});
+            opt.positions["Tasks"]=opt.positions["Notes"]=opt.positions["Clock"];
+        }
+        if(page==7){
+            opt.desktop.clusters.Add(new Cluster{members={"Notes","Tasks"}});
+            opt.desktop.clusters.Add(new Cluster{locked=true,members={"Agenda","Work"}});
+            draft=SavedBoxes();
+        }
         Draw(Now);RefreshExtras();
         Require(cardLayer.Children.Count==ids.Length,"Listing widget count");
         ((Grid)Content).Background=StoreArtwork.Paper(page);

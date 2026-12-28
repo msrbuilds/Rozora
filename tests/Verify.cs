@@ -1060,6 +1060,9 @@ partial class Clock {
         }
         OpenSettings(7);
         settingsWindow.UpdateLayout();
+        var profilesHeading=settingsBody.Children.OfType<TextBlock>().First(b=>b.Text=="Dashboard profiles");
+        settingsScroll.ScrollToVerticalOffset(profilesHeading.TranslatePoint(new Point(),settingsBody).Y);
+        settingsWindow.UpdateLayout();
         CapturePanel(Path.Combine(dist,"profiles.png"));
         settingsWindow.Close();
     }

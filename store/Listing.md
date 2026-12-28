@@ -14,9 +14,9 @@ See your calendar, priority mail and tasks in one place. Track focus sessions, c
 
 Rozora is free and open source. No Rozora account is required. Some widgets need internet access, compatible software or provider credentials. Google and Microsoft integrations need separate setup. AI plan readings depend on local reports. API costs require supported organization keys. Docker monitoring requires the Docker CLI. Speed tests can transfer hundreds of MB. Screenshots use sample data.
 
-## What’s new in v1.7.0 Personalization
+## What’s new in v1.8.0 Smart Workspaces
 
-Preview five clock faces and four dashboard templates. Customize each widget, switch themes by time of day and share themes as files. Choose a local wallpaper, blur the background and use alignment guides as you resize. Codex and Claude Code now show token totals from available local sessions.
+Stack widgets in one space and switch pages or let them rotate. Group, resize and lock related cards. Switch profiles by time or active app and show a read-only live dashboard on another display. Preview shared layouts, open shortcuts, set alerts and undo layout changes.
 
 ## Features
 
@@ -37,14 +37,14 @@ desktop dashboard, clock widget, second monitor, focus timer, weather, prayer ti
 
 ## Desktop screenshot captions
 
-1. Mix Classic, Liquid Glass and Dot Matrix widgets on one Windows desktop.
+1. Rotate a clock, tasks and notes in a single stack alongside other widgets.
 2. Follow local time, forecasts, air quality and daily prayer times.
 3. Bring calendars, Kanban, Gmail, Todoist and Notion into your workspace.
 4. Check system gauges, network speeds, processes, storage and device batteries.
 5. Monitor repositories, Docker, deployments, uptime, domains and service incidents.
 6. Compare local token totals, plan limits, API costs and active screen time.
 7. Start a focus session, control your music and grow your Desk Garden.
-8. Drag and resize individual cards in Edit mode.
+8. Move, resize and lock groups of widgets in Edit mode.
 9. Follow scores, browse headlines or take a break with puzzles and ambient sounds.
 10. Convert currencies, adjust sound, open shortcuts and search from your dashboard.
 
@@ -63,4 +63,4 @@ desktop dashboard, clock widget, second monitor, focus timer, weather, prayer ti
 
 Rozora is a WPF desktop app. It needs runFullTrust to display a transparent multi-monitor desktop window, provide a system tray icon, use the Windows media session, and access optional local activity and AI reports. The Outlook integration runs the bundled outlook.ps1 through Windows PowerShell and needs the Microsoft Graph authentication module and user consent for Mail.ReadBasic. None of these optional integrations is required to test the dashboard.
 
-All newly added developer integrations are optional. Press Ctrl+Alt+G to open the gallery or use the grid button next to Edit. Settings → Appearance includes seven card themes and optional wallpaper effects. Exit any portable instance first. Launch Rozora, keep the default city, select a connected monitor and leave the default widgets selected. Open the dashboard, choose Edit, resize a card and choose Done. Open Settings to switch layouts. Esc hides the dashboard outside edit mode. Click the tray icon to restore or right-click it to exit. Startup is opt-in through Windows Startup apps. Microsoft Store manages updates.
+To try stacks, right-click a dashboard card and choose Widget stack, then Stack with. Select the page indicator to advance. Automatic profiles are opt-in and match the foreground process name locally. Press Ctrl+Alt+G to open the gallery or use the grid button next to Edit. Settings → Appearance includes seven card themes and optional wallpaper effects. Exit any portable instance first. Launch Rozora, keep the default city, select a connected monitor and leave the default widgets selected. Open the dashboard, choose Edit, resize a card and choose Done. Open Settings to switch layouts. Esc hides the dashboard outside edit mode. Click the tray icon to restore or right-click it to exit. Startup is opt-in through Windows Startup apps. Microsoft Store manages updates.

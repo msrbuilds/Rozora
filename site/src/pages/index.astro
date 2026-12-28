@@ -7,14 +7,14 @@ const repo='https://github.com/msrbuilds/Rozora';
 const store="https://apps.microsoft.com/detail/9N9LBQTR4HFB";
 const download=repo+'/releases/latest/download/Rozora-win-x64.zip';
 const showcase=[
- ['Styles','Classic, Liquid Glass and Dot Matrix together on one desktop'],
+ ['Styles','A three-page clock stack alongside system, network, media, activity and weather widgets'],
  ['Daily','Clock, weather and prayer times'],
  ['Planning','Unified agenda, Kanban and Gmail'],
  ['Hardware','System gauges, network speeds and processes'],
  ['Developer','Repository stats, Docker monitor and deployments'],
  ['AI','Codex, Claude and Grok usage with reset countdowns'],
  ['Focus','Focus timer, Media Player and Desk Garden'],
- ['Layout','Arrange and resize widgets in Edit mode'],
+ ['Layout','Move, resize and lock widget groups in Edit mode'],
  ['Leisure','Sports, news and puzzles'],
  ['Tools','Currency, sound controls and shortcuts']
 ].map(([label,alt],index)=>({label,alt,src:'/showcase/'+String(index+1).padStart(2,'0')+'-'+label+'.webp'}));
@@ -61,7 +61,7 @@ const faqs=[
  ['How do updates work?', 'Microsoft Store manages updates for Store installations. For portable copies, choose Settings → Updates → Check for updates or enable daily checks. Rozora checks GitHub Releases, asks before installing and verifies the ZIP against GitHub’s SHA-256 digest.']
 ];
 const title='Rozora — Desktop dashboard for Windows 11';
-const description='Customize a Windows 11 dashboard with 64 widgets, seven themes, five clock faces and four templates. Track tasks, weather, system performance and AI token usage.';
+const description='Stack and group 64 Windows 11 widgets. Switch profiles by time or active app, set usage alerts and display a second live dashboard with Rozora.';
 ---
 <!doctype html>
 <html lang="en">
@@ -82,16 +82,24 @@ const description='Customize a Windows 11 dashboard with 64 widgets, seven theme
 <button id="menu" aria-expanded="false" aria-controls="links" aria-label="Toggle navigation"><Menu/></button>
 </header>
 <section class="hero">
-<a class="version" href="#personalization"><i></i>v1.7.0 · Personalization <ArrowRight size={14}/></a>
+<a class="version" href="#workspaces"><i></i>v1.8.0 · Smart Workspaces <ArrowRight size={14}/></a>
 <h1>Your day, <span>at a glance.</span></h1>
-<p>Build a Windows 11 dashboard with 64 widgets. Choose from seven themes, five clock faces and four ready-made dashboards. Free and open source.</p>
+<p>Stack your favorite widgets and switch dashboards by time or active app. Choose from 64 widgets for Windows 11. Free and open source.</p>
 <div class="actions"><a href={store}><img src="/store-badge.svg" width="205" height="56" alt="Get it from Microsoft Store"/></a><a class="btn light" href={download}><Download size={18}/>Portable ZIP</a></div>
 <button id="dashboard" aria-label="Enlarge selected feature"><img src={showcase[0].src} width="1920" height="1080" fetchpriority="high" alt={showcase[0].alt}/><span><Expand size={19}/></span></button>
 <div class="showcase" role="group" aria-label="Explore Rozora features">{showcase.map(({label,alt,src},i)=><button data-banner={src} data-description={alt} aria-pressed={i===0}>{label}</button>)}</div>
 </section>
 </div>
+<section id="workspaces" class="wrap block split">
+<div><b><a href={repo+'/releases/tag/v1.8.0'}>New in v1.8.0 <ArrowUpRight size={15}/></a></b>
+<h2>One spot for your clock, tasks and notes.</h2>
+<p>Right-click a widget and choose <strong>Widget stack → Stack with…</strong> to add a second page. Click the page number to switch, or let the stack rotate every 10, 30 or 60 seconds.</p>
+<p>Open <kbd>F10</kbd> → Desktop Freedom to switch profiles when you start an app, schedule a workday layout or show a live, read-only dashboard on another screen.</p>
+<a class="guide" href="/docs/#workspaces">Set up Smart Workspaces <ArrowRight size={17}/></a></div>
+<a href="/docs/#workspaces"><img style="width:100%;border-radius:16px" src="/docs/panel7.png" loading="lazy" alt="Smart Workspaces controls for profile rules, quick actions and additional displays"/></a>
+</section>
 <section id="personalization" class="wrap block split">
-<div><b><a href={repo+'/releases/tag/v1.7.0'}>New in v1.7.0 <ArrowUpRight size={15}/></a></b>
+<div><b>Personalization</b>
 <h2>Make it your desktop.</h2>
 <p>Preview a dashboard for work, development, gaming or a quieter desktop. Save it as a new profile to keep your current layout.</p>
 <p>Press <kbd>F10</kbd> and open Appearance to try a flip clock, schedule a night theme or add a photo. Right-click a widget to change its font, accent and corners.</p>

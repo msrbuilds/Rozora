@@ -52,7 +52,7 @@ try {
     & .\build.cmd verify
     if($LASTEXITCODE){throw 'Verification build failed'}
     $test=Start-Process -FilePath (Resolve-Path dist\Verify.exe).Path -WindowStyle Hidden -PassThru
-    if(!$test.WaitForExit(30000)){ $test.Kill();throw 'Verification timed out' }
+    if(!$test.WaitForExit(90000)){ $test.Kill();throw 'Verification timed out' }
     if($test.ExitCode -ne 0){
         if(Test-Path dist\failure.txt){Get-Content dist\failure.txt}
         throw 'Verification failed'

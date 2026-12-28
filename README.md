@@ -31,9 +31,11 @@
 
 *Sample data. [Explore all ten feature previews](https://rozora.msrbuilds.com/).*
 
-## v1.8.0 Smart Workspaces preview
+## [v1.8.0 Smart Workspaces](https://github.com/msrbuilds/Rozora/releases/tag/v1.8.0)
 
-Build with `build.cmd workspace` and open `dist\workspace\rozora.exe` after quitting any running instance. The preview shares the portable app’s settings. Export your layout before testing if you want a separate copy.
+[Smart Workspaces guide](https://rozora.msrbuilds.com/docs/#workspaces) · [Download the Windows x64 ZIP](https://github.com/msrbuilds/Rozora/releases/download/v1.8.0/Rozora-win-x64.zip)
+
+![Automatic profile rules, quick actions and additional dashboards](site/public/docs/panel7.png)
 
 - **Stacks** — Right-click a dashboard widget, choose **Widget stack → Stack with…**, then select another card. Click the page indicator to advance. Right-click to select a page, unstack, or rotate every 10, 30 or 60 seconds.
 - **Groups** — Choose **Widget group → Group with…**. In Edit mode, move or resize a member to transform the group. Invalid moves are rejected. Lock or ungroup from the same menu. Creating a stack or group switches to free placement. A widget can belong to one stack or group.
@@ -57,7 +59,7 @@ Codex and Claude Code now show daily, monthly and lifetime token totals from ava
 
 [Personalization guide](https://rozora.msrbuilds.com/docs/#personalization) · [Local token history](https://rozora.msrbuilds.com/docs/#ai)
 
-![Four dashboard templates with sample data](site/public/docs/panel7.png)
+![Productivity dashboard preview](site/public/docs/template-dialog.png)
 
 ## v1.6.0 Developer Dashboard
 

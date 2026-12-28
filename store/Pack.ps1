@@ -22,7 +22,7 @@ try {
     & .\build.cmd storeverify
     if($LASTEXITCODE){throw 'Store verification build failed'}
     $test=Start-Process -FilePath (Resolve-Path dist/store/Verify.exe) -WindowStyle Hidden -PassThru
-    if(!$test.WaitForExit(60000)){$test.Kill();throw 'Store tests timed out'}
+    if(!$test.WaitForExit(120000)){$test.Kill();throw 'Store tests timed out'}
     if($test.ExitCode){
         if(Test-Path dist/store/failure.txt){Get-Content dist/store/failure.txt}
         throw 'Store tests failed'

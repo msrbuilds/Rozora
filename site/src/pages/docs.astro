@@ -30,6 +30,32 @@ const sections = [
     images:[['docs/collection','Icon controls on compact cards']]
   },
   {
+    id:'workspaces',title:'Smart Workspaces',
+    text:'Start with two widgets on your dashboard. Right-click one to stack or group it with the other. Rozora switches to free placement and keeps your current widgets.',
+    items:[
+      ['Share one space','Choose Widget stack → Stack with… and pick a second widget. Click the page number to advance or right-click to choose a page. Auto-rotate offers 10, 30 or 60 seconds. Choose Off for manual switching.'],
+      ['Keep cards together','Choose Widget group → Group with… and select another card. In Edit mode, move or resize one member to change the whole group. Lock group keeps it in place. A card can belong to only one stack or group.'],
+      ['Separate cards','Right-click and choose Unstack all or Ungroup. To keep the other cards linked, remove only the current widget from the stack or group.'],
+      ['Make a copy','Use the duplicate icon on an active gallery tile. For a second clock, right-click its copy to set a different city.'],
+      ['Undo and redo','In Edit mode use Ctrl+Z or Ctrl+Y. After Done, open the lightning menu to undo or redo up to 20 layout changes. History resets on restart, profile switches and adding or removing copies.']
+    ],
+    images:[['docs/workspace-stack','The clock is on page one of a three-widget stack'],['docs/workspace-groups','Linked cards and a locked group in Edit mode']]
+  },
+  {
+    id:'automation',title:'Profile rules, displays and alerts',
+    text:'Press F10 → Desktop Freedom. Create the profiles you want to use under Dashboard profiles. The following controls are optional.',
+    items:[
+      ['Schedule a profile','Choose Edit rules and put each rule on its own line. Try 08:00 | Work and 18:00 | Default. Names must match your profiles. Save and turn on Automatic profiles. Times follow your dashboard city.'],
+      ['Match an app','Add Code.exe | Developer to select Developer when that app is in front. App rules take priority over scheduled rules. Switching pauses during editing and while settings or the gallery are open.'],
+      ['Use another monitor','Under Additional dashboards, select a profile for a connected display. This live view is read-only and shows floating widgets docked. Choose Off and select the profile again to reload its layout.'],
+      ['Open shortcuts','Click the lightning button → Edit quick actions. Enter one named target per line, for example Docs | https://rozora.msrbuilds.com/docs/. Local folders and full .exe paths work too. The menu also includes Quick launcher pins.'],
+      ['Set alerts','Choose a reminder from 5 to 30 minutes before upcoming events or deadlines. Enable System monitor, Claude or Codex for usage thresholds. Check Windows notification settings if alerts do not appear.'],
+      ['Preview shared files','Choose Community layouts → Browse… and select one or more Rozora JSON files. Preview with sample data, then import as a new profile. Use Share layout → Export… to send yours. Connected widgets can use the recipient’s local accounts.'],
+      ['Reduce motion','Turn off Fade between views to disable transitions. Rozora also respects the Windows animation setting.']
+    ],
+    images:[['docs/panel7','Automatic profiles, quick actions and additional dashboard settings']]
+  },
+  {
     id:'personalization',title:'Personalization and templates',
     text:'Press F10 and open Desktop Freedom. Select a thumbnail to enlarge a dashboard with sample data. Back closes the preview. Create profile… asks for a name before switching to the new layout.',
     items:[
@@ -40,7 +66,7 @@ const sections = [
       ['Action icons','In Appearance, turn on Reveal actions on hover to show controls when the pointer or keyboard focus enters the widget.'],
       ['Share a theme','In Appearance → Share a theme, export a JSON file. Import replaces the active profile’s appearance after confirmation. It preserves the layout and excludes local pictures, account details, widget content and copy overrides.']
     ],
-    images:[['docs/panel7','Preview four dashboard templates'],['docs/template-dialog','Inspect a dashboard before creating a profile'],['docs/panel1','Compare clock faces and card themes']]
+    images:[['docs/template-Productivity','Productivity dashboard with a flip clock'],['docs/template-dialog','Inspect a dashboard before creating a profile'],['docs/panel1','Compare clock faces and card themes']]
   },
   {
     id:'developer',title:'Developer Dashboard',
@@ -347,7 +373,7 @@ const sections = [
 <body id="top">
 <header class="wrap"><a href="/"><img src="/Logo.png" width="145" height="32" alt="Rozora"/></a><a class="btn small" href={store}><Download size={17}/>Get Rozora</a></header>
 <main>
-<div class="mast"><div class="wrap"><a href="/"><ArrowLeft size={16}/>Home</a><h1>Rozora <span>documentation</span></h1><p>Windows 11 · Version 1.7.0 · Personalization · Screenshots show sample settings and data.</p></div></div>
+<div class="mast"><div class="wrap"><a href="/"><ArrowLeft size={16}/>Home</a><h1>Rozora <span>documentation</span></h1><p>Windows 11 · Version 1.8.0 · Smart Workspaces · Screenshots show sample settings and data.</p></div></div>
 <div class="wrap manual">
 <aside>
 <label><Search size={18}/><input type="search" aria-label="Find a setting" placeholder="Find a setting"/></label>
