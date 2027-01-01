@@ -31,7 +31,11 @@
 
 *Sample data. [Explore all ten feature previews](https://rozora.msrbuilds.com/).*
 
-## v1.9.0 Islamic Essentials preview
+## [v1.9.0 Islamic Essentials](https://github.com/msrbuilds/Rozora/releases/tag/v1.9.0)
+
+[Illustrated guide](https://rozora.msrbuilds.com/docs/#islamic) · [Windows x64 ZIP](https://github.com/msrbuilds/Rozora/releases/download/v1.9.0/Rozora-win-x64.zip)
+
+![Islamic dashboard in Urdu with prayer times, Hijri date and Qibla](site/public/docs/islamic-rtl.png)
 
 Press **Ctrl+Alt+G → Islamic** to add any of ten optional widgets. Under **F10 → Desktop Freedom**, preview the Islamic template and create a profile with the clock, Hijri date, Qibla, Azan times, fasting times and prayer tracker.
 
@@ -69,7 +73,7 @@ Open **F10 → Desktop Freedom** for the remaining controls.
 
 ## [v1.7.0 Personalization](https://github.com/msrbuilds/Rozora/releases/tag/v1.7.0)
 
-Open **F10 → Appearance** to compare five clock faces and seven card themes. Schedule day and night styles, add a wallpaper and share your theme. **Desktop Freedom** lets you preview four dashboard templates and create a separate profile. Right-click a widget to choose a size, font, accent or corner shape.
+Open **F10 → Appearance** to compare five clock faces and seven card themes. Schedule day and night styles, add a wallpaper and share your theme. **Desktop Freedom** lets you preview five dashboard templates and create a separate profile. Right-click a widget to choose a size, font, accent or corner shape.
 
 Codex and Claude Code now show daily, monthly and lifetime token totals from available local sessions. Hover over the counts for exact values and the first recorded date.
 
@@ -128,7 +132,7 @@ While the dashboard is active, connected widgets refresh about every five minute
 
 ![Eight Everyday widgets with sample data](site/public/docs/everyday.png)
 
-[Illustrated setup guide](https://rozora.msrbuilds.com/docs/#everyday) · [Explore all 64 widgets](#widget-gallery)
+[Illustrated setup guide](https://rozora.msrbuilds.com/docs/#everyday) · [Explore all 74 widgets](#widget-gallery)
 
 Open **Widget gallery → Everyday**. All eight cards are optional. They support duplicate copies, floating windows, saved layouts and the dashboard editor. Existing profiles keep their current widgets.
 
@@ -214,6 +218,7 @@ Smaller widgets automatically adjust spacing, text and controls in both columns 
 
 | Category | Cards |
 | --- | --- |
+| Islamic | Hijri calendar, Ramadan companion, Sehri and Iftar, Quran verse, Daily Hadith, Digital Tasbeeh, Qibla direction, Azan reminders, Islamic events, Prayer tracker |
 | Developer | Docker monitor, Website uptime, Repository stats, Deployments, AI API costs, Domain & TLS, Service status |
 | Connected | Google Calendar, Outlook Calendar, Gmail, Unified agenda, Kanban board, Todoist, Notion |
 | Everyday | Media Player, Audio mixer, Quick controls, Smart calculator, Air quality, Hourly weather, Process monitor, Quick search |

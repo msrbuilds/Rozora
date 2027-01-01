@@ -30,6 +30,20 @@ const sections = [
     images:[['docs/collection','Icon controls on compact cards']]
   },
   {
+    id:'islamic',title:'Islamic Essentials',
+    text:'Open Ctrl + Alt + G → Islamic to add individual widgets. For a complete dashboard, open F10 → Desktop Freedom, preview the Islamic template and save it as a new profile.',
+    items:[
+      ['Language and layout','In F10 → Location, select English, Arabic or Urdu for Islamic widgets. Arabic and Urdu use right-to-left layouts and built-in fonts. Choose the language before creating a new template profile to mirror its columns. Saved widget positions stay in place.'],
+      ['Hijri calendar and Islamic events','Browse months or open the list of upcoming dates. Dates follow Umm al-Qura and change at midnight in the selected city. Confirm local moon sightings and adjust by up to two days in Location.'],
+      ['Ramadan companion and Sehri and Iftar','Check your city, calculation method and Asr convention. The fasting countdown follows Fajr and Maghrib. During Ramadan the companion shows daily progress. Verify local timings with your mosque.'],
+      ['Qibla direction','North is at the top. The needle shows the direction to the Kaaba from your selected city. The bearing is clockwise from true north. Turning the screen does not change it.'],
+      ['Azan reminders','In Location, enable individual prayers and choose a reminder time. Keep Rozora running, even in the tray. Reminders use the main city and stay active when the widget is hidden. For audio at prayer time, choose a local MP3, WAV or M4A and use Test. Clear removes the selection.'],
+      ['Quran verse and Daily Hadith','The offline rotation includes eight verses and seven hadith selections. Open details for Arabic text and brief English and Urdu meanings. Open source takes you to Quran.com or Sunnah.com for context.'],
+      ['Digital Tasbeeh and Prayer tracker','Choose a dhikr and daily goal, then use plus to count or undo to correct a tap. Open the tracker to mark prayers for the last seven days. Completing all five counts toward your streak.']
+    ],
+    images:[['docs/islamic-rtl','Islamic template in Urdu'],['docs/islamic-1','Arabic widgets and right-to-left controls'],['docs/islamic-0','All ten Islamic widgets in English']]
+  },
+  {
     id:'workspaces',title:'Smart Workspaces',
     text:'Start with two widgets on your dashboard. Right-click one to stack or group it with the other. Rozora switches to free placement and keeps your current widgets.',
     items:[
@@ -59,7 +73,7 @@ const sections = [
     id:'personalization',title:'Personalization and templates',
     text:'Press F10 and open Desktop Freedom. Select a thumbnail to enlarge a dashboard with sample data. Back closes the preview. Create profile… asks for a name before switching to the new layout.',
     items:[
-      ['Choose a starting point','Productivity pairs a flip clock with tasks and Kanban. Developer brings together builds, containers and uptime. Gaming shows system activity and media controls. Minimal keeps just the clock, forecast and focus timer.'],
+      ['Choose a starting point','Productivity pairs a flip clock with tasks and Kanban. Developer brings together builds, containers and uptime. Gaming shows system activity and media controls. Minimal keeps just the clock, forecast and focus timer. Islamic shows the clock, Hijri date, Qibla, prayer and fasting times and prayer tracker.'],
       ['Keep your layout','Switch back under Dashboard profiles. Original widgets share their data and connections across profiles.'],
       ['Clock faces','Open Appearance and select Digital, Flip, Analog, Minimalist or Dot Matrix. For an individual clock, right-click → Personalize → Clock face. Choose Use shared face to follow the profile again.'],
       ['Widget styling','Right-click → Personalize to change the typeface, accent or corners. Use Background color for a custom fill. Reset personalization clears the font, accent, corners and clock override.'],
@@ -159,7 +173,7 @@ const sections = [
     text:'In Dashboard mode, right-click any widget and select Detach. Drag the background to move it and pull the lower-right corner to resize. You can detach the clock, weather and prayer times separately.',
     items:[
       ['Two clocks, two cities','Right-click Clock and choose Duplicate. Right-click the copy, choose Set city for this widget and search for another city. Detach both clocks to place them independently.'],
-      ['Copies','Each profile allows 32 extra copies across the 64 widget types. A copy has its own appearance and saved content. Removing it deletes that content.'],
+      ['Copies','Each profile allows 32 extra copies across the 74 widget types. A copy has its own appearance and saved content. Removing it deletes that content.'],
       ['Across screens','Right-click a floating widget and select Move to screen when several displays are connected. Choose Always on top to keep it above other apps.'],
       ['Floating widgets only','Right-click a detached widget and choose Show only floating widgets. Select Show full dashboard from a widget or the tray to restore the board.'],
       ['Dock again','Choose Return to dashboard on a floating widget or use Settings → Desktop Freedom → Dock all.']
@@ -179,7 +193,7 @@ const sections = [
   },
   {
     id:'gallery',title:'Widget gallery',
-    text:'Press Ctrl + Alt + G or click the grid beside Edit. Press Ctrl + F to search the gallery and Esc to close it. You can also right-click empty dashboard space and select Widget gallery. Both editions include 64 widgets. The 53 optional widgets stay off until you add them, so updating preserves your layout.',
+    text:'Press Ctrl + Alt + G or click the grid beside Edit. Press Ctrl + F to search the gallery and Esc to close it. You can also right-click empty dashboard space and select Widget gallery. Both editions include 74 widgets. The 63 optional widgets stay off until you add them, so updating preserves your layout.',
     items:[
       ['Find a widget','Search by name or choose a category. Signature (3/7) means three of seven are on your dashboard. Search filters the previews without changing category totals.'],
       ['Add or remove','Choose Add, then configure the card on your dashboard. Remove hides it and keeps its settings. Choose On dashboard to see active widgets.'],
@@ -228,7 +242,7 @@ const sections = [
     id:'settings',title:'Settings and widgets',
     text:'Select the gear beside Edit or press F10 with Rozora focused. You can also open Settings from the system tray.',
     items:[
-      ['Widgets','Use the switches for the original widgets or select Open widget gallery to manage all 64. Changes appear immediately. Keep at least one enabled. If you use a small clock, select Switch to Dashboard first.'],
+      ['Widgets','Use the switches for the original widgets or select Open widget gallery to manage all 74. Changes appear immediately. Keep at least one enabled. If you use a small clock, select Switch to Dashboard first.'],
       ['Right-click a card','Open actions for that widget, such as Spotify playback. Change its opacity or background color, move or resize it in columns, or choose Hide this card. In columns the clock, weather and Azan share a card. Use Widgets to hide just one of them.'],
       ['Right-click empty space','Adjust dashboard opacity, restore a hidden widget with Show widget, or open the layout, widget and appearance controls.'],
       ['Hide or exit','Outside edit mode, press Esc to hide Rozora. Click its tray icon to restore it. Choose Exit from the tray menu to close it completely.']
@@ -272,7 +286,7 @@ const sections = [
   },
   {
     id:'clocks',title:'Dashboard and clocks',
-    text:'Choose Settings → Display → Window style → Dashboard to access all 64 widgets. In Classic the center column holds the clock, weather, prayer times and focus timer. Productivity cards sit on the left and AI usage and day progress on the right.',
+    text:'Choose Settings → Display → Window style → Dashboard to access all 74 widgets. In Classic the center column holds the clock, weather, prayer times and focus timer. Productivity cards sit on the left and AI usage and day progress on the right.',
     items:[
       ['Panorama','A wide clock with weather alongside the time.'],
       ['Portrait','A tall card for a narrow strip of desktop space.'],
@@ -287,7 +301,7 @@ const sections = [
       ['Clock and date','Windows applies daylight saving rules for the city’s time zone. Changing the city does not change the Windows system clock.'],
       ['Weather and forecast','Temperatures are in °C. The seven days include today. Highs appear on the left and lows on the right. Hover over an icon for conditions.'],
       ['Refresh weather','Request fresh data between 15-minute checks. After a failed request Rozora retries in three minutes. Last data indicates an older reading. Weather by Open-Meteo opens the provider’s site.'],
-      ['Azan times','The highlighted prayer is the next one today. The countdown updates each minute until the last prayer of the day. Taller cards show a list. Wide cards show all five times in a row. Times refresh at local midnight. These are calculated start times without audio. Your mosque’s congregation schedule may differ.'],
+      ['Azan times','The highlighted prayer is the next one today. The countdown updates each minute until the last prayer of the day. Taller cards show a list. Wide cards show all five times in a row. Times refresh at local midnight. These are calculated start times. Optional reminders and local audio are available in Location. Your mosque’s congregation schedule may differ.'],
       ['Calculation method','Karachi is the default. Choose the method used by your local authority. Changing cities does not automatically select a different method.'],
       ['Asr calculation','Choose Hanafi (default) or Standard (Shafi, Maliki, Hanbali) independently of the calculation method.']
     ],
@@ -373,7 +387,7 @@ const sections = [
 <body id="top">
 <header class="wrap"><a href="/"><img src="/Logo.png" width="145" height="32" alt="Rozora"/></a><a class="btn small" href={store}><Download size={17}/>Get Rozora</a></header>
 <main>
-<div class="mast"><div class="wrap"><a href="/"><ArrowLeft size={16}/>Home</a><h1>Rozora <span>documentation</span></h1><p>Windows 11 · Version 1.8.0 · Smart Workspaces · Screenshots show sample settings and data.</p></div></div>
+<div class="mast"><div class="wrap"><a href="/"><ArrowLeft size={16}/>Home</a><h1>Rozora <span>documentation</span></h1><p>Windows 11 · Version 1.9.0 · Islamic Essentials · Screenshots show sample settings and data.</p></div></div>
 <div class="wrap manual">
 <aside>
 <label><Search size={18}/><input type="search" aria-label="Find a setting" placeholder="Find a setting"/></label>

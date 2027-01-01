@@ -8,7 +8,7 @@ const store="https://apps.microsoft.com/detail/9N9LBQTR4HFB";
 const download=repo+'/releases/latest/download/Rozora-win-x64.zip';
 const showcase=[
  ['Styles','A three-page clock stack alongside system, network, media, activity and weather widgets'],
- ['Daily','Clock, weather and prayer times'],
+ ['Daily','Hijri calendar, prayer times and Qibla direction'],
  ['Planning','Unified agenda, Kanban and Gmail'],
  ['Hardware','System gauges, network speeds and processes'],
  ['Developer','Repository stats, Docker monitor and deployments'],
@@ -39,10 +39,10 @@ const features=[
  [Timer,'Focus & screen time','Run a 25-minute focus session, take a five-minute break and see how much active time you spend in AI apps.'],
  [AudioLines,'Music & priority mail','Switch media sources, adjust app volume and see important unread messages from Outlook.'],
  [MoonStar,'Prayer times','Follow five daily prayers with the next one highlighted. Choose your calculation method and Asr convention.'],
- [PanelsTopLeft,'Flexible layouts','Arrange 64 widgets across one to four columns or drag and resize each card in the dashboard editor.']
+ [PanelsTopLeft,'Flexible layouts','Arrange 74 widgets across one to four columns or drag and resize each card in the dashboard editor.']
 ] as const;
 const tour=[
- ['gallery','Browse the gallery','Search 64 previews, see how many widgets you use in each category and add a card with one click.'],
+ ['gallery','Browse the gallery','Search 74 previews, see how many widgets you use in each category and add a card with one click.'],
  ['collection','Find widget controls','Hover over an icon beside a title to see its action. Compact controls leave more room for readings and tasks.'],
  ['wide-azan','See the next prayer','Check all five prayer times and the countdown to the next prayer today. Resize the widget to switch between a row and a list.'],
  ['system-566','Check your hardware','See CPU speed, installed RAM and dedicated GPU memory alongside live usage gauges.'],
@@ -61,7 +61,7 @@ const faqs=[
  ['How do updates work?', 'Microsoft Store manages updates for Store installations. For portable copies, choose Settings → Updates → Check for updates or enable daily checks. Rozora checks GitHub Releases, asks before installing and verifies the ZIP against GitHub’s SHA-256 digest.']
 ];
 const title='Rozora — Desktop dashboard for Windows 11';
-const description='Stack and group 64 Windows 11 widgets. Switch profiles by time or active app, set usage alerts and display a second live dashboard with Rozora.';
+const description='Choose from 74 Windows 11 widgets. Build a dashboard with prayer times, the Hijri calendar, weather, tasks and system monitors.';
 ---
 <!doctype html>
 <html lang="en">
@@ -82,16 +82,24 @@ const description='Stack and group 64 Windows 11 widgets. Switch profiles by tim
 <button id="menu" aria-expanded="false" aria-controls="links" aria-label="Toggle navigation"><Menu/></button>
 </header>
 <section class="hero">
-<a class="version" href="#workspaces"><i></i>v1.8.0 · Smart Workspaces <ArrowRight size={14}/></a>
+<a class="version" href="#islamic"><i></i>v1.9.0 · Islamic Essentials <ArrowRight size={14}/></a>
 <h1>Your day, <span>at a glance.</span></h1>
-<p>Stack your favorite widgets and switch dashboards by time or active app. Choose from 64 widgets for Windows 11. Free and open source.</p>
+<p>Stack your favorite widgets and switch dashboards by time or active app. Choose from 74 widgets for Windows 11. Free and open source.</p>
 <div class="actions"><a href={store}><img src="/store-badge.svg" width="205" height="56" alt="Get it from Microsoft Store"/></a><a class="btn light" href={download}><Download size={18}/>Portable ZIP</a></div>
 <button id="dashboard" aria-label="Enlarge selected feature"><img src={showcase[0].src} width="1920" height="1080" fetchpriority="high" alt={showcase[0].alt}/><span><Expand size={19}/></span></button>
 <div class="showcase" role="group" aria-label="Explore Rozora features">{showcase.map(({label,alt,src},i)=><button data-banner={src} data-description={alt} aria-pressed={i===0}>{label}</button>)}</div>
 </section>
 </div>
+<section id="islamic" class="wrap block split">
+<div><b><a href={repo+'/releases/tag/v1.9.0'}>New in v1.9.0 <ArrowUpRight size={15}/></a></b>
+<h2>Prayer times, from Fajr to Isha.</h2>
+<p>See the Hijri date, find the Qibla and follow the countdown to Iftar. Choose from ten Islamic widgets, including daily readings and a prayer tracker.</p>
+<p>Open <kbd>F10</kbd> → Location to choose English, Arabic or Urdu. Arabic and Urdu widgets read right to left, with Amiri and Noto Nastaliq Urdu built in.</p>
+<a class="guide" href="/docs/#islamic">Set up Islamic Essentials <ArrowRight size={17}/></a></div>
+<a href="/docs/#islamic"><img style="width:100%;border-radius:16px" src="/docs/islamic-rtl.png" loading="lazy" alt="Urdu dashboard with Qibla, clock, Hijri date, tracker, fasting and prayer times"/></a>
+</section>
 <section id="workspaces" class="wrap block split">
-<div><b><a href={repo+'/releases/tag/v1.8.0'}>New in v1.8.0 <ArrowUpRight size={15}/></a></b>
+<div><b><a href={repo+'/releases/tag/v1.8.0'}>v1.8.0 · Smart Workspaces <ArrowUpRight size={15}/></a></b>
 <h2>One spot for your clock, tasks and notes.</h2>
 <p>Right-click a widget and choose <strong>Widget stack → Stack with…</strong> to add a second page. Click the page number to switch, or let the stack rotate every 10, 30 or 60 seconds.</p>
 <p>Open <kbd>F10</kbd> → Desktop Freedom to switch profiles when you start an app, schedule a workday layout or show a live, read-only dashboard on another screen.</p>
@@ -159,7 +167,7 @@ const description='Stack and group 64 Windows 11 widgets. Switch profiles by tim
 <div class="grid">{features.map(([Icon,title,body])=><article><Icon size={26}/><h3>{title}</h3><p>{body}</p></article>)}</div>
 </section>
 <section id="layouts" class="wrap block">
-<b>Widget gallery</b><h2>Explore all 64 widgets.</h2>
+<b>Widget gallery</b><h2>Explore all 74 widgets.</h2>
 <div class="tour">
 <div>{tour.map(([src,title,body],i)=><button data-shot={'/docs/'+src+'.png'} aria-pressed={i===0}><strong>{title}</strong><span>{body}</span></button>)}
 <a href="/docs/#gallery">Read the widget guide <ArrowRight size={16}/></a></div>

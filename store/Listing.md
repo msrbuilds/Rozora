@@ -2,25 +2,25 @@
 
 ## Short description
 
-Choose from 64 Windows widgets. Mix seven card styles, float widgets over your wallpaper and save layouts for work or home.
+Choose from 74 Windows widgets. Mix seven card styles, float widgets over your wallpaper and save layouts for work or home.
 
 ## Description
 
 Give your second screen a job, or keep a compact clock on your main desktop. Rozora brings the parts of your day you want to see into one Windows 11 dashboard.
 
-Choose from 64 widgets. Drag and resize cards, switch between saved layouts or float individual widgets on your desktop. Mix Classic, Liquid Glass and Dot Matrix on one screen. Set a custom accent and adjust the transparency of backgrounds, cards and text separately.
+Choose from 74 widgets. Drag and resize cards, switch between saved layouts or float individual widgets on your desktop. Mix Classic, Liquid Glass and Dot Matrix on one screen. Set a custom accent and adjust the transparency of backgrounds, cards and text separately.
 
 See your calendar, priority mail and tasks in one place. Track focus sessions, control media, check local weather and follow five daily prayer times. Watch CPU, RAM, GPU and network activity on circular gauges. Add developer tools to track websites, repositories, deployments and service status.
 
 Rozora is free and open source. No Rozora account is required. Some widgets need internet access, compatible software or provider credentials. Google and Microsoft integrations need separate setup. AI plan readings depend on local reports. API costs require supported organization keys. Docker monitoring requires the Docker CLI. Speed tests can transfer hundreds of MB. Screenshots use sample data.
 
-## What’s new in v1.8.0 Smart Workspaces
+## What’s new in v1.9.0 Islamic Essentials
 
-Stack widgets in one space and switch pages or let them rotate. Group, resize and lock related cards. Switch profiles by time or active app and show a read-only live dashboard on another display. Preview shared layouts, open shortcuts, set alerts and undo layout changes.
+Add ten Islamic widgets or start with the Islamic dashboard. Follow the Hijri calendar, fasting times and Qibla direction. Read selected verses and hadith offline, count Tasbeeh and track prayers. Choose English, Arabic or Urdu for Islamic widgets. Prayer reminders and local Azan audio are optional.
 
 ## Features
 
-- Choose from 64 widgets and six dashboard presets.
+- Choose from 74 widgets and six dashboard presets.
 - Mix Classic, Liquid Glass and Dot Matrix with custom colors and opacity.
 - Resize, duplicate and float widgets. Save layouts for different activities.
 - Follow local time, weather, air quality and prayer times.
@@ -38,7 +38,7 @@ desktop dashboard, clock widget, second monitor, focus timer, weather, prayer ti
 ## Desktop screenshot captions
 
 1. Rotate a clock, tasks and notes in a single stack alongside other widgets.
-2. Follow local time, forecasts, air quality and daily prayer times.
+2. Check local time, the forecast, prayer and fasting times, the Hijri date and Qibla direction.
 3. Bring calendars, Kanban, Gmail, Todoist and Notion into your workspace.
 4. Check system gauges, network speeds, processes, storage and device batteries.
 5. Monitor repositories, Docker, deployments, uptime, domains and service incidents.

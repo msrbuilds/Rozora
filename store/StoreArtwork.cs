@@ -130,7 +130,7 @@ partial class Clock {
     internal static void ListingScreens(string root){
         var pages=new[]{
             "Styles|One space, three widgets.|Switch between your clock, tasks and notes, or let them rotate automatically.|Widget stacks,Quick actions,Custom themes|SystemStats Clock Activity Network Weather MediaPlayer",
-            "Daily|Start with your day.|Check the forecast, see the next prayer and keep local time in view.|Local time,Seven-day forecast,Prayer times|Clock Weather Azan Hourly AirQuality World",
+            "Daily|Start with your day.|See prayer and fasting times alongside the Hijri date and Qibla direction.|Hijri calendar,Prayer times,Qibla direction|Hijri Azan Qibla Clock Weather Fasting",
             "Planning|Plan the next move.|See meetings and deadlines together. Move tasks across your own Kanban board.|Unified agenda,Kanban board,Gmail|Unified Kanban Gmail GoogleCalendar OutlookCalendar Todoist Notion",
             "Hardware|See what’s working hard.|Watch CPU, RAM and GPU usage, compare network speeds and spot busy apps.|System monitor,Network monitor,Top processes|SystemStats Network Processes Battery Storage Health",
             "Developer|From commit to deployment.|Follow repositories, containers and deployments alongside uptime and service health.|Repository stats,Docker monitor,Deployments|Repository Docker Deployments Uptime Expiry Incidents GitHub",
@@ -157,7 +157,7 @@ partial class Clock {
         Width=1920;Height=1080;
         opt=new Options{layout=3,freeform=true,cardOpacity=1,opacity=.10,foregroundOpacity=1,military=true,
             hidden=widgetIds.Except(ids).ToArray(),added=ids.Except(widgetIds).ToArray()};
-        if(page==0||page==7)listingTime=Now.Date.AddHours(10).AddMinutes(24);
+        if(page==0||page==1||page==7)listingTime=Now.Date.AddHours(10).AddMinutes(24);
         ThemeSampleData();SampleEveryday();SampleProductivity();SampleDeveloper();
         observed=codexAt=claudeAt=Now.AddMinutes(-3);
         long epoch=DateTimeOffset.UtcNow.ToUnixTimeSeconds();
