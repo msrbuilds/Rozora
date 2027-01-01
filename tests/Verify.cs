@@ -922,6 +922,11 @@ partial class Clock {
         Require(Streak(day)==2,"Consecutive days");
         opt.added=Extras.Where(x=>x.category=="Islamic").Select(x=>x.id.ToString()).ToArray();
         Require(opt.added.Length==10,"Islamic category");
+        foreach(var font in new[]{scriptFont,nastaliq}){
+            System.Windows.Media.GlyphTypeface glyph;
+            Require(new System.Windows.Media.Typeface(font,FontStyles.Normal,FontWeights.Normal,FontStretches.Normal).TryGetGlyphTypeface(out glyph)
+                &&glyph.FontUri.Scheme=="pack"&&glyph.CharacterToGlyphMap.ContainsKey('ع'),"Embedded font "+font.Source);
+        }
         for(int i=0;i<10;i++)opt.positions[opt.added[i]]=new[]{(i%3)*812d,(i/3)*310d,800d,302d};
         Faith.audio="private-file.wav";
         string shared=json.Serialize(Shareable());
@@ -934,10 +939,18 @@ partial class Clock {
             foreach(var pair in surfaces){
                 var rows=pair.Value.Children.OfType<Grid>().ToArray();
                 Require(CardText(rows[0]).Text==FaithTitle(pair.Key),"Localized heading "+pair.Key);
+                bool reading=pair.Key==Card.Quran||pair.Key==Card.Hadith;
+                Require(pair.Value.Children.OfType<System.Windows.Controls.Image>().Count()==(reading?0:1),"Illustration "+pair.Key);
+                if(reading)Require(CardText(rows[1]).FontFamily==scriptFont,"Arabic original");
+                if(lang==2)Require(CardText(rows[0]).FontFamily==nastaliq,"Nastaliq title");
                 foreach(var row in rows.Skip(1))if(HasScript(CardText(row).Text))
                     Require(CardText(row).FlowDirection==FlowDirection.RightToLeft,"RTL "+pair.Key);
             }
         }
+        for(int i=0;i<10;i++)opt.positions[opt.added[i]]=i<5?
+            new[]{i*486d,0d,474d,490d}:new[]{0d,500d+(i-5)*150,2420d,146d};
+        Draw(Now);
+        RenderBoard(Path.Combine(dist,"islamic-sizes.png"));
         Show();
         ExerciseTool(Card.Hijri,"View",panel=>Require(panel.Children.OfType<System.Windows.Controls.Primitives.UniformGrid>().Single().Children.Count>=36,"Month grid"));
         ExerciseTool(Card.PrayerLog,"Edit",panel=>Require(panel.Children.OfType<System.Windows.Controls.Primitives.UniformGrid>().Single().Children.OfType<CheckBox>().Count()==35,"Seven days"));

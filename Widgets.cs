@@ -323,7 +323,9 @@ partial class Clock {
                     DockPanel.SetDock(duplicate,Dock.Right);row.Children.Add(duplicate);
                 }
                 var description=new StackPanel{Margin=new Thickness(0,0,6,0)};
-                description.Children.Add(CopyText(item.id>=Card.Hijri?FaithTitle(item.id):item.title,16,"#F7F8FF",true));
+                var galleryName=CopyText(item.id>=Card.Hijri?FaithTitle(item.id):item.title,16,"#F7F8FF",true);
+                if(item.id>=Card.Hijri&&Faith.language!=0)galleryName.FontFamily=ReadingFont(galleryName.Text);
+                description.Children.Add(galleryName);
                 description.Children.Add(CopyText(item.category+"   ·   "+style,12,on?"#75E5D2":"#B4BFD8"));
                 row.Children.Add(description);stack.Children.Add(row);
                 if(item.hint!="")stack.ToolTip=item.hint;
@@ -389,6 +391,7 @@ partial class Clock {
             body.Children.Clear();
             var x=Extras[(int)c-11];
             var heading=Txt(c>=Card.Hijri?FaithTitle(c):x.title,24,14,508,48,28,ink,true);
+            if(c>=Card.Hijri&&Faith.language!=0)heading.FontFamily=ReadingFont(heading.Text);
             HeaderIcon((Grid)heading.Parent,c,Tint(c));
             if(c>=Card.Hijri)FaithCard(c);
             else if(c>=Card.Docker)DeveloperCard(c);

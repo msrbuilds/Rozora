@@ -25,9 +25,18 @@ partial class Clock {
         new[]{"13","لَا يُؤْمِنُ أَحَدُكُمْ حَتَّى يُحِبَّ لِأَخِيهِ مَا يُحِبُّ لِنَفْسِهِ","Faith calls you to wish for your brother what you wish for yourself.","تم میں سے کوئی مومن نہیں ہوتا جب تک اپنے بھائی کے لیے وہی پسند نہ کرے جو اپنے لیے پسند کرتا ہے۔"},
         new[]{"6018","فَلْيَقُلْ خَيْرًا أَوْ لِيَصْمُتْ","Speak what is good or remain silent.","بھلی بات کہو یا خاموش رہو۔"}
     };
-    static readonly FontFamily scriptFont=new FontFamily("Segoe UI, Traditional Arabic, Arial");
-    static TextBlock Script(string value,int size,bool rtl){
-        return new TextBlock{Text=value,FontFamily=scriptFont,FontSize=size,TextWrapping=TextWrapping.Wrap,
+    // The portable update helper runs without constructing a WPF Application.
+    static class ReadingFaces {
+        internal static readonly FontFamily Arabic=new FontFamily(new Uri("pack://application:,,,/"),"./fonts/#Amiri");
+        internal static readonly FontFamily Urdu=new FontFamily(new Uri("pack://application:,,,/"),"./fonts/#Noto Nastaliq Urdu");
+    }
+    static FontFamily scriptFont {get{return ReadingFaces.Arabic;}}
+    static FontFamily nastaliq {get{return ReadingFaces.Urdu;}}
+    FontFamily ReadingFont(string value){
+        return Faith.language==2 && Array.IndexOf(dhikr,value)<0?nastaliq:scriptFont;
+    }
+    TextBlock Script(string value,int size,bool rtl){
+        return new TextBlock{Text=value,FontFamily=rtl?ReadingFont(value):new FontFamily("Segoe UI"),FontSize=size,TextWrapping=TextWrapping.Wrap,
             FlowDirection=rtl?FlowDirection.RightToLeft:FlowDirection.LeftToRight,TextAlignment=TextAlignment.Center,
             Foreground=Paint("#132F48"),Margin=new Thickness(6,10,6,10)};
     }
@@ -46,13 +55,13 @@ partial class Clock {
         var item=pool[((Now.Date-new DateTime(1900,1,1)).Days+IndexFor(c,pool.Length))%pool.Length];
         string reference=ReadingRef(c,item[0]);
         FaithRows(item[1],Faith.language==1?reference:Faith.language==2?item[3]:item[2],
-            Faith.language==1?Tr("","عرض المعاني",""):reference);
+            Faith.language==1?"عرض المعاني":reference);
         Controls("Next",(Action)(()=>Advance(c,pool.Length)),"View",(Action)(()=>{
             StackPanel panel;var window=ToolWindow(c,out panel);
             panel.Children.Add(Script(reference,18,Faith.language!=0));
-            panel.Children.Add(Script(item[1],29,true));
+            var original=Script(item[1],31,true);original.FontFamily=scriptFont;panel.Children.Add(original);
             panel.Children.Add(Script(item[2],19,false));
-            panel.Children.Add(Script(item[3],23,true));
+            var urdu=Script(item[3],20,true);urdu.FontFamily=nastaliq;panel.Children.Add(urdu);
             panel.Children.Add(Note(verse?"English and Urdu give brief meanings.":"Selected wording from the narration with brief meanings. Open the source for the full context."));
             ToolActions(panel,"Open source",(Action)(()=>Launch(verse?"https://quran.com/"+item[0].Replace(':','/'):"https://sunnah.com/bukhari:"+item[0])),
                 "Today",(Action)(()=>{pagesOf[c]=0;window.Close();UpdateCard(c);}));

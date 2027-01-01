@@ -43,12 +43,19 @@ partial class Clock {
         int minutes=(int)Math.Max(0,Math.Ceiling((until-from).TotalMinutes));
         return (minutes/60).ToString("00")+":"+(minutes%60).ToString("00");
     }
-    static bool HasScript(string text){return text.Any(ch=>ch>='\u0600'&&ch<='\u06ff');}
-    void FaithRows(string main,string detail,string foot){
+    static bool HasScript(string text){return text!=null&&text.Any(ch=>ch>='\u0600'&&ch<='\u06ff');}
+    void FaithRows(string main,string detail,string foot,double metric=0){
+        if(currentCard!=Card.Quran&&currentCard!=Card.Hadith)
+            Put(FaithArt(currentCard,metric),0,0);
+        else Put(new System.Windows.Shapes.Path{
+            Data=Geometry.Parse("M0,12 H65 M95,12 H160 M80,0 L84,8 92,12 84,16 80,24 76,16 68,12 76,8 Z M50,12 L54,8 58,12 54,16 Z M102,12 L106,8 110,12 106,16 Z"),
+            Stroke=Paint(Tint(currentCard)),StrokeThickness=1.5,Opacity=.7,Stretch=Stretch.Uniform,IsHitTestVisible=false
+        },0,0);
         int i=0;
         foreach(var value in new[]{main,detail,foot}){
             var t=Script(value,24,HasScript(value));
-            t.Margin=new Thickness(0);t.Foreground=Paint(i==0?accent:i==1?ink:muted);
+            if(i==0&&(currentCard==Card.Quran||currentCard==Card.Hadith))t.FontFamily=scriptFont;
+            t.Margin=new Thickness(0);t.Foreground=Paint(i==0?Tint(currentCard):i==1?ink:muted);
             t.FontWeight=i==0?FontWeights.SemiBold:FontWeights.Normal;
             t.ToolTip=value;
             var grid=new Grid();
@@ -62,15 +69,59 @@ partial class Clock {
         ActionHeader(rows[0],body.Children.OfType<Button>().ToArray(),w,pad,head,26);
         double y=pad+head+6,space=h-pad-y;
         bool wide=w>=800,reading=card==Card.Quran||card==Card.Hadith;
+        var art=body.Children.OfType<Image>().FirstOrDefault();
+        double side=art==null?0:Math.Min(space,w*.28);
+        if(reading){
+            var ornament=body.Children.OfType<System.Windows.Shapes.Path>().First();
+            ornament.Visibility=h>360?Visibility.Visible:Visibility.Collapsed;
+            if(h>360){
+                Place(ornament,w/2-80,y+space*.5-12,160,24);
+                double inset=Math.Max(0,(space-320)*.5);
+                y+=inset;space-=inset*2+44;
+            }
+        }
+        bool tall=h>410&&art!=null;
+        double left=24,width=w-48;
+        if(art!=null){
+            if(tall){
+                side=Math.Min(space*.41,190);
+                Place(art,(w-side)/2,y,side,side);
+                y+=side+4;space-=side+4;
+            }else{
+                Place(art,24,y+(space-side)/2,side,side);
+                left+=side+12;width-=side+12;
+            }
+        }
         for(int n=0;n<3;n++){
             var row=rows[n+1];var t=CardText(row);
-            double fraction=n==0?.42:n==1?.34:.24;
+            bool urdu=t.FontFamily==nastaliq,arabic=t.FontFamily==scriptFont;
+            // Place the citation in the header to give both scripts a full line.
+            if(reading&&!wide&&n==2){
+                double end=rows[0].Width+24;
+                var title=CardText(rows[0]);
+                title.Measure(new Size(double.PositiveInfinity,head));
+                double start=Math.Min(24+title.DesiredSize.Width+14,end-125);
+                rows[0].Width=start-26;
+                Place(row,start,pad,end-start,head);
+                t.FontSize=urdu?19:21;
+                t.Margin=new Thickness(0);
+                t.TextWrapping=TextWrapping.NoWrap;
+                continue;
+            }
+            double fraction=reading?.50:n==0?.41:n==1?.35:.24;
             double height=wide?space:space*fraction;
-            double width=wide?(w-48)*(n==0?.36:n==1?.40:.24):w-48;
-            double left=wide?24+(w-48)*(n==0?0:n==1?.36:.76):24;
-            Place(row,left,wide?pad+head+6:y,width,height);
-            t.FontSize=Math.Min(height*(reading?.57:.65),n==0?(reading?41:54):n==1?33:25);
-            t.MaxWidth=width;t.TextWrapping=TextWrapping.Wrap;
+            double span=wide?width*(n==0?.36:n==1?.40:.24):width;
+            double x=left+(wide?width*(n==0?0:n==1?.36:.76):0);
+            if(reading&&h>360&&n==1)y+=44;
+            Place(row,x,y,span,height);
+            t.FontWeight=n==0&&!arabic&&!urdu?FontWeights.SemiBold:FontWeights.Normal;
+            t.FontSize=Math.Min(height*(reading?.64:.78),n==0?(reading&&h<360?45:54):n==1?(reading&&h>360?42:34):26);
+            t.MaxWidth=reading&&n<2?span*(wide||h>360?1:1.5):double.PositiveInfinity;
+            t.TextWrapping=reading?TextWrapping.Wrap:TextWrapping.NoWrap;
+            if(urdu||arabic){
+                double trim=t.FontSize*(urdu?.22:.10);
+                t.Margin=new Thickness(0,-trim,0,-trim);
+            }
             if(!wide)y+=height;
         }
     }
@@ -83,7 +134,7 @@ partial class Clock {
         if(c==Card.PrayerLog){TrackerCard(day);return;}
         if(c==Card.Hijri){
             FaithRows(HijriText(date),day.ToString("ddd, d MMM yyyy",CultureInfo.InvariantCulture),
-                Tr("Umm al-Qura","أم القرى","ام القریٰ")+"  ·  "+Adjustment.ToString("+0;-0;0")+" "+Tr("days","يوم","دن"));
+                Tr("Umm al-Qura","أم القرى","ام القریٰ")+"  ·  "+Adjustment.ToString("+0;-0;0")+" "+Tr("days","يوم","دن"),number);
             Controls("View",(Action)(()=>MonthDialog(day)),"Edit",settings);return;
         }
         if(c==Card.IslamicEvents){
@@ -99,10 +150,9 @@ partial class Clock {
         }
         if(c==Card.Qibla){
             double km;double angle=Bearing(opt.city.latitude,opt.city.longitude,out km);
-            var arrow=new[]{"↑","↗","→","↘","↓","↙","←","↖"}[(int)Math.Round(angle/45)%8];
-            FaithRows(km<.01?Tr("At the Kaaba","عند الكعبة","خانہ کعبہ"):arrow+"  "+angle.ToString("0.0")+"°",
+            FaithRows(km<.01?Tr("At the Kaaba","عند الكعبة","خانہ کعبہ"):angle.ToString("0.0")+"°",
                 km.ToString("N0")+" "+Tr("km","كم","کلومیٹر")+"  ·  "+opt.city.name,
-                Tr("Clockwise from true north","مع عقارب الساعة من الشمال الحقيقي","حقیقی شمال سے گھڑی کی سمت"));
+                Tr("Clockwise from true north","مع عقارب الساعة من الشمال الحقيقي","حقیقی شمال سے گھڑی کی سمت"),angle);
             Controls("Edit",(Action)LocationDialog);return;
         }
         bool ready=prayerDay==day&&times!=null;
@@ -122,19 +172,19 @@ partial class Clock {
             int nextPrayer=ready?Array.FindIndex(times,v=>v>now):-1;
             FaithRows(Faith.mask==0?Tr("Alerts off","التنبيهات متوقفة","اطلاعات بند"):LtrValue(CountBits(Faith.mask)+" / 5")+"  ·  "+Tr("Enabled","مفعلة","فعال"),
                 nextPrayer>=0?PrayerName(nextPrayer)+"  ·  "+TimeLabel(times[nextPrayer]):ready?Tr("Day complete","انتهى اليوم","آج کی نمازیں مکمل"):Tr("Times pending","بانتظار المواقيت","اوقات کا انتظار"),
-                String.IsNullOrEmpty(Faith.audio)?Tr("Notification only","إشعار فقط","صرف اطلاع"):Tr("Local audio","صوت محلي","مقامی آڈیو"));
+                String.IsNullOrEmpty(Faith.audio)?Tr("Notification only","إشعار فقط","صرف اطلاع"):Tr("Local audio","صوت محلي","مقامی آڈیو"),Faith.mask);
             Controls("Alerts",settings,"Stop",(Action)(()=> (host??this).StopAzan()));return;
         }
-        if(!ready)FaithRows(Tr("Times unavailable","المواقيت غير متوفرة","اوقات دستیاب نہیں"),opt.city.name,Tr("Check location or connection","تحقق من الموقع والاتصال","مقام اور انٹرنیٹ دیکھیں"));
+        if(!ready)FaithRows(Tr("Times unavailable","المواقيت غير متوفرة","اوقات دستیاب نہیں"),opt.city.name,Tr("Check location or connection","تحقق من الموقع والاتصال","مقام اور انٹرنیٹ دیکھیں"),-1);
         else{
             bool morning=now<times[0],finished=now>=times[3];
             if(finished&&dawn.Date==day.AddDays(1)){
                 FaithRows(UntilTime(now,dawn)+"  "+Tr("to Fajr","حتى الفجر","فجر تک"),
                     Tr("Tomorrow","غدًا","کل")+"  ·  "+TimeLabel(dawn),
-                    Tr("Iftar","الإفطار","افطار")+"  "+TimeLabel(times[3])+"  ·  "+opt.city.name);
+                    Tr("Iftar","الإفطار","افطار")+"  "+TimeLabel(times[3])+"  ·  "+opt.city.name,Limit((now-times[0]).TotalMinutes/(times[3]-times[0]).TotalMinutes,0,1));
             }else FaithRows(finished?Tr("Iftar has begun","حان الإفطار","افطار کا وقت ہو گیا"):UntilTime(now,morning?times[0]:times[3])+"  "+(morning?Tr("to Fajr","حتى الفجر","فجر تک"):Tr("to Iftar","حتى الإفطار","افطار تک")),
                 Tr("Sehri ends","نهاية السحور","سحری ختم")+"  "+TimeLabel(times[0]),
-                Tr("Iftar","الإفطار","افطار")+"  "+TimeLabel(times[3])+"  ·  "+opt.city.name);
+                Tr("Iftar","الإفطار","افطار")+"  "+TimeLabel(times[3])+"  ·  "+opt.city.name,Limit((now-times[0]).TotalMinutes/(times[3]-times[0]).TotalMinutes,0,1));
         }
         Controls("Edit",(Action)LocationDialog,"Refresh",(Action)(()=>FetchPrayers(Now.Date)));
     }
@@ -167,7 +217,7 @@ partial class Clock {
             int y=hijri.GetYear(focus),m=hijri.GetMonth(focus);
             name.Text=MonthName(m)+" "+y;
             grid.Children.Clear();
-            foreach(string s in Tr("Su Mo Tu We Th Fr Sa","أحد إثن ثل أر خم جم سب","اتوار پیر منگل بدھ جمعرات جمعہ ہفتہ").Split(' '))grid.Children.Add(Script(s,13,false));
+            foreach(string s in Tr("Su Mo Tu We Th Fr Sa","أحد إثن ثل أر خم جم سب","اتوار پیر منگل بدھ جمعرات جمعہ ہفتہ").Split(' '))grid.Children.Add(Script(s,13,Faith.language!=0));
             int shift=(int)focus.AddDays(-Adjustment).DayOfWeek;
             for(int i=0;i<shift;i++)grid.Children.Add(new Border());
             for(int n=1;n<=hijri.GetDaysInMonth(y,m);n++){
@@ -199,7 +249,7 @@ partial class Clock {
         int index=Number("dhikrType");
         if(index<0||index>=dhikr.Length)index=0;
         int count=DailyCount(index,day),goal=Number("goal."+index,index==2?34:33);
-        FaithRows(count+" / "+goal,dhikr[index],count>=goal?Tr("Goal reached","اكتمل الهدف","ہدف مکمل"):Tr("Daily goal","الهدف اليومي","روزانہ کا ہدف"));
+        FaithRows(count+" / "+goal,dhikr[index],count>=goal?Tr("Goal reached","اكتمل الهدف","ہدف مکمل"):Tr("Daily goal","الهدف اليومي","روزانہ کا ہدف"),Math.Min(1,count/(double)goal));
         Controls("Count",(Action)(()=>AddBead(index,1)),"Undo",(Action)(()=>AddBead(index,-1)),"Edit",(Action)(()=>{
             StackPanel panel;var w=ToolWindow(Card.Tasbeeh,out panel);
             var select=Choice("Dhikr",dhikr,index,i=>{});select.FontFamily=scriptFont;select.FontSize=23;
@@ -232,7 +282,7 @@ partial class Clock {
     void TrackerCard(DateTime day){
         int week=Enumerable.Range(0,7).Sum(i=>CountBits(Logged(day.AddDays(-i))));
         FaithRows(CountBits(Logged(day))+" / 5",Tr("Last 7 days","آخر ٧ أيام","گزشتہ سات دن")+"  ·  "+LtrValue(week+" / 35"),
-            Tr("Streak","أيام متتالية","مسلسل دن")+"  ·  "+Streak(day));
+            Tr("Streak","أيام متتالية","مسلسل دن")+"  ·  "+Streak(day),Logged(day));
         Controls("Edit",(Action)(()=>{
             StackPanel panel;var w=ToolWindow(Card.PrayerLog,out panel);
             var grid=new UniformGrid{Columns=6,Margin=new Thickness(0,18,0,8)};
@@ -240,7 +290,7 @@ partial class Clock {
             for(int i=0;i<5;i++)grid.Children.Add(Script(PrayerName(i),14,Faith.language!=0));
             for(int i=0;i<7;i++){
                 var d=day.AddDays(-i);
-                grid.Children.Add(Script(i==0?Tr("Today","اليوم","آج"):d.ToString("dd/MM"),14,false));
+                grid.Children.Add(Script(i==0?Tr("Today","اليوم","آج"):d.ToString("dd/MM"),14,i==0&&Faith.language!=0));
                 for(int j=0;j<5;j++){
                     int bit=1<<j;
                     var check=new CheckBox{IsChecked=(Logged(d)&bit)!=0,HorizontalAlignment=HorizontalAlignment.Center,

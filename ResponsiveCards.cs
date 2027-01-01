@@ -53,6 +53,7 @@ partial class Clock {
         double headingHeight=Math.Min(42,height*.23);
         double head=edge+headingHeight+Math.Min(14,height*.065);
         var title=Txt(Tr("Azan times","مواقيت الصلاة","نماز کے اوقات"),(int)pad,(int)edge,202,(int)headingHeight,25,ink,true);
+        if(Faith.language!=0)title.FontFamily=ReadingFont(title.Text);
         HeaderIcon((Grid)title.Parent,Card.Azan,accent);
         double methodWidth=usable*(banner||list?.48:.34);
         var method=Label(MethodLabel,width-pad-methodWidth,edge,methodWidth,headingHeight,21,muted);

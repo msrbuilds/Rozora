@@ -35,7 +35,9 @@
 
 Press **Ctrl+Alt+G → Islamic** to add any of ten optional widgets. Under **F10 → Desktop Freedom**, preview the Islamic template and create a profile with the clock, Hijri date, Qibla, Azan times, fasting times and prayer tracker.
 
-Use **F10 → Location** to set the city, calculation method, Asr convention and Islamic widget language. English, Arabic and Urdu are supported on these cards. The main app controls remain in English.
+Use **F10 → Location** to set the city, calculation method, Asr convention and Islamic widget language. English, Arabic and Urdu are supported on these cards. The main app controls remain in English. The executable includes [Amiri](https://github.com/google/fonts/tree/main/ofl/amiri) for Arabic and [Noto Nastaliq Urdu](https://github.com/google/fonts/tree/main/ofl/notonastaliqurdu) for Urdu. Both fonts work offline without installation. Their SIL Open Font Licenses are embedded and available in [brand/fonts](brand/fonts).
+
+The Qibla compass uses north at the top. Each petal on the tracker represents a prayer, the Tasbeeh beads show progress toward your goal and the fasting sun moves from Fajr to Maghrib.
 
 - **Hijri calendar**, **Ramadan companion** and **Islamic events** use Umm al-Qura estimates. Browse months, follow fasting progress and see upcoming dates. Adjust by up to two days either way for local moon sightings. The day changes at midnight in the selected city.
 - **Sehri and Iftar** counts down to Fajr or Maghrib using the prayer schedule. **Qibla** shows the bearing clockwise from true north and distance from your selected city. Check local timings before relying on estimates.

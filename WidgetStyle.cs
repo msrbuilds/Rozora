@@ -59,6 +59,10 @@ partial class Clock {
     string Tint(Card c){
         if(CustomAccent!=null || ThemeFor(currentCard)=="Monochrome" || ThemeFor(currentCard)=="Neon")return accent;
         switch(c){
+            case Card.Hadith:case Card.Ramadan:return lavender;
+            case Card.Quran:case Card.Fasting:case Card.IslamicEvents:return gold;
+            case Card.AzanAlerts:case Card.Qibla:return blue;
+            case Card.PrayerLog:return green;
             case Card.Todoist:case Card.Gmail:case Card.Breaks:return lightInkPalette?"#AB3546":"#FF989D";
             case Card.GoogleCalendar:case Card.OutlookCalendar:case Card.Network:case Card.Weather:case Card.Hourly:return blue;
             case Card.Kanban:case Card.GitHub:case Card.Work:case Card.MediaPlayer:case Card.Spectrum:return lavender;
