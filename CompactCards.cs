@@ -289,6 +289,7 @@ partial class Clock {
         }
     }
     static void CompactExtra(Card card,Canvas body){
+        if(card>=Card.Hijri){FitFaith(card,body);return;}
         if(body.Width>=800){
             WideExtra(card,body);
             return;

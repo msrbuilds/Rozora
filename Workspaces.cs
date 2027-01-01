@@ -338,7 +338,8 @@ partial class Clock {
             w.counter++;w.today=today;w.UpdateTimers();w.TickWidgets();w.TickDesktop();w.RotateStacks();
             var local=w.Now;
             if(w.last!=local.ToString("yyyyMMddHHmm"))w.Draw(local);
-            if(w.WantsPrayer&&w.prayerDay!=local.Date&&DateTime.UtcNow>=w.retry)w.FetchPrayers(local.Date);
+            w.CheckDawn(local);
+            if(w.NeedsSchedule&&w.prayerDay!=local.Date&&DateTime.UtcNow>=w.retry)w.FetchPrayers(local.Date);
             if((w.WantsWeather||w.Enabled("Sky"))&&!w.busy&&DateTime.UtcNow>=w.next)w.Refresh();
             if(w.counter%4==0&&w.Enabled("Spotify"))w.Player();
             if(w.counter%30==0)w.CheckLimits();
@@ -385,7 +386,7 @@ partial class Clock {
                 var child=new Clock(true){companion=true,Opacity=Opacity,dpi=dpi,today=today,ShowActivated=false,IsHitTestVisible=false,Focusable=false};
                 child.opt=new Options{layout=3,city=opt.city,school=opt.school,method=opt.method,military=opt.military,
                     outlook=opt.outlook,data=new Dictionary<string,string>(opt.data),monitor=pair.Key};
-                child.AdoptProfile(copy);child.RestoreLocation();child.PlaceOn(screens[pair.Key]);
+                child.opt.faith=Faith;child.AdoptProfile(copy);child.RestoreLocation();child.PlaceOn(screens[pair.Key]);
                 companions.Add(pair.Key,child);
                 child.Show();PassClicks(child,true);
                 if(child.Enabled("Outlook")&&child.opt.outlook)child.Outlook(false);

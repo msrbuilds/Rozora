@@ -13,7 +13,7 @@ using System.Windows;
 
 [assembly:AssemblyTitle("Rozora")]
 [assembly:AssemblyProduct("Rozora")]
-[assembly:AssemblyVersion("1.8.0.0")]
+[assembly:AssemblyVersion("1.9.0.0")]
 
 partial class Clock {
     static readonly string ReleaseVersion=typeof(Clock).Assembly.GetName().Version.ToString(3);

@@ -33,6 +33,7 @@ partial class Clock : Window {
         return TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow,copyZone??zone);
     } }
     public class Options {
+        public FaithOptions faith=new FaithOptions();
         public WorkspaceOptions workspace=new WorkspaceOptions();
         public Desktop desktop=new Desktop();
         public Dictionary<string,Profile> profiles=new Dictionary<string,Profile>();
@@ -94,10 +95,15 @@ partial class Clock : Window {
     DateTime prayerDay, retry;
     DateTime[] times;
     bool requesting;
-    void LoadPrayers(string data, DateTime day) {
+    static DateTime[] ParseSchedule(string data,DateTime day){
         Schedule schedule=json.Deserialize<PrayerResponse>(data).data;
         if(schedule.date.gregorian.date!=day.ToString("dd-MM-yyyy")) throw new FormatException();
-        times=Array.ConvertAll(prayers,p=>day.Date.Add(TimeSpan.ParseExact(schedule.timings[p],"hh\\:mm",CultureInfo.InvariantCulture)));
+        var parsed=Array.ConvertAll(prayers,p=>day.Date.Add(TimeSpan.ParseExact(schedule.timings[p],"hh\\:mm",CultureInfo.InvariantCulture)));
+        if(parsed[3]<=parsed[0])throw new FormatException();
+        return parsed;
+    }
+    void LoadPrayers(string data, DateTime day) {
+        times=ParseSchedule(data,day);
         prayerDay=day.Date;
     }
     async void FetchPrayers(DateTime day) {
@@ -174,12 +180,12 @@ partial class Clock : Window {
         DateTime now=Now;
         Sample(now);
         TickWidgets();
-        TickDesktop();WorkspaceTick(now);
+        TickDesktop();WorkspaceTick(now);FaithTick(now);
 #if !STORE
         if(counter%3600==1) CheckUpdates(false);
 #endif
         if(now.ToString("yyyyMMddHHmm")!=last) Draw(now);
-        if(WantsPrayer && prayerDay!=now.Date && DateTime.UtcNow>=retry) FetchPrayers(now.Date);
+        if(NeedsSchedule && prayerDay!=now.Date && DateTime.UtcNow>=retry) FetchPrayers(now.Date);
         if((WantsWeather || (opt.layout==3 && Enabled("Sky"))) && !busy && (DateTime.UtcNow>=next || (!failed && observed.Date!=now.Date))) Refresh();
     }
     double dpi=1;
@@ -317,7 +323,7 @@ partial class Clock : Window {
             else { SetFloatsOnly(false);Show(); Activate(); }
         }));
         IsVisibleChanged+=(s,e)=>{SyncWindows();if(!IsVisible){StopWidgets();CloseCompanions();}else RefreshExtras();};
-        Closed+=(s,e)=>{ if(galleryWindow!=null && galleryWindow.Owner==null)galleryWindow.Close(); if(settingsWindow!=null && settingsWindow.Owner==null) settingsWindow.Close(); timer.Stop(); CloseCompanions(); CloseDesktop(); StopWidgets(); if(boardStarted) StoreActivity(); tray.Dispose(); trayIcon.Dispose(); iconStream.Dispose(); };
+        Closed+=(s,e)=>{ if(galleryWindow!=null && galleryWindow.Owner==null)galleryWindow.Close(); if(settingsWindow!=null && settingsWindow.Owner==null) settingsWindow.Close(); timer.Stop(); StopAzan(); CloseCompanions(); CloseDesktop(); StopWidgets(); if(boardStarted) StoreActivity(); tray.Dispose(); trayIcon.Dispose(); iconStream.Dispose(); };
         timer.Tick+=(s,e)=>{if(!boardStarted) CheckDisplay(); else Tick();};
         Loaded+=(s,e)=>{ if(boardStarted) return; boardStarted=true; Save(); InitBoard(); Tick(); };
     }

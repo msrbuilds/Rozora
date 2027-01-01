@@ -52,18 +52,18 @@ partial class Clock {
         double edge=Math.Min(20,VerticalInset(height));
         double headingHeight=Math.Min(42,height*.23);
         double head=edge+headingHeight+Math.Min(14,height*.065);
-        var title=Txt("Azan times",(int)pad,(int)edge,202,(int)headingHeight,25,ink,true);
+        var title=Txt(Tr("Azan times","مواقيت الصلاة","نماز کے اوقات"),(int)pad,(int)edge,202,(int)headingHeight,25,ink,true);
         HeaderIcon((Grid)title.Parent,Card.Azan,accent);
         double methodWidth=usable*(banner||list?.48:.34);
         var method=Label(MethodLabel,width-pad-methodWidth,edge,methodWidth,headingHeight,21,muted);
         ((Viewbox)method.Children[0]).HorizontalAlignment=HorizontalAlignment.Right;
         if(prayerDay!=now.Date){
-            Label(requesting?"Updating prayer times…":"Prayer times unavailable",pad,head,usable,height-head-edge,28,muted,false,true);
+            Label(requesting?Tr("Updating prayer times…","تحديث المواقيت…","اوقات کی تازہ کاری…"):Tr("Prayer times unavailable","المواقيت غير متاحة","اوقات دستیاب نہیں"),pad,head,usable,height-head-edge,28,muted,false,true);
             return;
         }
         if(upcoming>=0){
             int minutes=(int)Math.Ceiling((times[upcoming]-now).TotalMinutes);
-            string next=prayers[upcoming]+" in "+(minutes>=60?minutes/60+"h ":"")+minutes%60+"m";
+            string next=NextPrayerLabel(upcoming,minutes);
             title.ToolTip=next;
             if(banner)Label(next,pad+212,edge,usable*.48-212,headingHeight,22,accent,true);
             else if(list){
@@ -82,13 +82,13 @@ partial class Clock {
             }else if(!list && i>0 && i-1!=upcoming)Rule((int)x,(int)(y+row*.2),1,(int)(row*.6));
             string time=times[i].ToString(opt.military?"HH:mm":"h:mm tt",CultureInfo.InvariantCulture);
             if(list){
-                Label(prayers[i],x+22,y,cell*.45,row,27,active?accent:muted,true);
+                Label(PrayerName(i),x+22,y,cell*.45,row,27,active?accent:muted,true);
                 var value=Label(time,x+cell*.46,y,cell*.54-22,row,31,active?accent:ink,true);
                 ((Viewbox)value.Children[0]).HorizontalAlignment=HorizontalAlignment.Right;
                 continue;
             }
             bool narrow=!opt.military && cell<135;
-            Label(prayers[i],x,y+row*.025,cell,row*(narrow?.32:.38),banner?22:24,active?accent:muted,true,true);
+            Label(PrayerName(i),x,y+row*.025,cell,row*(narrow?.32:.38),banner?22:24,active?accent:muted,true,true);
             var stamp=Label(times[i].ToString(opt.military?"HH:mm":"h:mm",CultureInfo.InvariantCulture),x+5,y+row*.34,cell-10,row*(narrow?.35:.55),banner?37:32,active?accent:ink,true,true);
             stamp.ToolTip=time;
             if(narrow)Label(times[i].ToString("tt",CultureInfo.InvariantCulture),x,y+row*.68,cell,row*.22,19,active?accent:muted,false,true);

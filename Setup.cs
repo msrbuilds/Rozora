@@ -12,7 +12,9 @@ partial class Clock {
         return Array.IndexOf(widgetIds,id)>=0 ? opt.hidden==null || Array.IndexOf(opt.hidden,id)<0 : opt.added.Contains(id);
     }
     bool WantsWeather {get{return opt.layout!=3 || Enabled("Weather");}}
-    bool WantsPrayer {get{return opt.layout==3 && Enabled("Azan");}}
+    bool WantsPrayer {get{return opt.layout==3&&Enabled("Azan");}}
+    bool NeedsSchedule {get{return WantsPrayer||(host==null&&!companion&&Faith.mask!=0)||
+        opt.layout==3&&(Enabled("Fasting")||Enabled("Ramadan")||Enabled("AzanAlerts"));}}
     bool HasCenter {get{return Enabled("Clock") || Enabled("Weather") || Enabled("Azan");}}
     static TextBlock Note(string text){
         return new TextBlock{Text=text,TextWrapping=TextWrapping.Wrap,Foreground=Paint("#40576B"),Margin=new Thickness(0,9,0,10)};

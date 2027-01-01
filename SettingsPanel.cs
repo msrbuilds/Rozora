@@ -243,7 +243,9 @@ partial class Clock {
             Switch("24-hour clock",opt.military,v=>{opt.military=v;SaveView();});
             Group("Prayer times");
             Row("Calculation method",PanelButton("Edit…",LocationDialog),methods[Math.Max(0,Array.IndexOf(methodIds,opt.method))]);
+
             Row("Asr calculation",CopyText(opt.school==1?"Hanafi":"Standard"));
+            FaithSettings();
             Group("Forecast");
             Row("Weather by Open-Meteo",TextAction("Refresh","#00665D",14,Refresh));
         }else if(page==4){

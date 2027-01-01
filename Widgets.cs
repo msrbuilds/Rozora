@@ -65,6 +65,16 @@ partial class Clock {
             new Extra(Card.ApiCosts,"AI API costs","OpenAI and Anthropic spending in USD","Developer"),
             new Extra(Card.Expiry,"Domain & TLS","Registration and certificate expiry","Developer"),
             new Extra(Card.Incidents,"Service status","OpenAI, Anthropic, GitHub and Cloudflare incidents","Developer"),
+            new Extra(Card.Hijri,"Hijri calendar","Browse Islamic months and adjust local dates","Islamic"),
+            new Extra(Card.Ramadan,"Ramadan companion","Countdown and fasting progress","Islamic"),
+            new Extra(Card.Fasting,"Sehri & Iftar","Fajr and Maghrib countdowns","Islamic"),
+            new Extra(Card.Quran,"Quran verse","Daily Arabic with English and Urdu meanings","Islamic"),
+            new Extra(Card.Hadith,"Daily Hadith","Referenced Arabic hadith with translations","Islamic"),
+            new Extra(Card.Tasbeeh,"Digital Tasbeeh","Count dhikr and set a daily goal","Islamic"),
+            new Extra(Card.Qibla,"Qibla direction","True bearing and distance to the Kaaba","Islamic"),
+            new Extra(Card.AzanAlerts,"Azan reminders","Choose prayer notifications and local audio","Islamic"),
+            new Extra(Card.IslamicEvents,"Islamic events","Upcoming dates and countdowns","Islamic"),
+            new Extra(Card.PrayerLog,"Prayer tracker","Daily checklist, streak and weekly progress","Islamic"),
         };
     }
     static Extra[] Extras {get{return Extra.catalog;}}
@@ -158,7 +168,7 @@ partial class Clock {
     Action syncGallery;
     Clock SampleDashboard(){
         var preview=new Clock(true);
-        preview.SampleTokens();
+        preview.opt.faith=Faith;preview.SampleTokens();
         preview.today=new Activity{active=28440,apps=new[]{2160,420,180}};
         preview.prayerDay=preview.Now.Date;
         preview.times=Array.ConvertAll(new[]{330,720,925,1020,1110},m=>preview.prayerDay.AddMinutes(m));
@@ -268,7 +278,7 @@ partial class Clock {
         display=()=>{
             tiles.Children.Clear();
             var query=search.Text.Trim();
-            var matches=catalog.Where(x=>(x.title+" "+x.hint+" "+x.category).IndexOf(query,StringComparison.OrdinalIgnoreCase)>=0).ToArray();
+            var matches=catalog.Where(x=>(x.title+" "+x.hint+" "+x.category+(x.id>=Card.Hijri?" "+arabicTitles[(int)x.id-(int)Card.Hijri]+" "+urduTitles[(int)x.id-(int)Card.Hijri]:"")).IndexOf(query,StringComparison.OrdinalIgnoreCase)>=0).ToArray();
             Func<Extra,int,bool> belongs=(x,i)=>i==0 || (i==1?Enabled(x.id.ToString()):x.category==groups[i]);
             for(int i=0;i<groups.Length;i++){
                 var option=(ComboBoxItem)category.Items[i];
@@ -313,7 +323,7 @@ partial class Clock {
                     DockPanel.SetDock(duplicate,Dock.Right);row.Children.Add(duplicate);
                 }
                 var description=new StackPanel{Margin=new Thickness(0,0,6,0)};
-                description.Children.Add(CopyText(item.title,16,"#F7F8FF",true));
+                description.Children.Add(CopyText(item.id>=Card.Hijri?FaithTitle(item.id):item.title,16,"#F7F8FF",true));
                 description.Children.Add(CopyText(item.category+"   ·   "+style,12,on?"#75E5D2":"#B4BFD8"));
                 row.Children.Add(description);stack.Children.Add(row);
                 if(item.hint!="")stack.ToolTip=item.hint;
@@ -342,7 +352,7 @@ partial class Clock {
         // The dashboard and settings remain usable while this window is open.
         string state=null;
         Action sync=()=>{
-            var current=json.Serialize(new{SharedTheme,opt.look,opt.light,opt.cardTheme,opt.cardThemes,opt.matrixAccent,opt.cardColor,opt.cardColors,opt.opacity,opt.cardOpacity,opt.cardOpacities});
+            var current=json.Serialize(new{Faith.language,Faith.offset,SharedTheme,opt.look,opt.light,opt.cardTheme,opt.cardThemes,opt.matrixAccent,opt.cardColor,opt.cardColors,opt.opacity,opt.cardOpacity,opt.cardOpacities});
             if(state==current){display();return;}
             state=current;
             cache.Clear();
@@ -378,16 +388,17 @@ partial class Clock {
         try{
             body.Children.Clear();
             var x=Extras[(int)c-11];
-            var heading=Txt(x.title,24,14,508,48,28,ink,true);
+            var heading=Txt(c>=Card.Hijri?FaithTitle(c):x.title,24,14,508,48,28,ink,true);
             HeaderIcon((Grid)heading.Parent,c,Tint(c));
-            if(c>=Card.Docker)DeveloperCard(c);
+            if(c>=Card.Hijri)FaithCard(c);
+            else if(c>=Card.Docker)DeveloperCard(c);
             else if(c>=Card.GoogleCalendar)ProductivityCard(c);
             else if(c>=Card.MediaPlayer)EverydayCard(c);
             else if(c==Card.World || c>=Card.Tasks && c<=Card.Work && c!=Card.GitHub || c==Card.Meeting || c==Card.Garden)Organize(c);
             else if(c==Card.Currency || c==Card.GitHub || c==Card.Pulse || c==Card.News || c==Card.Sports || c==Card.Cricket || c==Card.Watch)FeedCard(c);
             else if(c<=Card.Clips || c==Card.Health)MonitorCard(c);
             else Leisure(c);
-            if(body.Tag is Card)CompactExtra(c,body);
+            if(body.Tag is Card||c>=Card.Hijri)CompactExtra(c,body);
         }finally{face=previous;BeginCard(old);}
         if(focusIndex>=0 && focusIndex<body.Children.Count && body.Children[focusIndex] is Button)
             body.Children[focusIndex].Focus();

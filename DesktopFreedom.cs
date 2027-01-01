@@ -175,7 +175,8 @@ partial class Clock {
             var now=child.Now;
             child.UpdateTimers();child.TickWidgets();
             if(child.last!=now.ToString("yyyyMMddHHmm"))child.Draw(now);
-            if(child.WantsPrayer && child.prayerDay!=now.Date && DateTime.UtcNow>=child.retry)child.FetchPrayers(now.Date);
+            child.CheckDawn(now);
+            if(child.NeedsSchedule && child.prayerDay!=now.Date && DateTime.UtcNow>=child.retry)child.FetchPrayers(now.Date);
             if((child.WantsWeather||child.Enabled("Sky"))&&!child.busy && DateTime.UtcNow>=child.next)child.Refresh();
             if(child.counter%4==1 && child.Enabled("Spotify"))child.Player();
             if(child.counter%30==1 && (child.Enabled("Codex")||child.Enabled("Claude")||child.Enabled("Grok")))child.CheckLimits();
@@ -328,7 +329,7 @@ partial class Clock {
         var menu=new ContextMenu{FontSize=14};
         var child=copies[id];
         menu.Items.Add(new MenuItem{Header=CardLabel(id),IsEnabled=false});
-        if(middle.Contains(Kind(id))||Kind(id)==Card.Day||Kind(id)==Card.Sky||Kind(id)==Card.Hourly||Kind(id)==Card.AirQuality)
+        if(middle.Contains(Kind(id))||Kind(id)==Card.Day||Kind(id)==Card.Sky||Kind(id)==Card.Hourly||Kind(id)==Card.AirQuality||Kind(id)==Card.Qibla||Kind(id)==Card.Fasting||Kind(id)==Card.Ramadan)
             Command(menu,"Set city for this widget…",child.LocationDialog);
         if(Kind(id)==Card.Clock)Command(menu,"24-hour clock",()=>{child.opt.military=!child.opt.military;child.SaveView();},child.opt.military);
         if(Kind(id)==Card.Outlook)Command(menu,"Stop sync",child.StopMail,false,child.opt.outlook);

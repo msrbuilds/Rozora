@@ -82,12 +82,13 @@ partial class Clock {
         Guide(board,a,true,sy);Guide(board,b,false,sy);
         return next;
     }
-    static readonly string[] templateNames={"Productivity","Developer","Gaming","Minimal"};
+    static readonly string[] templateNames={"Productivity","Developer","Gaming","Minimal","Islamic"};
     static readonly Card[][] sets={
         new[]{Card.Clock,Card.Focus,Card.Tasks,Card.Kanban,Card.Notes,Card.Day},
         new[]{Card.Clock,Card.Repository,Card.Docker,Card.Deployments,Card.Uptime,Card.SystemStats},
         new[]{Card.Clock,Card.SystemStats,Card.Network,Card.Mixer,Card.MediaPlayer,Card.Games},
-        new[]{Card.Clock,Card.Weather,Card.Focus}
+        new[]{Card.Clock,Card.Weather,Card.Focus},
+        new[]{Card.Hijri,Card.Clock,Card.Qibla,Card.Azan,Card.Fasting,Card.PrayerLog}
     };
     static Profile TemplateProfile(int index){
         var cards=sets[index];
@@ -96,9 +97,9 @@ partial class Clock {
             dashboard=new LayoutOptions(),desktop=new Desktop(),hidden=widgetIds.Except(ids).ToArray(),
             added=ids.Except(widgetIds).ToArray(),positions=new Dictionary<string,double[]>(),
             cardColors=new Dictionary<string,string>(),cardOpacities=new Dictionary<string,double>(),
-            cardTheme=new[]{classic,"Solid","Neon","Minimal"}[index]};
-        p.look.clock=new[]{"Flip",matrix,"Digital","Minimalist"}[index];
-        p.look.wall=new[]{"Ocean","Plain","Aurora","Plain"}[index];
+            cardTheme=new[]{classic,"Solid","Neon","Minimal",glass}[index]};
+        p.look.clock=new[]{"Flip",matrix,"Digital","Minimalist","Analog"}[index];
+        p.look.wall=new[]{"Ocean","Plain","Aurora","Plain","Ocean"}[index];
         for(int i=0;i<cards.Length;i++){
             p.positions[ids[i]]=cards.Length==3?
                 (i==0?new[]{0d,0d,1452d,1236d}:new[]{1476d,(i-1)*630d,960d,606d}):

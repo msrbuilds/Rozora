@@ -30,6 +30,7 @@ class Verify {
             else if(args.Length==1 && args[0]=="--personal")Clock.VerifyPersonalization();
             else if(args.Length==1 && args[0]=="--themes")Clock.VerifyThemes();
             else if(args.Length==1 && args[0]=="--workspace")Clock.VerifyWorkspace();
+            else if(args.Length==1&&args[0]=="--islamic")Clock.VerifyIslamic();
             else Clock.VerifyRelease();
             return 0;
         }
@@ -305,7 +306,7 @@ partial class Clock {
     void VerifyWidgets(string dist){
         var original=opt;
         opt=new Options{layout=3,cardOpacity=1};
-        Require(AllIds.Distinct().Count()==64 && AllIds.Count(Enabled)==11,"Existing layout stays unchanged");
+        Require(AllIds.Distinct().Count()==74 && AllIds.Count(Enabled)==11,"Existing layout stays unchanged");
         Require(Extras.All(x=>cardNames[(int)x.id]==x.title),"Catalog order");
         foreach(var x in Extras){
             opt.hidden=widgetIds;opt.added=new[]{x.id.ToString()};Draw(Now);
@@ -316,9 +317,9 @@ partial class Clock {
         SetWidgets(AllIds.ToArray(),true);
         for(int i=0;i<splits.Length;i++){
             Preset(i);
-            Require(cardLayer.Children.Count==62 && cardLayer.Children.Cast<Border>().All(b=>b.Height>0),"Full preset "+i);
+            Require(cardLayer.Children.Count==AllIds.Count()-2 && cardLayer.Children.Cast<Border>().All(b=>b.Height>0),"Full preset "+i);
             StartEdit();
-            Require(draft.Count==64 && draft.All(p=>Fits(draft,p.Key,p.Value)),"Full edit "+i);
+            Require(draft.Count==74 && draft.All(p=>Fits(draft,p.Key,p.Value)),"Full edit "+i);
             FinishEdit(false);
         }
         Preset(5);
@@ -357,26 +358,26 @@ partial class Clock {
                 var tiles=(WrapPanel)((ScrollViewer)root.Children[1]).Content;
                 var heading=(WrapPanel)((StackPanel)root.Children[0]).Children[0];
                 var count=(TextBlock)((StackPanel)((StackPanel)heading.Children[0]).Children[1]).Children[1];
-                Require(tiles.Children.Count==64 && count.Text=="64 widgets  ·  12 on dashboard","Gallery count");
+                Require(tiles.Children.Count==74 && count.Text=="74 widgets  ·  12 on dashboard","Gallery count");
                 var dropdown=heading.Children.OfType<ComboBox>().Single();
                 var search=(TextBox)((Grid)((StackPanel)heading.Children.OfType<Border>().Single().Child).Children[1]).Children[1];
                 Func<int,string> option=i=>(string)((ComboBoxItem)dropdown.Items[i]).Content;
                 Require(Enumerable.Range(0,dropdown.Items.Count).Select(option).SequenceEqual(new[]{
-                    "All widgets (12/64)","On dashboard (12/64)","Essentials (0/11)","Utility (1/8)","Productivity (5/8)","Entertainment (3/8)","Signature (3/7)","Everyday (0/8)","Connected (0/7)","Developer (0/7)"}),"Category counts");
+                    "All widgets (12/74)","On dashboard (12/74)","Essentials (0/11)","Utility (1/8)","Productivity (5/8)","Entertainment (3/8)","Signature (3/7)","Everyday (0/8)","Connected (0/7)","Developer (0/7)","Islamic (0/10)"}),"Category counts");
                 search.Text="garden";
-                Require(option(0)=="All widgets (12/64)" && option(2)=="Essentials (0/11)" && option(6)=="Signature (3/7)","Search category counts");
+                Require(option(0)=="All widgets (12/74)" && option(2)=="Essentials (0/11)" && option(6)=="Signature (3/7)","Search category counts");
                 Press((Button)heading.Children[2]);
-                Require(tiles.Children.Count==1 && count.Text=="1 of 64 widgets  ·  12 on dashboard","Gallery search");
+                Require(tiles.Children.Count==1 && count.Text=="1 of 74 widgets  ·  12 on dashboard","Gallery search");
                 var row=(DockPanel)((StackPanel)((Border)tiles.Children[0]).Child).Children[1];
                 Press((Button)row.Children[0]);
                 Require(!Enabled("Garden") && count.Text.EndsWith("11 on dashboard"),"Gallery remove");
-                Require(dropdown.SelectedIndex==1 && option(1)=="On dashboard (11/64)" && option(6)=="Signature (2/7)","Live dashboard category count");
+                Require(dropdown.SelectedIndex==1 && option(1)=="On dashboard (11/74)" && option(6)=="Signature (2/7)","Live dashboard category count");
                 search.Text="no matching widget";
-                Require(count.Text.StartsWith("0 of 64 widgets"),"Empty search count");
+                Require(count.Text.StartsWith("0 of 74 widgets"),"Empty search count");
                 search.Text="";
-                Require(option(1)=="On dashboard (11/64)" && tiles.Children.Count==11,"Restore category counts");
+                Require(option(1)=="On dashboard (11/74)" && tiles.Children.Count==11,"Restore category counts");
                 dropdown.SelectedIndex=6;
-                Require(tiles.Children.Count==7 && count.Text=="7 of 64 widgets  ·  11 on dashboard","Signature category");
+                Require(tiles.Children.Count==7 && count.Text=="7 of 74 widgets  ·  11 on dashboard","Signature category");
                 search.Text="garden";
                 Press((Button)((DockPanel)((StackPanel)((Border)tiles.Children[0]).Child).Children[1]).Children[0]);
                 Require(option(6)=="Signature (3/7)" && dropdown.SelectedIndex==6,"Restore active category count");
@@ -804,7 +805,7 @@ partial class Clock {
                     surface.Width=Double.NaN;surface.Height=Double.NaN;surface.CornerRadius=new CornerRadius(14);
                     surface.Child=new Viewbox{Child=card};surface.Margin=new Thickness(5);
                     sheet.Children.Add(surface);
-                    if(sheet.Children.Count==columns*7||c==Card.Incidents){
+                    if(sheet.Children.Count==columns*7||c==Card.PrayerLog){
                         RenderCards(sheet,dist,size,columns,++page);sheet.Children.Clear();
                     }
                     continue;
@@ -850,7 +851,7 @@ partial class Clock {
                     ((Viewbox)frame.Child).Child=null;
                 }
                 sheet.Children.Add(new Border{Background=WidgetFill,Margin=new Thickness(5),CornerRadius=new CornerRadius(13),Child=new Viewbox{Child=card}});
-                if(sheet.Children.Count==columns*7 || c==Card.Incidents){
+                if(sheet.Children.Count==columns*7 || c==Card.PrayerLog){
                     if(!wide || size.Width==1256 || size.Width==720)
                         RenderCards(sheet,dist,size,columns,++page);
                     sheet.Children.Clear();
@@ -889,6 +890,60 @@ partial class Clock {
         }
         var png=new PngBitmapEncoder();png.Frames.Add(BitmapFrame.Create(bmp));
         using(var file=File.Create(Path.Combine(dist,(columns==6?"small-"+size.Width+(page==1?"":"-"+page):"wide-"+size.Width+"-"+page)+".png")))png.Save(file);
+    }
+    internal static void VerifyIslamic(){
+        var w=new Clock(true){Width=1220,Height=780,Opacity=0,ShowActivated=false};
+        try{w.IslamicChecks();}finally{w.CloseDesktop();w.Close();}
+    }
+    void IslamicChecks(){
+        var dist=AppDomain.CurrentDomain.BaseDirectory;
+        opt=new Options{layout=3,freeform=true,cardOpacity=1,hidden=widgetIds,added=new[]{"Fasting"}};
+        Require(NeedsSchedule&&!WantsPrayer,"Independent fasting widget");
+        var day=Now.Date;
+        ThemeSampleData();
+        Require(!PrayerAlerts(times[0]).Any(),"No automatic audio or alerts");
+        Faith.mask=1;Faith.lead=10;
+        Require(PrayerAlerts(times[0].AddMinutes(-10)).Single()==5&&PrayerAlerts(times[0]).Single()==0&&
+            !PrayerAlerts(times[0].AddMinutes(1)).Any()&&!PrayerAlerts(times[1]).Any(),"Prayer timing, masks and grace period");
+        double km;
+        double angle=Bearing(31.52,74.36,out km);
+        Require(angle>260&&angle<261&&km>3500&&km<3700,"Lahore Qibla");
+        Require(Bearing(51.51,-.13,out km)>118&&km>4700,"London Qibla");
+        var start=LunarStart(1446,9);
+        Require(start==new DateTime(2025,3,1),"Umm al-Qura Ramadan");
+        Faith.offset=1;
+        Require(LunarStart(1446,9)==start.AddDays(-1)&&Upcoming(start.AddDays(-1),1446)[0].Key==start.AddDays(-1),"Local date adjustment");
+        Faith.offset=0;Faith.mask=0;
+        AddBead(0,1);Require(DailyCount(0,day)==1&&DailyCount(0,day.AddDays(1))==0&&DailyCount(1,day)==0,"Daily dhikr isolation");
+        AddBead(0,-1);Require(DailyCount(0,day)==0,"Undo count");
+        opt.data["prayer."+DayKey(day.AddDays(-1))]="31";
+        Require(Streak(day)==1,"Preserve streak before day ends");
+        opt.data["prayer."+DayKey(day)]="31";
+        Require(Streak(day)==2,"Consecutive days");
+        opt.added=Extras.Where(x=>x.category=="Islamic").Select(x=>x.id.ToString()).ToArray();
+        Require(opt.added.Length==10,"Islamic category");
+        for(int i=0;i<10;i++)opt.positions[opt.added[i]]=new[]{(i%3)*812d,(i/3)*310d,800d,302d};
+        Faith.audio="private-file.wav";
+        string shared=json.Serialize(Shareable());
+        Require(!shared.Contains("private-file")&&!shared.Contains("prayer.")&&!shared.Contains("dhikr."),"No private activity exported");
+        Faith.audio=null;
+        for(int lang=0;lang<3;lang++){
+            Faith.language=lang;
+            Draw(Now);
+            RenderBoard(Path.Combine(dist,"islamic-"+lang+".png"));
+            foreach(var pair in surfaces){
+                var rows=pair.Value.Children.OfType<Grid>().ToArray();
+                Require(CardText(rows[0]).Text==FaithTitle(pair.Key),"Localized heading "+pair.Key);
+                foreach(var row in rows.Skip(1))if(HasScript(CardText(row).Text))
+                    Require(CardText(row).FlowDirection==FlowDirection.RightToLeft,"RTL "+pair.Key);
+            }
+        }
+        Show();
+        ExerciseTool(Card.Hijri,"View",panel=>Require(panel.Children.OfType<System.Windows.Controls.Primitives.UniformGrid>().Single().Children.Count>=36,"Month grid"));
+        ExerciseTool(Card.PrayerLog,"Edit",panel=>Require(panel.Children.OfType<System.Windows.Controls.Primitives.UniformGrid>().Single().Children.OfType<CheckBox>().Count()==35,"Seven days"));
+        ExerciseTool(Card.Quran,"View",panel=>Require(panel.Children.OfType<TextBlock>().Count()>=5,"Trilingual readings"));
+        ExerciseTool(Card.Tasbeeh,"Edit",panel=>Require(panel.Children.OfType<ComboBox>().Single().Items.Count==5,"Dhikr presets"));
+        ExerciseTool(Card.IslamicEvents,"View",panel=>Require(panel.Children.OfType<TextBlock>().Count()>=7,"Event list"));
     }
     internal static void VerifyWorkspace(){
         var w=new Clock(true){Width=1260,Height=710,Opacity=0,ShowActivated=false};
@@ -1153,7 +1208,7 @@ partial class Clock {
             w.VerifyWidgets(dist);
             w.VerifyCompactFocus(dist);
             w.VerifyActionLinks(dist);
-            VerifyWorkspace();VerifyFreedom();
+            VerifyIslamic();VerifyWorkspace();VerifyFreedom();
             VerifyThemes();
             VerifyPersonalization();
             var connected=new Clock(true);connected.VerifyProductivity(dist);connected.Close();
@@ -1320,6 +1375,8 @@ partial class Clock {
             Require(cardLayer.Children.Count==boxes.Count,"Template count");
             RenderBoard(Path.Combine(dist,"template-"+templateNames[i]+".png"));
         }
+        AdoptProfile(TemplateProfile(Array.IndexOf(templateNames,"Minimal")));
+        Draw(Now);
         CheckStylePreviews(dist);
         opt.look.wall="Image";opt.wallpaperFile=Path.Combine(dist,"template-Gaming.png");
         opt.look.blur=8;opt.look.hover=true;

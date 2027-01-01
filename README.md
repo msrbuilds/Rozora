@@ -31,6 +31,20 @@
 
 *Sample data. [Explore all ten feature previews](https://rozora.msrbuilds.com/).*
 
+## v1.9.0 Islamic Essentials preview
+
+Press **Ctrl+Alt+G → Islamic** to add any of ten optional widgets. Under **F10 → Desktop Freedom**, preview the Islamic template and create a profile with the clock, Hijri date, Qibla, Azan times, fasting times and prayer tracker.
+
+Use **F10 → Location** to set the city, calculation method, Asr convention and Islamic widget language. English, Arabic and Urdu are supported on these cards. The main app controls remain in English.
+
+- **Hijri calendar**, **Ramadan companion** and **Islamic events** use Umm al-Qura estimates. Browse months, follow fasting progress and see upcoming dates. Adjust by up to two days either way for local moon sightings. The day changes at midnight in the selected city.
+- **Sehri and Iftar** counts down to Fajr or Maghrib using the prayer schedule. **Qibla** shows the bearing clockwise from true north and distance from your selected city. Check local timings before relying on estimates.
+- **Daily Quran** and **Daily Hadith** rotate offline through eight verses (94:5–8 and 112:1–4) and seven selections from Sahih al-Bukhari (1, 10, 13, 5027, 6018, 6021 and 6024). Open details for Arabic, brief English and Urdu meanings, and links to [Quran.com](https://quran.com/94/5) or [Sunnah.com](https://sunnah.com/bukhari:1).
+- **Digital Tasbeeh** tracks a daily goal with undo. **Prayer tracker** lets you check off individual prayers, review the last seven days and follow your streak.
+- **Azan reminders** start off. Enable individual prayers in Location and choose an advance notice or a notification at prayer time. Reminders use the main city while Rozora runs, including in the tray, even if the reminder card is hidden. Optional audio plays at prayer time using your own local MP3, WAV or M4A. Use Test and Stop to check playback.
+
+Run `build.cmd islamic` to build `dist\islamic\rozora.exe`. Run `build.cmd verify` followed by `dist\Verify.exe --islamic` for focused checks.
+
 ## [v1.8.0 Smart Workspaces](https://github.com/msrbuilds/Rozora/releases/tag/v1.8.0)
 
 [Smart Workspaces guide](https://rozora.msrbuilds.com/docs/#workspaces) · [Download the Windows x64 ZIP](https://github.com/msrbuilds/Rozora/releases/download/v1.8.0/Rozora-win-x64.zip)
@@ -138,7 +152,7 @@ Audio controls change Windows settings for the selected device or app. Rozora re
 Open **Settings → Desktop Freedom** or right-click a dashboard widget to get started. Existing dashboards become the **Default** profile.
 
 - **Detach** a widget, drag its background and resize it from the lower-right corner. Right-click it to move it to another screen, pin it above other apps or return it to the dashboard. Choose **Show only floating widgets** to clear the rest of the screen. Restore the dashboard from a floating widget or the tray.
-- **Duplicate** any of the 64 widget types. Each profile supports 32 additional copies. For example, duplicate Weather and right-click the copy to choose a second city. Copies can have their own content, size, color and opacity. Removing a copy deletes its saved content.
+- **Duplicate** any of the 74 widget types. Each profile supports 32 additional copies. For example, duplicate Weather and right-click the copy to choose a second city. Copies can have their own content, size, color and opacity. Removing a copy deletes its saved content.
 - **New profile** starts from the current dashboard. Changes save automatically. Switch profiles from settings or the tray. Layout, visibility, appearance and copies belong to the profile. Original widget data, primary city, connected accounts and startup preferences are shared.
 - **Export** saves a layout as JSON without widget content, city, account details or launcher paths. **Import** previews the widget types and creates a new named profile using local data and connections.
 - **Click-through mode** lets clicks reach the windows underneath Rozora. Right-click the tray icon and choose **Restore mouse input** to turn it off. Click-through and floating-only mode reset when Rozora restarts.
@@ -159,7 +173,7 @@ GitHub activity now shows open issues alongside pull requests for public profile
 
 ## New in [v1.2.0](https://github.com/msrbuilds/Rozora/releases/tag/v1.2.0)
 
-Browse **64 widgets** in the [widget gallery](https://rozora.msrbuilds.com/docs/#gallery). The 53 additions are optional. Search by name, check how many cards you use in each category and add a preview to your dashboard.
+Browse **74 widgets** in the [widget gallery](https://rozora.msrbuilds.com/docs/#gallery). The 63 additions are optional. Search by name, check how many cards you use in each category and add a preview to your dashboard.
 
 ![Searchable widget gallery](site/public/docs/gallery.png)
 
@@ -190,7 +204,7 @@ Select **Edit** beside the gear to move and resize widgets. Give the forecast mo
 
 ## Widget gallery
 
-Use the **Widget gallery** button beside Edit, press **Ctrl+Alt+G**, or right-click empty dashboard space and choose **Widget gallery**. Use **Ctrl+F** to search 64 sample previews or filter by category. Utility (3/8) means three of its eight widgets are on your dashboard. The 53 additional widgets start disabled. Add a card, close the gallery and use its controls to configure it. Right-click to hide it. Existing column presets and freeform editing work with the new cards. Crowded columns scroll to keep cards readable.
+Use the **Widget gallery** button beside Edit, press **Ctrl+Alt+G**, or right-click empty dashboard space and choose **Widget gallery**. Use **Ctrl+F** to search 74 sample previews or filter by category. Utility (3/8) means three of its eight widgets are on your dashboard. The 63 additional widgets start disabled. Add a card, close the gallery and use its controls to configure it. Right-click to hide it. Existing column presets and freeform editing work with the new cards. Crowded columns scroll to keep cards readable.
 
 Set the **Dot Matrix accent** under **Settings → Appearance**. Reset restores the default red for light or dark cards.
 
@@ -289,7 +303,7 @@ Click the city above the dashboard clock or choose **Settings → Location → C
 
 Current conditions in °C come from [Open-Meteo](https://open-meteo.com/). Refreshes every 15 minutes, retrying after 3 minutes on failure. Last data indicates a cached or delayed reading. Hover for details. Settings and the last reading are stored in %LOCALAPPDATA%\LahoreClock.
 
-[AlAdhan](https://aladhan.com/prayer-times-api) supplies prayer start times. The default calculation method is University of Islamic Sciences, Karachi with Hanafi Asr. You can change the method and Asr calculation independently of the city. The next prayer today is highlighted. The schedule refreshes at midnight in the selected city. Mosque Azan and congregation times can differ. No audio plays.
+[AlAdhan](https://aladhan.com/prayer-times-api) supplies prayer start times. The default calculation method is University of Islamic Sciences, Karachi with Hanafi Asr. You can change the method and Asr calculation independently of the city. The next prayer today is highlighted. The schedule refreshes at midnight in the selected city. Mosque Azan and congregation times can differ. Audio is off by default.
 
 </details>
 

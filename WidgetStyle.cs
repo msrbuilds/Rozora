@@ -10,6 +10,11 @@ partial class Clock {
     // Draw on a 24-unit grid. The same stroke and inset are used at every scale.
     static string Symbol(Card c){
         switch(c){
+            case Card.Qibla:return "M12 2A10 10 0 1 1 11.99 2 M16 7L14 14L7 17L10 10Z";
+            case Card.Quran:case Card.Hadith:return "M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20";
+            case Card.Tasbeeh:return "M12 2A8 8 0 1 1 11.99 2 M12 18V22 M9 22L12 18L15 22";
+            case Card.PrayerLog:return "M3 12L9 18L21 5";
+            case Card.Hijri:case Card.IslamicEvents:case Card.AzanAlerts:case Card.Ramadan:case Card.Fasting:
             case Card.Azan:return "M20 15A9 9 0 0 1 9 3A9.5 9.5 0 1 0 20 15Z M17 3V9 M14 6H20";
             case Card.SystemStats:return "M4 18V11 M10 18V5 M16 18V8 M22 18V3";
             case Card.Network:return "M2 8Q12 -1 22 8 M5 12Q12 5 19 12 M8 16Q12 12 16 16 M12 20V19";
@@ -98,7 +103,7 @@ partial class Clock {
             case "5 min break":return "\uE916";
             case "25 min focus":case "Interval":case "24 hours":return "\uE917";
             case "Set up":case "Edit":case "Edit note":case "Edit shortcuts":case "Edit agenda":case "Edit events":return "\uE70F";
-            case "New puzzle":case "Add items":return "\uE710";
+            case "Count":case "New puzzle":case "Add items":return "\uE710";
             case "Next":case "Next sound":return "\uE76C";
             case "Prev":return "\uE76B";
             case "Details":case "View":case "Watchlist":case "Projects":case "Top 3":case "Open board":return "\uE8FD";

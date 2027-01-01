@@ -166,13 +166,13 @@ partial class Clock {
             HeaderButton("\uE921",2418,60,()=>Hide(),"Hide to tray",true);
         }
         var now=Now;
-        string nextText="Today’s prayers complete";
+        string nextText=Tr("Today’s prayers complete","انتهت مواقيت اليوم","آج کے اوقات مکمل ہوئے");
         if(prayerDay!=now.Date) nextText=opt.city.ToString();
         else{
             int index=Array.FindIndex(times,t=>t>now);
             if(index>=0){
                 int min=(int)Math.Ceiling((times[index]-now).TotalMinutes);
-                nextText=prayers[index]+" in "+(min>=60?min/60+"h ":"")+min%60+"m";
+                nextText=NextPrayerLabel(index,min);
             }
         }
         if(!Editing && WantsPrayer) Label(nextText,630,41,1260,68,34,accent,true,true);

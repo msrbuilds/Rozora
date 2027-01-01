@@ -91,7 +91,7 @@ partial class Clock {
         SetZone(target);
         ResetCalendarTimes();
         Save();
-        weather=null; days=null; times=null;
+        weather=null; days=null; times=null; dawn=nextDawnCheck=DateTime.MinValue;
         observed=next=retry=prayerDay=DateTime.MinValue;
         busy=failed=requesting=false;
         RestoreLocation();
@@ -101,7 +101,7 @@ partial class Clock {
         if(!boardStarted){if(host!=null)Draw(Now);return;}
         CheckLimits();
         var now=Now;
-        if(WantsPrayer) FetchPrayers(now.Date);
+        if(NeedsSchedule) FetchPrayers(now.Date);
         if(WantsWeather) Refresh();
         Draw(now);
     }
