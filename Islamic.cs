@@ -63,10 +63,31 @@ partial class Clock {
             Put(grid,24,80+i*64);i++;
         }
     }
+    // Nastaliq has a much taller line box than the Latin UI face. Fit the
+    // natural line to its slot, including the badge inset, before WPF clips it.
+    static void FitUrduTitle(Grid header){
+        var text=CardText(header);
+        if(text.FontFamily!=nastaliq)return;
+        // Borrow the upper inset and the gap below the title, keeping the
+        // badge aligned with its action buttons.
+        double top=Canvas.GetTop(header),extra=Math.Min(15,Math.Max(0,top-3));
+        double below=Math.Min(6,extra);
+        Canvas.SetTop(header,top-extra);
+        header.Height+=extra+below;
+        var badge=header.Children.OfType<Border>().FirstOrDefault();
+        if(badge!=null)badge.Margin=new Thickness(0,extra-below,0,0);
+        text.FontWeight=FontWeights.Normal;
+        text.Measure(new Size(double.PositiveInfinity,double.PositiveInfinity));
+        double inset=text.Margin.Left+text.Margin.Right;
+        double scale=Math.Min((header.Height-2)/text.DesiredSize.Height,
+            (header.Width-inset-2)/Math.Max(1,text.DesiredSize.Width-inset));
+        if(scale<1)text.FontSize*=Math.Max(.1,scale);
+    }
     static void FitFaith(Card card,Canvas body){
         double w=body.Width,h=body.Height,pad=VerticalInset(h),head=Limit(h*.15,42,50);
         var rows=body.Children.OfType<Grid>().ToArray();
         ActionHeader(rows[0],body.Children.OfType<Button>().ToArray(),w,pad,head,26);
+        FitUrduTitle(rows[0]);
         double y=pad+head+6,space=h-pad-y;
         bool wide=w>=800,reading=card==Card.Quran||card==Card.Hadith;
         var art=body.Children.OfType<Image>().FirstOrDefault();
@@ -99,10 +120,10 @@ partial class Clock {
             if(reading&&!wide&&n==2){
                 double end=rows[0].Width+24;
                 var title=CardText(rows[0]);
-                title.Measure(new Size(double.PositiveInfinity,head));
+                title.Measure(new Size(double.PositiveInfinity,rows[0].Height));
                 double start=Math.Min(24+title.DesiredSize.Width+14,end-125);
                 rows[0].Width=start-26;
-                Place(row,start,pad,end-start,head);
+                Place(row,start,Canvas.GetTop(rows[0]),end-start,rows[0].Height);
                 t.FontSize=urdu?19:21;
                 t.Margin=new Thickness(0);
                 t.TextWrapping=TextWrapping.NoWrap;
@@ -118,8 +139,9 @@ partial class Clock {
             t.FontSize=Math.Min(height*(reading?.64:.78),n==0?(reading&&h<360?45:54):n==1?(reading&&h>360?42:34):26);
             t.MaxWidth=reading&&n<2?span*(wide||h>360?1:1.5):double.PositiveInfinity;
             t.TextWrapping=reading?TextWrapping.Wrap:TextWrapping.NoWrap;
-            if(urdu||arabic){
-                double trim=t.FontSize*(urdu?.22:.10);
+            if(urdu)t.Margin=new Thickness(0);
+            else if(arabic){
+                double trim=t.FontSize*.10;
                 t.Margin=new Thickness(0,-trim,0,-trim);
             }
             if(!wide)y+=height;

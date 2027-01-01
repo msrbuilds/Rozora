@@ -895,6 +895,15 @@ partial class Clock {
         var w=new Clock(true){Width=1220,Height=780,Opacity=0,ShowActivated=false};
         try{w.IslamicChecks();}finally{w.CloseDesktop();w.Close();}
     }
+    static void CheckNastaliq(Grid row){
+        var text=CardText(row);
+        if(text.FontFamily!=nastaliq)return;
+        Require(text.ActualHeight>0,"Empty Nastaliq line "+text.Text);
+        var bounds=text.TransformToAncestor(row).TransformBounds(new Rect(text.RenderSize));
+        Require(bounds.Top>=-0.5&&bounds.Bottom<=row.ActualHeight+.5,
+            "Nastaliq line outside row "+text.Text+" "+bounds+" / "+row.ActualHeight);
+        Require(System.Windows.Media.VisualTreeHelper.GetClip(text)==null,"Clipped Nastaliq "+text.Text);
+    }
     void IslamicChecks(){
         var dist=AppDomain.CurrentDomain.BaseDirectory;
         opt=new Options{layout=3,freeform=true,cardOpacity=1,hidden=widgetIds,added=new[]{"Fasting"}};
@@ -943,14 +952,25 @@ partial class Clock {
                 Require(pair.Value.Children.OfType<System.Windows.Controls.Image>().Count()==(reading?0:1),"Illustration "+pair.Key);
                 if(reading)Require(CardText(rows[1]).FontFamily==scriptFont,"Arabic original");
                 if(lang==2)Require(CardText(rows[0]).FontFamily==nastaliq,"Nastaliq title");
+                foreach(var row in rows)CheckNastaliq(row);
                 foreach(var row in rows.Skip(1))if(HasScript(CardText(row).Text))
                     Require(CardText(row).FlowDirection==FlowDirection.RightToLeft,"RTL "+pair.Key);
+            }
+        }
+        foreach(var card in new[]{Card.Quran,Card.Hadith}){
+            int count=card==Card.Quran?verses.Length:sayings.Length;
+            for(int page=0;page<count;page++){
+                Advance(card,count);
+                var view=(FrameworkElement)Content;
+                view.Measure(new Size(Width,Height));view.Arrange(new Rect(0,0,Width,Height));view.UpdateLayout();
+                foreach(var row in surfaces[card].Children.OfType<Grid>())CheckNastaliq(row);
             }
         }
         for(int i=0;i<10;i++)opt.positions[opt.added[i]]=i<5?
             new[]{i*486d,0d,474d,490d}:new[]{0d,500d+(i-5)*150,2420d,146d};
         Draw(Now);
         RenderBoard(Path.Combine(dist,"islamic-sizes.png"));
+        foreach(var body in surfaces.Values)foreach(var row in body.Children.OfType<Grid>())CheckNastaliq(row);
         Show();
         ExerciseTool(Card.Hijri,"View",panel=>Require(panel.Children.OfType<System.Windows.Controls.Primitives.UniformGrid>().Single().Children.Count>=36,"Month grid"));
         ExerciseTool(Card.PrayerLog,"Edit",panel=>Require(panel.Children.OfType<System.Windows.Controls.Primitives.UniformGrid>().Single().Children.OfType<CheckBox>().Count()==35,"Seven days"));
