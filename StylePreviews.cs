@@ -71,7 +71,7 @@ partial class Clock {
             }),"The selection above applies to clocks using the shared face.");
     }
     static BitmapSource TemplateImage(Clock sample,int index){
-        var profile=TemplateProfile(index);
+        var profile=TemplateProfile(index,sample.FaithRtl);
         sample.Width=1120;sample.Height=630;
         sample.opt.hidden=profile.hidden;sample.opt.added=profile.added;
         sample.opt.cardOpacity=profile.cardOpacity;sample.opt.cardTheme=profile.cardTheme;
@@ -142,6 +142,6 @@ partial class Clock {
     }
     void ShowTemplate(int index,BitmapSource source){
         if(TemplateWindow(index,source).ShowDialog()==true)
-            ChooseProfileName("New "+templateNames[index]+" profile",n=>LoadProfile(n,TemplateProfile(index)));
+            ChooseProfileName("New "+templateNames[index]+" profile",n=>LoadProfile(n,TemplateProfile(index,FaithRtl)));
     }
 }

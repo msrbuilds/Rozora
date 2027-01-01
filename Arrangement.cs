@@ -90,7 +90,7 @@ partial class Clock {
         new[]{Card.Clock,Card.Weather,Card.Focus},
         new[]{Card.Hijri,Card.Clock,Card.Qibla,Card.Azan,Card.Fasting,Card.PrayerLog}
     };
-    static Profile TemplateProfile(int index){
+    static Profile TemplateProfile(int index,bool rtl=false){
         var cards=sets[index];
         var ids=cards.Select(c=>c.ToString()).ToArray();
         var p=new Profile{format=layoutFormat,freeform=true,opacity=1,foregroundOpacity=1,cardOpacity=.92,
@@ -103,7 +103,7 @@ partial class Clock {
         for(int i=0;i<cards.Length;i++){
             p.positions[ids[i]]=cards.Length==3?
                 (i==0?new[]{0d,0d,1452d,1236d}:new[]{1476d,(i-1)*630d,960d,606d}):
-                new[]{(i%3)*816d,(i/3)*630d,792d,606d};
+                new[]{(rtl&&cards.Contains(Card.Hijri)?2-i%3:i%3)*816d,(i/3)*630d,792d,606d};
         }
         return p;
     }

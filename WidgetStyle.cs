@@ -81,7 +81,7 @@ partial class Clock {
         }
         var line=new System.Windows.Shapes.Path{Data=g,Stroke=Paint(color),StrokeThickness=1.85,
             StrokeStartLineCap=PenLineCap.Round,StrokeEndLineCap=PenLineCap.Round,StrokeLineJoin=PenLineJoin.Round};
-        var canvas=new Canvas{Width=24,Height=24,Children={line}};
+        var canvas=new Canvas{Width=24,Height=24,Children={line},FlowDirection=FlowDirection.LeftToRight};
         var wash=Paint(color);wash.Opacity=ThemeFor(card)==glass?.18:.13;
         var badge=new Border{Background=wash,HorizontalAlignment=HorizontalAlignment.Left,VerticalAlignment=VerticalAlignment.Center,
             IsHitTestVisible=false,Child=new Viewbox{Child=canvas}};
@@ -171,7 +171,7 @@ partial class Clock {
             frame.SetValue(Border.BackgroundProperty,new LinearGradientBrush(ColorOf("#44FFFFFF"),ColorOf("#19092542"),72));
         }else frame.SetValue(Border.BackgroundProperty,wash);
         var glyph=new FrameworkElementFactory(typeof(TextBlock));
-        glyph.SetValue(TextBlock.TextProperty,ActionGlyph(label));
+        glyph.SetValue(TextBlock.TextProperty,ActionGlyph(label=="Next"&&b.FlowDirection==FlowDirection.RightToLeft?"Prev":label));
         glyph.SetValue(TextBlock.FontFamilyProperty,actionFont);
         glyph.SetValue(TextBlock.FontWeightProperty,FontWeights.Normal);
         glyph.SetValue(TextBlock.FontSizeProperty,side*.54);

@@ -57,14 +57,14 @@ partial class Clock {
         FaithRows(item[1],Faith.language==1?reference:Faith.language==2?item[3]:item[2],
             Faith.language==1?"عرض المعاني":reference);
         Controls("Next",(Action)(()=>Advance(c,pool.Length)),"View",(Action)(()=>{
-            StackPanel panel;var window=ToolWindow(c,out panel);
+            StackPanel panel;var window=FaithWindow(c,out panel);
             panel.Children.Add(Script(reference,18,Faith.language!=0));
             var original=Script(item[1],31,true);original.FontFamily=scriptFont;panel.Children.Add(original);
             panel.Children.Add(Script(item[2],19,false));
             var urdu=Script(item[3],20,true);urdu.FontFamily=nastaliq;panel.Children.Add(urdu);
-            panel.Children.Add(Note(verse?"English and Urdu give brief meanings.":"Selected wording from the narration with brief meanings. Open the source for the full context."));
-            ToolActions(panel,"Open source",(Action)(()=>Launch(verse?"https://quran.com/"+item[0].Replace(':','/'):"https://sunnah.com/bukhari:"+item[0])),
-                "Today",(Action)(()=>{pagesOf[c]=0;window.Close();UpdateCard(c);}));
+            panel.Children.Add(Note(Tr(verse?"English and Urdu give brief meanings.":"Selected wording from the narration with brief meanings. Open the source for the full context.","المعاني مختصرة. افتح المصدر للاطلاع على النص الكامل.","مفہوم مختصر ہے۔ مکمل متن کے لیے ماخذ کھولیں۔")));
+            ToolActions(panel,Tr("Open source","فتح المصدر","ماخذ کھولیں"),(Action)(()=>Launch(verse?"https://quran.com/"+item[0].Replace(':','/'):"https://sunnah.com/bukhari:"+item[0])),
+                Tr("Today","اليوم","آج"),(Action)(()=>{pagesOf[c]=0;window.Close();UpdateCard(c);}));
             window.ShowDialog();
         }));
     }

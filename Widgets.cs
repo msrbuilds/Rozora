@@ -278,6 +278,7 @@ partial class Clock {
         display=()=>{
             tiles.Children.Clear();
             var query=search.Text.Trim();
+            tiles.FlowDirection=FaithRtl&&category.SelectedIndex>=0&&groups[category.SelectedIndex]=="Islamic"?FlowDirection.RightToLeft:FlowDirection.LeftToRight;
             var matches=catalog.Where(x=>(x.title+" "+x.hint+" "+x.category+(x.id>=Card.Hijri?" "+arabicTitles[(int)x.id-(int)Card.Hijri]+" "+urduTitles[(int)x.id-(int)Card.Hijri]:"")).IndexOf(query,StringComparison.OrdinalIgnoreCase)>=0).ToArray();
             Func<Extra,int,bool> belongs=(x,i)=>i==0 || (i==1?Enabled(x.id.ToString()):x.category==groups[i]);
             for(int i=0;i<groups.Length;i++){
@@ -308,6 +309,7 @@ partial class Clock {
                 if(style==glass)stack.Children.Add(new Border{CornerRadius=new CornerRadius(15),Background=new LinearGradientBrush(ColorOf("#166680"),ColorOf("#75387B"),30),Child=tile});
                 else stack.Children.Add(tile);
                 var row=new DockPanel{Margin=new Thickness(4,13,4,1)};
+                if(item.id>=Card.Hijri)row.FlowDirection=FaithFlow;
                 var button=PanelButton(on?"Remove":"+  Add",()=>{
                     if(SetWidgets(new[]{id},!on))display();
                 });
@@ -324,7 +326,7 @@ partial class Clock {
                 }
                 var description=new StackPanel{Margin=new Thickness(0,0,6,0)};
                 var galleryName=CopyText(item.id>=Card.Hijri?FaithTitle(item.id):item.title,16,"#F7F8FF",true);
-                if(item.id>=Card.Hijri&&Faith.language!=0)galleryName.FontFamily=ReadingFont(galleryName.Text);
+                if(item.id>=Card.Hijri&&FaithRtl){galleryName.FontFamily=ReadingFont(galleryName.Text);galleryName.FlowDirection=FaithFlow;}
                 description.Children.Add(galleryName);
                 description.Children.Add(CopyText(item.category+"   ·   "+style,12,on?"#75E5D2":"#B4BFD8"));
                 row.Children.Add(description);stack.Children.Add(row);
@@ -393,7 +395,7 @@ partial class Clock {
             var heading=Txt(c>=Card.Hijri?FaithTitle(c):x.title,24,14,508,48,28,ink,true);
             if(c>=Card.Hijri&&Faith.language!=0)heading.FontFamily=ReadingFont(heading.Text);
             HeaderIcon((Grid)heading.Parent,c,Tint(c));
-            if(c>=Card.Hijri)FaithCard(c);
+            if(c>=Card.Hijri){body.FlowDirection=FaithFlow;FaithCard(c);}
             else if(c>=Card.Docker)DeveloperCard(c);
             else if(c>=Card.GoogleCalendar)ProductivityCard(c);
             else if(c>=Card.MediaPlayer)EverydayCard(c);

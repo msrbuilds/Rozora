@@ -415,6 +415,7 @@ partial class Clock : Window {
     Grid Label(string text,double x,double y,double w,double h,double size,string color,bool bold=false,bool center=false) {
         TextBlock t=new TextBlock {Text=text, FontFamily=currentCard==Card.Azan&&HasScript(text)?ReadingFont(text):CardFont, FontSize=size,
             FontWeight=bold?FontWeights.SemiBold:FontWeights.Normal, Foreground=Paint(color)};
+        if(currentCard==Card.Azan&&!HasScript(text))t.FlowDirection=FlowDirection.LeftToRight;
         Viewbox box=new Viewbox {Child=t,StretchDirection=StretchDirection.DownOnly,Stretch=Stretch.Uniform,
             HorizontalAlignment=center?HorizontalAlignment.Center:HorizontalAlignment.Left,VerticalAlignment=VerticalAlignment.Center};
         GlassShadow(t);

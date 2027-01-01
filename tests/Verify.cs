@@ -948,6 +948,12 @@ partial class Clock {
             foreach(var pair in surfaces){
                 var rows=pair.Value.Children.OfType<Grid>().ToArray();
                 Require(CardText(rows[0]).Text==FaithTitle(pair.Key),"Localized heading "+pair.Key);
+                var board=(FrameworkElement)Content;
+                var title=rows[0].TranslatePoint(new Point(rows[0].ActualWidth/2,0),board);
+                var action=pair.Value.Children.OfType<Button>().First().TranslatePoint(new Point(),board);
+                Require(lang==0?title.X<action.X:title.X>action.X,"Toolbar direction "+pair.Key);
+                foreach(var art in pair.Value.Children.OfType<System.Windows.Controls.Image>())
+                    Require(art.FlowDirection==FlowDirection.LeftToRight,"Instrument orientation");
                 bool reading=pair.Key==Card.Quran||pair.Key==Card.Hadith;
                 Require(pair.Value.Children.OfType<System.Windows.Controls.Image>().Count()==(reading?0:1),"Illustration "+pair.Key);
                 if(reading)Require(CardText(rows[1]).FontFamily==scriptFont,"Arabic original");
@@ -957,6 +963,24 @@ partial class Clock {
                     Require(CardText(row).FlowDirection==FlowDirection.RightToLeft,"RTL "+pair.Key);
             }
         }
+        var sample=SampleDashboard();
+        try{
+            int index=Array.IndexOf(templateNames,"Islamic");
+            var png=new PngBitmapEncoder();
+            png.Frames.Add(BitmapFrame.Create(TemplateImage(sample,index)));
+            using(var file=File.Create(Path.Combine(dist,"islamic-rtl.png")))png.Save(file);
+            sample.opt.positions["Azan"]=new[]{0d,0d,2424d,274d};
+            sample.opt.added=new string[0];
+            sample.opt.hidden=widgetIds.Where(id=>id!="Azan").ToArray();
+            sample.Draw(sample.Now);
+            var wide=RenderWorkspace(sample);
+            var board=(Canvas)((Viewbox)sample.foregroundLayer).Child;
+            var azan=board.Children.OfType<Canvas>().Single(x=>Equals(x.Tag,Card.Azan));
+            Func<int,double> prayerX=i=>azan.Children.OfType<Grid>().Single(g=>CardText(g).Text==PrayerName(i)).TranslatePoint(new Point(),board).X;
+            Require(prayerX(0)>prayerX(4),"Fajr starts at the right of an RTL banner");
+            var banner=new PngBitmapEncoder();banner.Frames.Add(BitmapFrame.Create(wide));
+            using(var file=File.Create(Path.Combine(dist,"azan-rtl.png")))banner.Save(file);
+        }finally{sample.Close();}
         foreach(var card in new[]{Card.Quran,Card.Hadith}){
             int count=card==Card.Quran?verses.Length:sayings.Length;
             for(int page=0;page<count;page++){
@@ -973,7 +997,7 @@ partial class Clock {
         foreach(var body in surfaces.Values)foreach(var row in body.Children.OfType<Grid>())CheckNastaliq(row);
         Show();
         ExerciseTool(Card.Hijri,"View",panel=>Require(panel.Children.OfType<System.Windows.Controls.Primitives.UniformGrid>().Single().Children.Count>=36,"Month grid"));
-        ExerciseTool(Card.PrayerLog,"Edit",panel=>Require(panel.Children.OfType<System.Windows.Controls.Primitives.UniformGrid>().Single().Children.OfType<CheckBox>().Count()==35,"Seven days"));
+        ExerciseTool(Card.PrayerLog,"Edit",panel=>Require(panel.FlowDirection==FlowDirection.RightToLeft&&panel.Children.OfType<System.Windows.Controls.Primitives.UniformGrid>().Single().Children.OfType<CheckBox>().Count()==35,"Seven days"));
         ExerciseTool(Card.Quran,"View",panel=>Require(panel.Children.OfType<TextBlock>().Count()>=5,"Trilingual readings"));
         ExerciseTool(Card.Tasbeeh,"Edit",panel=>Require(panel.Children.OfType<ComboBox>().Single().Items.Count==5,"Dhikr presets"));
         ExerciseTool(Card.IslamicEvents,"View",panel=>Require(panel.Children.OfType<TextBlock>().Count()>=7,"Event list"));

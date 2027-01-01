@@ -89,6 +89,6 @@ partial class Clock {
             }
         }
         art.Freeze();
-        return new Image{Source=new DrawingImage(art),IsHitTestVisible=false};
+        return new Image{FlowDirection=FlowDirection.LeftToRight,Source=new DrawingImage(art),IsHitTestVisible=false};
     }
 }

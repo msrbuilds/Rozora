@@ -44,6 +44,7 @@ partial class Clock {
         PrayerContent(now,width,height);
     }
     void PrayerContent(DateTime now,int width,int height){
+        face.FlowDirection=FaithFlow;
         bool list=height>=344;
         double pad=Math.Min(26,width*.03);
         double usable=width-2*pad;

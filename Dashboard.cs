@@ -175,7 +175,13 @@ partial class Clock {
                 nextText=NextPrayerLabel(index,min);
             }
         }
-        if(!Editing && WantsPrayer) Label(nextText,630,41,1260,68,34,accent,true,true);
+        if(!Editing && WantsPrayer){
+            var status=CardText(Label(nextText,630,41,1260,68,34,accent,true,true));
+            if(FaithRtl&&HasScript(nextText)){
+                status.FlowDirection=FaithFlow;
+                status.FontFamily=ReadingFont(nextText);
+            }
+        }
         drawingHeader=false;
         activeValue=aiValue=appValue=timerValue=null;
         Widget(Card.Spotify,SpotifyCard);

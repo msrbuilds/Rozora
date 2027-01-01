@@ -15,6 +15,19 @@ partial class Clock {
         public string audio;
     }
     FaithOptions Faith {get{return host==null?(opt.faith??(opt.faith=new FaithOptions())):host.Faith;}}
+    bool FaithRtl {get{return Faith.language==1||Faith.language==2;}}
+    FlowDirection FaithFlow {get{return FaithRtl?FlowDirection.RightToLeft:FlowDirection.LeftToRight;}}
+    Window FaithWindow(Card card,out StackPanel panel){
+        var window=ToolWindow(card,out panel);
+        if(FaithRtl){
+            panel.FlowDirection=FaithFlow;
+            System.Windows.Documents.TextElement.SetFontFamily(panel,ReadingFont(""));
+            var heading=(TextBlock)panel.Children[0];
+            heading.Text=FaithTitle(card);
+            window.Title="Rozora · "+heading.Text;
+        }
+        return window;
+    }
     string Tr(string en,string ar,string ur){return Faith.language==1?ar:Faith.language==2?ur:en;}
     static readonly string[] arabicTitles={"التقويم الهجري","رفيق رمضان","السحور والإفطار","آية اليوم","حديث اليوم","عداد التسبيح","اتجاه القبلة","تذكير الأذان","مناسبات إسلامية","متابعة الصلاة"};
     static readonly string[] urduTitles={"ہجری تقویم","رمضان ساتھی","سحری اور افطار","آج کی آیت","آج کی حدیث","تسبیح","سمت قبلہ","اذان کی یاد دہانی","اسلامی مواقع","نماز کا ریکارڈ"};
@@ -164,9 +177,9 @@ partial class Clock {
             var item=events[IndexFor(c,events.Count)];
             FaithRows(item.Value,DaysLeft((item.Key-day).Days)+"  ·  "+CivilDate(item.Key),HijriText(item.Key.AddDays(Adjustment)));
             Controls("Next",(Action)(()=>Advance(c,events.Count)),"View",(Action)(()=>{
-                StackPanel panel;var w=ToolWindow(c,out panel);
+                StackPanel panel;var w=FaithWindow(c,out panel);
                 foreach(var e in events)panel.Children.Add(Script(e.Value+"   ·   "+CivilDate(e.Key)+"   ·   "+DaysLeft((e.Key-day).Days),17,Faith.language!=0));
-                panel.Children.Add(Note("Estimated dates follow Umm al-Qura and the selected adjustment. Confirm local moon sightings."));
+                panel.Children.Add(Note(Tr("Estimated dates follow Umm al-Qura and the selected adjustment. Confirm local moon sightings.","التواريخ تقديرية حسب تقويم أم القرى والتعديل المختار. تحقق من رؤية الهلال محليًا.","تاریخیں ام القریٰ اور منتخب تبدیلی کے مطابق تخمینی ہیں۔ مقامی رویت ہلال کی تصدیق کریں۔")));
                 w.ShowDialog();
             }));return;
         }
@@ -230,7 +243,7 @@ partial class Clock {
     }
 
     void MonthDialog(DateTime day){
-        StackPanel panel;var w=ToolWindow(Card.Hijri,out panel);
+        StackPanel panel;var w=FaithWindow(Card.Hijri,out panel);
         var actual=day.AddDays(Adjustment);
         var focus=actual.AddDays(1-hijri.GetDayOfMonth(actual));var first=focus;
         var name=Script("",22,Faith.language!=0);panel.Children.Add(name);
@@ -273,11 +286,11 @@ partial class Clock {
         int count=DailyCount(index,day),goal=Number("goal."+index,index==2?34:33);
         FaithRows(count+" / "+goal,dhikr[index],count>=goal?Tr("Goal reached","اكتمل الهدف","ہدف مکمل"):Tr("Daily goal","الهدف اليومي","روزانہ کا ہدف"),Math.Min(1,count/(double)goal));
         Controls("Count",(Action)(()=>AddBead(index,1)),"Undo",(Action)(()=>AddBead(index,-1)),"Edit",(Action)(()=>{
-            StackPanel panel;var w=ToolWindow(Card.Tasbeeh,out panel);
+            StackPanel panel;var w=FaithWindow(Card.Tasbeeh,out panel);
             var select=Choice("Dhikr",dhikr,index,i=>{});select.FontFamily=scriptFont;select.FontSize=23;
             panel.Children.Add(select);
             panel.Children.Add(Note(Tr("Daily goal (1–99999)","الهدف اليومي","روزانہ کا ہدف")));
-            var field=new TextBox{Text=goal.ToString(),Padding=new Thickness(8)};
+            var field=new TextBox{FlowDirection=FlowDirection.LeftToRight,FontFamily=widgetFont,Text=goal.ToString(),Padding=new Thickness(8)};
             select.SelectionChanged+=(s,e)=>{int i=select.SelectedIndex;field.Text=Number("goal."+i,i==2?34:33).ToString();};
             panel.Children.Add(field);
             ToolActions(panel,Tr("Save","حفظ","محفوظ کریں"),(Action)(()=>{
@@ -306,7 +319,7 @@ partial class Clock {
         FaithRows(CountBits(Logged(day))+" / 5",Tr("Last 7 days","آخر ٧ أيام","گزشتہ سات دن")+"  ·  "+LtrValue(week+" / 35"),
             Tr("Streak","أيام متتالية","مسلسل دن")+"  ·  "+Streak(day),Logged(day));
         Controls("Edit",(Action)(()=>{
-            StackPanel panel;var w=ToolWindow(Card.PrayerLog,out panel);
+            StackPanel panel;var w=FaithWindow(Card.PrayerLog,out panel);
             var grid=new UniformGrid{Columns=6,Margin=new Thickness(0,18,0,8)};
             grid.Children.Add(new Border());
             for(int i=0;i<5;i++)grid.Children.Add(Script(PrayerName(i),14,Faith.language!=0));
@@ -315,7 +328,7 @@ partial class Clock {
                 grid.Children.Add(Script(i==0?Tr("Today","اليوم","آج"):d.ToString("dd/MM"),14,i==0&&Faith.language!=0));
                 for(int j=0;j<5;j++){
                     int bit=1<<j;
-                    var check=new CheckBox{IsChecked=(Logged(d)&bit)!=0,HorizontalAlignment=HorizontalAlignment.Center,
+                    var check=new CheckBox{FlowDirection=FlowDirection.LeftToRight,IsChecked=(Logged(d)&bit)!=0,HorizontalAlignment=HorizontalAlignment.Center,
                         VerticalAlignment=VerticalAlignment.Center,ToolTip=d.ToShortDateString()+" · "+PrayerName(j),LayoutTransform=new ScaleTransform(1.35,1.35)};
                     System.Windows.Automation.AutomationProperties.SetName(check,(string)check.ToolTip);
                     check.Click+=(s,e)=>Record("prayer."+DayKey(d),(Logged(d)^bit).ToString());
